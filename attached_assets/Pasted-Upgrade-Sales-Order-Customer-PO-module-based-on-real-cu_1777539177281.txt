@@ -1,0 +1,101 @@
+Upgrade Sales Order / Customer PO module based on real customer PO format.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild the whole system.
+- Only extend Sales Order, Sales Order Items, and related production planning fields.
+- Vietnamese UI.
+- Ensure app runs without errors.
+
+1. CUSTOMER PO HEADER
+Add fields:
+- orderDate
+- customerOrderNo
+- customerName
+- customerCode
+- supplierCode
+- model
+- customerAddress
+- supplierAddress
+- customerPhone
+- supplierPhone
+- customerContact
+- supplierContact
+- customerPO
+- note
+- deliveryPlace
+- orderType: Confirmed / Forecast
+- priority: High / Normal / Low
+- paymentTerm
+- currency
+- taxRate
+- status: Draft / Confirmed / In Production / Partially Delivered / Completed / Cancelled
+
+2. CUSTOMER PO ITEMS
+Add fields:
+- lineNo
+- internalProductCode
+- customerProductCode
+- productName
+- specification
+- unit
+- quantity
+- expectedDeliveryDate
+- unitPrice
+- amount
+- note
+
+3. CODE DISPLAY LOGIC
+For product display:
+- If customerProductCode exists, show it as main code.
+- Always also show internalProductCode.
+- Search must work by both internalProductCode and customerProductCode.
+
+4. PRODUCTION PLANNING EXTENSION
+For each order item, add optional fields:
+- productionOrderNo
+- machineId
+- moldId
+- standardCycleTime
+- materialType: Customer Material / Self Material
+- bomId
+- scrapRate
+- qcStandard
+- lotNo
+- qrTrackingCode
+
+5. DELIVERY SCHEDULE
+Add support for multi-delivery schedule per item:
+- deliveryDate
+- quantity
+- deliveryStatus: Pending / Delivered / Partial / Late
+
+6. IMPORT CUSTOMER PO
+Add import mapping for Excel customer PO:
+- Customer PO header
+- Item rows
+- Auto-detect internalProductCode and customerProductCode
+- Preview before import
+- Show error rows if missing product code or quantity
+
+7. UI
+In Sales Order detail page, show sections:
+- Customer PO Header
+- Product Items
+- Production Planning
+- Delivery Schedule
+- Finance Info
+- QC / Lot / QR Tracking
+
+8. SAMPLE DATA
+Create sample data using Suntone-like PO:
+- Customer: SUNTONE TECHNOLOGY Co., Ltd
+- Supplier code: SU260105000001
+- 5 item lines
+- Both internal code and customer material code
+
+FINAL:
+- Keep existing sales order data.
+- Do not remove old fields.
+- Fix all runtime/type/build errors.
+- Ensure login admin/admin123 still works.

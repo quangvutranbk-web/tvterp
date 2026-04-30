@@ -28,6 +28,7 @@ import type {
   CustomerItemMapping,
   CustomerItemMappingInput,
   CustomerOrder,
+  CustomerOrderImportInput,
   CustomerOrderInput,
   DashboardSummary,
   Delivery,
@@ -44,6 +45,7 @@ import type {
   ISOFormInput,
   ISOFormScanInput,
   ISOFormValidateResponse,
+  ImportCustomerOrders200,
   ImportResult,
   InventoryAdjustInput,
   LabelRecord,
@@ -3102,6 +3104,87 @@ export const useCreateCustomerOrder = <
   TContext
 > => {
   return useMutation(getCreateCustomerOrderMutationOptions(options));
+};
+
+export const getImportCustomerOrdersUrl = () => {
+  return `/api/customer-orders/import`;
+};
+
+export const importCustomerOrders = async (
+  customerOrderImportInput: CustomerOrderImportInput,
+  options?: RequestInit,
+): Promise<ImportCustomerOrders200> => {
+  return customFetch<ImportCustomerOrders200>(getImportCustomerOrdersUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(customerOrderImportInput),
+  });
+};
+
+export const getImportCustomerOrdersMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importCustomerOrders>>,
+    TError,
+    { data: BodyType<CustomerOrderImportInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof importCustomerOrders>>,
+  TError,
+  { data: BodyType<CustomerOrderImportInput> },
+  TContext
+> => {
+  const mutationKey = ["importCustomerOrders"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof importCustomerOrders>>,
+    { data: BodyType<CustomerOrderImportInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return importCustomerOrders(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ImportCustomerOrdersMutationResult = NonNullable<
+  Awaited<ReturnType<typeof importCustomerOrders>>
+>;
+export type ImportCustomerOrdersMutationBody =
+  BodyType<CustomerOrderImportInput>;
+export type ImportCustomerOrdersMutationError = ErrorType<unknown>;
+
+export const useImportCustomerOrders = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importCustomerOrders>>,
+    TError,
+    { data: BodyType<CustomerOrderImportInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof importCustomerOrders>>,
+  TError,
+  { data: BodyType<CustomerOrderImportInput> },
+  TContext
+> => {
+  return useMutation(getImportCustomerOrdersMutationOptions(options));
 };
 
 export const getGetCustomerOrderUrl = (id: number) => {

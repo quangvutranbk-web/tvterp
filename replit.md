@@ -43,7 +43,7 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 ### Modules (grouped sidebar nav)
 **CRM & Bán hàng**
 1. Dashboard — KPIs + production by machine + recent activity; material shortage warning panel (from MRP); confirmed vs forecast order counts
-2. Customer Orders — CRUD with line items + status filter; **orderType** (confirmed/forecast) tabs + count cards; **priority** (high/normal/low) badge; **forecastMonth** field; **Excel export**
+2. Customer Orders — Full PO module with 4-tab dialog (Thông tin PO / Mặt hàng / Lịch giao hàng / Tài chính); extended header: customerOrderNo, customerCode, supplierCode, model, address/phone/contact for both sides, customerPO, deliveryPlace, paymentTerm, currency, taxRate; line items with internalProductCode/customerProductCode, productName, specification, unit, expectedDeliveryDate, note, expandable production planning per item (productionOrderNo, machineId, moldId, standardCycleTime, materialType, scrapRate, qcStandard, lotNo, qrTrackingCode), delivery schedule per item; **Excel import** + **Excel export**; status: draft/confirmed/in_production/partially_delivered/completed/cancelled; SUNTONE sample PO seeded
 2b. Customer Item Mappings — maps factory internal codes to customer part numbers per customer
 
 **Mua hàng**

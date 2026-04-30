@@ -5,9 +5,50 @@
  * MES/ERP API for plastic injection factory
  * OpenAPI spec version: 0.1.0
  */
+import type { DeliveryScheduleItem } from "./deliveryScheduleItem";
 
 export interface CustomerOrderItem {
-  productId: number;
+  /** @nullable */
+  lineNo?: number | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  specification?: string | null;
+  /** @nullable */
+  unit?: string | null;
   quantity: number;
+  /** @nullable */
+  expectedDeliveryDate?: string | null;
   unitPrice: number;
+  /** @nullable */
+  amount?: number | null;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  standardCycleTime?: number | null;
+  /** @nullable */
+  materialType?: string | null;
+  /** @nullable */
+  bomId?: number | null;
+  /** @nullable */
+  scrapRate?: number | null;
+  /** @nullable */
+  qcStandard?: string | null;
+  /** @nullable */
+  lotNo?: string | null;
+  /** @nullable */
+  qrTrackingCode?: string | null;
+  deliverySchedule?: DeliveryScheduleItem[];
 }

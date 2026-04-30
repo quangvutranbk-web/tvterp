@@ -302,10 +302,56 @@ export interface MoldInput {
   location?: string | null;
 }
 
-export interface CustomerOrderItem {
-  productId: number;
+export interface DeliveryScheduleItem {
+  deliveryDate: string;
   quantity: number;
+  deliveryStatus: string;
+}
+
+export interface CustomerOrderItem {
+  /** @nullable */
+  lineNo?: number | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  specification?: string | null;
+  /** @nullable */
+  unit?: string | null;
+  quantity: number;
+  /** @nullable */
+  expectedDeliveryDate?: string | null;
   unitPrice: number;
+  /** @nullable */
+  amount?: number | null;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  standardCycleTime?: number | null;
+  /** @nullable */
+  materialType?: string | null;
+  /** @nullable */
+  bomId?: number | null;
+  /** @nullable */
+  scrapRate?: number | null;
+  /** @nullable */
+  qcStandard?: string | null;
+  /** @nullable */
+  lotNo?: string | null;
+  /** @nullable */
+  qrTrackingCode?: string | null;
+  deliverySchedule?: DeliveryScheduleItem[];
 }
 
 export interface CustomerOrder {
@@ -313,6 +359,36 @@ export interface CustomerOrder {
   poNumber: string;
   customerId: number;
   customerName: string;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  customerCode?: string | null;
+  /** @nullable */
+  supplierCode?: string | null;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  customerAddress?: string | null;
+  /** @nullable */
+  supplierAddress?: string | null;
+  /** @nullable */
+  customerPhone?: string | null;
+  /** @nullable */
+  supplierPhone?: string | null;
+  /** @nullable */
+  customerContact?: string | null;
+  /** @nullable */
+  supplierContact?: string | null;
+  /** @nullable */
+  customerPO?: string | null;
+  /** @nullable */
+  deliveryPlace?: string | null;
+  /** @nullable */
+  paymentTerm?: string | null;
+  /** @nullable */
+  currency?: string | null;
+  /** @nullable */
+  taxRate?: number | null;
   orderDate: string;
   dueDate: string;
   status: string;
@@ -329,6 +405,36 @@ export interface CustomerOrder {
 export interface CustomerOrderInput {
   poNumber: string;
   customerId: number;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  customerCode?: string | null;
+  /** @nullable */
+  supplierCode?: string | null;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  customerAddress?: string | null;
+  /** @nullable */
+  supplierAddress?: string | null;
+  /** @nullable */
+  customerPhone?: string | null;
+  /** @nullable */
+  supplierPhone?: string | null;
+  /** @nullable */
+  customerContact?: string | null;
+  /** @nullable */
+  supplierContact?: string | null;
+  /** @nullable */
+  customerPO?: string | null;
+  /** @nullable */
+  deliveryPlace?: string | null;
+  /** @nullable */
+  paymentTerm?: string | null;
+  /** @nullable */
+  currency?: string | null;
+  /** @nullable */
+  taxRate?: number | null;
   orderDate: string;
   dueDate: string;
   status: string;
@@ -339,6 +445,10 @@ export interface CustomerOrderInput {
   /** @nullable */
   notes?: string | null;
   items: CustomerOrderItem[];
+}
+
+export interface CustomerOrderImportInput {
+  rows: CustomerOrderInput[];
 }
 
 export interface ProductionOrder {
@@ -1327,6 +1437,11 @@ export type ListCustomerOrdersParams = {
   status?: string;
   from?: string;
   to?: string;
+};
+
+export type ImportCustomerOrders200 = {
+  imported: number;
+  errors: string[];
 };
 
 export type ListProductionOrdersParams = {

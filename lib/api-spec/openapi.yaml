@@ -555,6 +555,26 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CustomerOrder" }
+  /customer-orders/import:
+    post:
+      operationId: importCustomerOrders
+      tags: [customerOrders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerOrderImportInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  imported: { type: integer }
+                  errors: { type: array, items: { type: string } }
+                required: [imported, errors]
   /customer-orders/{id}:
     get:
       operationId: getCustomerOrder
@@ -2310,13 +2330,42 @@ components:
         location: { type: ["string", "null"] }
       required: [code, name, cavities, status, shotsCount, maxShots]
 
+    DeliveryScheduleItem:
+      type: object
+      properties:
+        deliveryDate: { type: string }
+        quantity: { type: number }
+        deliveryStatus: { type: string }
+      required: [deliveryDate, quantity, deliveryStatus]
     CustomerOrderItem:
       type: object
       properties:
-        productId: { type: integer }
-        quantity: { type: integer }
+        lineNo: { type: ["integer", "null"] }
+        productId: { type: ["integer", "null"] }
+        internalProductCode: { type: ["string", "null"] }
+        customerProductCode: { type: ["string", "null"] }
+        productName: { type: ["string", "null"] }
+        specification: { type: ["string", "null"] }
+        unit: { type: ["string", "null"] }
+        quantity: { type: number }
+        expectedDeliveryDate: { type: ["string", "null"] }
         unitPrice: { type: number }
-      required: [productId, quantity, unitPrice]
+        amount: { type: ["number", "null"] }
+        note: { type: ["string", "null"] }
+        productionOrderNo: { type: ["string", "null"] }
+        machineId: { type: ["integer", "null"] }
+        moldId: { type: ["integer", "null"] }
+        standardCycleTime: { type: ["number", "null"] }
+        materialType: { type: ["string", "null"] }
+        bomId: { type: ["integer", "null"] }
+        scrapRate: { type: ["number", "null"] }
+        qcStandard: { type: ["string", "null"] }
+        lotNo: { type: ["string", "null"] }
+        qrTrackingCode: { type: ["string", "null"] }
+        deliverySchedule:
+          type: array
+          items: { $ref: "#/components/schemas/DeliveryScheduleItem" }
+      required: [quantity, unitPrice]
     CustomerOrder:
       type: object
       properties:
@@ -2324,6 +2373,21 @@ components:
         poNumber: { type: string }
         customerId: { type: integer }
         customerName: { type: string }
+        customerOrderNo: { type: ["string", "null"] }
+        customerCode: { type: ["string", "null"] }
+        supplierCode: { type: ["string", "null"] }
+        model: { type: ["string", "null"] }
+        customerAddress: { type: ["string", "null"] }
+        supplierAddress: { type: ["string", "null"] }
+        customerPhone: { type: ["string", "null"] }
+        supplierPhone: { type: ["string", "null"] }
+        customerContact: { type: ["string", "null"] }
+        supplierContact: { type: ["string", "null"] }
+        customerPO: { type: ["string", "null"] }
+        deliveryPlace: { type: ["string", "null"] }
+        paymentTerm: { type: ["string", "null"] }
+        currency: { type: ["string", "null"] }
+        taxRate: { type: ["number", "null"] }
         orderDate: { type: string, format: date-time }
         dueDate: { type: string, format: date-time }
         status: { type: string }
@@ -2341,6 +2405,21 @@ components:
       properties:
         poNumber: { type: string }
         customerId: { type: integer }
+        customerOrderNo: { type: ["string", "null"] }
+        customerCode: { type: ["string", "null"] }
+        supplierCode: { type: ["string", "null"] }
+        model: { type: ["string", "null"] }
+        customerAddress: { type: ["string", "null"] }
+        supplierAddress: { type: ["string", "null"] }
+        customerPhone: { type: ["string", "null"] }
+        supplierPhone: { type: ["string", "null"] }
+        customerContact: { type: ["string", "null"] }
+        supplierContact: { type: ["string", "null"] }
+        customerPO: { type: ["string", "null"] }
+        deliveryPlace: { type: ["string", "null"] }
+        paymentTerm: { type: ["string", "null"] }
+        currency: { type: ["string", "null"] }
+        taxRate: { type: ["number", "null"] }
         orderDate: { type: string, format: date-time }
         dueDate: { type: string, format: date-time }
         status: { type: string }
@@ -2352,6 +2431,13 @@ components:
           type: array
           items: { $ref: "#/components/schemas/CustomerOrderItem" }
       required: [poNumber, customerId, orderDate, dueDate, status, orderType, priority, items]
+    CustomerOrderImportInput:
+      type: object
+      properties:
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/CustomerOrderInput" }
+      required: [rows]
 
     ProductionOrder:
       type: object

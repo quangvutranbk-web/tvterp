@@ -12,6 +12,36 @@ export interface CustomerOrder {
   poNumber: string;
   customerId: number;
   customerName: string;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  customerCode?: string | null;
+  /** @nullable */
+  supplierCode?: string | null;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  customerAddress?: string | null;
+  /** @nullable */
+  supplierAddress?: string | null;
+  /** @nullable */
+  customerPhone?: string | null;
+  /** @nullable */
+  supplierPhone?: string | null;
+  /** @nullable */
+  customerContact?: string | null;
+  /** @nullable */
+  supplierContact?: string | null;
+  /** @nullable */
+  customerPO?: string | null;
+  /** @nullable */
+  deliveryPlace?: string | null;
+  /** @nullable */
+  paymentTerm?: string | null;
+  /** @nullable */
+  currency?: string | null;
+  /** @nullable */
+  taxRate?: number | null;
   orderDate: Date;
   dueDate: Date;
   status: string;
