@@ -22,3 +22,6 @@ export * from "./materialReceivings";
 export * from "./recyclingRecords";
 export * from "./machineLoans";
 export * from "./costConfigs";
+export * from "./roles";
+export * from "./hr";
+export * from "./auditLogs";

@@ -27,6 +27,14 @@ import mrpRouter from "./mrp";
 import machineLoansRouter from "./machineLoans";
 import costConfigsRouter from "./costConfigs";
 import profitLossRouter from "./profitLoss";
+import usersRouter from "./users";
+import rolesRouter from "./roles";
+import rolePermissionsRouter from "./rolePermissions";
+import departmentsRouter from "./departments";
+import positionsRouter from "./positions";
+import employeesRouter from "./employees";
+import taskAssignmentsRouter from "./taskAssignments";
+import auditLogsRouter from "./auditLogs";
 
 const router: IRouter = Router();
 
@@ -58,5 +66,13 @@ router.use(mrpRouter);
 router.use(machineLoansRouter);
 router.use(costConfigsRouter);
 router.use(profitLossRouter);
+router.use(usersRouter);
+router.use(rolesRouter);
+router.use(rolePermissionsRouter);
+router.use(departmentsRouter);
+router.use(positionsRouter);
+router.use(employeesRouter);
+router.use(taskAssignmentsRouter);
+router.use(auditLogsRouter);
 
 export default router;

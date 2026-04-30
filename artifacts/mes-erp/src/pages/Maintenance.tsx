@@ -26,7 +26,8 @@ type MLogForm = {
   machineId: string; moldId: string; type: string; title: string; description: string;
   performedBy: string; downtimeHours: string; status: string; scheduledDate: string; completedDate: string;
 };
-const empty: MLogForm = { machineId: "", moldId: "", type: "preventive", title: "", description: "", performedBy: "", downtimeHours: "0", status: "open", scheduledDate: "", completedDate: "" };
+const NONE = "__none__";
+const empty: MLogForm = { machineId: NONE, moldId: NONE, type: "preventive", title: "", description: "", performedBy: "", downtimeHours: "0", status: "open", scheduledDate: "", completedDate: "" };
 
 function toDateInput(iso: string | null | undefined) {
   if (!iso) return "";
@@ -51,8 +52,8 @@ export function Maintenance() {
   const openEdit = (l: any) => {
     setEditId(l.id);
     setForm({
-      machineId: l.machineId ? String(l.machineId) : "",
-      moldId: l.moldId ? String(l.moldId) : "",
+      machineId: l.machineId ? String(l.machineId) : NONE,
+      moldId: l.moldId ? String(l.moldId) : NONE,
       type: l.type, title: l.title, description: l.description ?? "",
       performedBy: l.performedBy ?? "", downtimeHours: String(l.downtimeHours),
       status: l.status, scheduledDate: toDateInput(l.scheduledDate), completedDate: toDateInput(l.completedDate),
@@ -62,8 +63,8 @@ export function Maintenance() {
   const handleSave = async () => {
     if (!form.title) return;
     const payload = {
-      machineId: form.machineId ? Number(form.machineId) : null,
-      moldId: form.moldId ? Number(form.moldId) : null,
+      machineId: form.machineId && form.machineId !== NONE ? Number(form.machineId) : null,
+      moldId: form.moldId && form.moldId !== NONE ? Number(form.moldId) : null,
       type: form.type, title: form.title, description: form.description || null,
       performedBy: form.performedBy || null, downtimeHours: Number(form.downtimeHours),
       status: form.status,
@@ -208,7 +209,7 @@ export function Maintenance() {
                 <Select value={form.machineId} onValueChange={(v) => setF("machineId", v)}>
                   <SelectTrigger><SelectValue placeholder="Chọn máy" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">— Không —</SelectItem>
+                    <SelectItem value={NONE}>— Không —</SelectItem>
                     {machines?.map((m) => <SelectItem key={m.id} value={String(m.id)}>{m.code} — {m.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -217,7 +218,7 @@ export function Maintenance() {
                 <Select value={form.moldId} onValueChange={(v) => setF("moldId", v)}>
                   <SelectTrigger><SelectValue placeholder="Chọn khuôn" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">— Không —</SelectItem>
+                    <SelectItem value={NONE}>— Không —</SelectItem>
                     {molds?.map((m) => <SelectItem key={m.id} value={String(m.id)}>{m.code} — {m.name}</SelectItem>)}
                   </SelectContent>
                 </Select>

@@ -78,6 +78,15 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 
 **Nhân sự (HRM)**
 19. Workers — full CRUD dialog
+33. Phòng ban (`/hr/departments`) — CRUD for departments with manager link
+34. Chức vụ (`/hr/positions`) — CRUD for positions with department + level
+35. Nhân viên (`/hr/employees`) — CRUD for employees with department/position link, status badges (active/inactive), search + filter by dept
+36. Phân công công việc (`/hr/task-assignments`) — CRUD for task assignments per employee with status workflow (pending/in_progress/done/cancelled)
+
+**Quản lý hệ thống**
+37. Người dùng (`/users`) — CRUD for system users: lock/unlock, reset password, role/dept/position assignment
+38. Phân quyền (`/roles`) — CRUD for roles + permissions matrix (module × action checkboxes: canView/canCreate/canUpdate/canDelete/canExport)
+39. Nhật ký hệ thống (`/audit-log`) — Audit log viewer with filters (action, module, date range); records login/logout/create/update/delete/reset-password events
 
 **ISO & Biểu mẫu**
 20. ISO Forms (Quản lý biểu mẫu) — CRUD for ISO-controlled forms with version control, approval status, QR code generation, revision history, usage scan logs
@@ -142,8 +151,27 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 - **Receivables**: `GET /api/receivables/export`
 - xlsx package: `dependencies` in api-server, `devDependencies` in mes-erp (client-side parse)
 
+### SelectItem Convention
+Radix UI `<SelectItem>` does not allow empty string values. Use sentinel values:
+- `"__none__"` for optional form fields (converts to `null` in payload)
+- `"__all__"` for filter dropdowns (means no filter applied)
+
+### New DB Tables (HRM & System)
+- `roles`: id, name, description
+- `role_permissions`: id, roleId, moduleName, canView/canCreate/canUpdate/canDelete/canExport
+- `departments`: id, code, name, managerId, description
+- `positions`: id, code, title, departmentId, level, description
+- `employees`: id, employeeCode, fullName, departmentId, positionId, jobTitle, phone, email, startDate, status
+- `task_assignments`: id, employeeId, taskName, moduleRelated, responsibility, startDate, dueDate, status
+- `audit_logs`: id, userId, username, action, moduleName, recordId, oldValue, newValue, ipAddress, userAgent, createdAt
+- `users` extended: email, phone, status, lastLoginAt, employeeId, departmentId, positionId, roleId
+
+### Audit Logger
+`artifacts/api-server/src/lib/auditLogger.ts` — `writeAuditLog(db, entry)` helper used in all mutating routes; swallows errors silently.
+
 ### Sample data
 Seeded on first start by `artifacts/api-server/src/seed.ts` if no users present.
+HRM seed data: 5 departments, 10 positions, 10 employees (NV001-NV010; NV010 is inactive), 5 roles, 5 task assignments.
 
 ### Demo credentials
 - Username: `admin`

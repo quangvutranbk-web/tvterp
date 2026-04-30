@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db, usersTable, sessionsTable } from "@workspace/db";
 import { LoginBody, LoginResponse, GetMeResponse } from "@workspace/api-zod";
+import { writeAuditLog } from "../lib/auditLogger";
 
 const router: IRouter = Router();
 
@@ -37,7 +38,17 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     .from(usersTable)
     .where(eq(usersTable.username, parsed.data.username));
   if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
+    await writeAuditLog({
+      username: parsed.data.username,
+      action: "login_failed",
+      moduleName: "auth",
+      req,
+    });
     res.status(401).json({ error: "Sai tên đăng nhập hoặc mật khẩu" });
+    return;
+  }
+  if (user.status === "locked") {
+    res.status(403).json({ error: "Tài khoản đã bị khóa" });
     return;
   }
   const sessionId = crypto.randomBytes(24).toString("hex");
@@ -46,6 +57,17 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     id: sessionId,
     userId: user.id,
     expiresAt,
+  });
+  await db
+    .update(usersTable)
+    .set({ lastLoginAt: new Date() })
+    .where(eq(usersTable.id, user.id));
+  await writeAuditLog({
+    userId: user.id,
+    username: user.username,
+    action: "login",
+    moduleName: "auth",
+    req,
   });
   res.cookie(SESSION_COOKIE, sessionId, {
     httpOnly: true,
@@ -66,6 +88,22 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 router.post("/auth/logout", async (req, res): Promise<void> => {
   const sid = req.cookies?.[SESSION_COOKIE];
   if (sid) {
+    const [session] = await db.select().from(sessionsTable).where(eq(sessionsTable.id, sid));
+    if (session) {
+      const [user] = await db
+        .select()
+        .from(usersTable)
+        .where(eq(usersTable.id, session.userId));
+      if (user) {
+        await writeAuditLog({
+          userId: user.id,
+          username: user.username,
+          action: "logout",
+          moduleName: "auth",
+          req,
+        });
+      }
+    }
     await db.delete(sessionsTable).where(eq(sessionsTable.id, sid));
   }
   res.clearCookie(SESSION_COOKIE, { path: "/" });

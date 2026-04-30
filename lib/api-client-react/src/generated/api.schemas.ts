@@ -1073,6 +1073,251 @@ export interface ProfitLossReport {
   monthlyTrend: MonthlyTrend[];
 }
 
+export interface UserRow {
+  id: number;
+  username: string;
+  fullName: string;
+  role: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  employeeId?: number | null;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  positionId?: number | null;
+  /** @nullable */
+  roleId?: number | null;
+  status: string;
+  /** @nullable */
+  lastLoginAt?: string | null;
+  createdAt: string;
+}
+
+export interface UserInput {
+  username: string;
+  password: string;
+  fullName: string;
+  role: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  employeeId?: number | null;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  positionId?: number | null;
+  /** @nullable */
+  roleId?: number | null;
+  status?: string;
+}
+
+export interface UserUpdateInput {
+  fullName?: string;
+  role?: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  employeeId?: number | null;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  positionId?: number | null;
+  /** @nullable */
+  roleId?: number | null;
+  status?: string;
+}
+
+export interface RoleRow {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface RoleInput {
+  name: string;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface RolePermissionRow {
+  id: number;
+  roleId: number;
+  moduleName: string;
+  canView: boolean;
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canApprove: boolean;
+  canExport: boolean;
+  canImport: boolean;
+  canPrint: boolean;
+  canScanQr: boolean;
+}
+
+export interface RolePermissionInput {
+  moduleName: string;
+  canView: boolean;
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canApprove: boolean;
+  canExport: boolean;
+  canImport: boolean;
+  canPrint: boolean;
+  canScanQr: boolean;
+}
+
+export interface DepartmentRow {
+  id: number;
+  code: string;
+  name: string;
+  /** @nullable */
+  managerId?: number | null;
+  /** @nullable */
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface DepartmentInput {
+  code: string;
+  name: string;
+  /** @nullable */
+  managerId?: number | null;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface PositionRow {
+  id: number;
+  code: string;
+  title: string;
+  /** @nullable */
+  departmentId?: number | null;
+  level: number;
+  /** @nullable */
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface PositionInput {
+  code: string;
+  title: string;
+  /** @nullable */
+  departmentId?: number | null;
+  level?: number;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface EmployeeRow {
+  id: number;
+  employeeCode: string;
+  fullName: string;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  positionId?: number | null;
+  /** @nullable */
+  jobTitle?: string | null;
+  /** @nullable */
+  taskDescription?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  startDate?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface EmployeeInput {
+  employeeCode: string;
+  fullName: string;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  positionId?: number | null;
+  /** @nullable */
+  jobTitle?: string | null;
+  /** @nullable */
+  taskDescription?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  startDate?: string | null;
+  status?: string;
+}
+
+export interface TaskAssignmentRow {
+  id: number;
+  employeeId: number;
+  taskName: string;
+  /** @nullable */
+  moduleRelated?: string | null;
+  /** @nullable */
+  responsibility?: string | null;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface TaskAssignmentInput {
+  employeeId: number;
+  taskName: string;
+  /** @nullable */
+  moduleRelated?: string | null;
+  /** @nullable */
+  responsibility?: string | null;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  status?: string;
+}
+
+export interface AuditLogRow {
+  id: number;
+  /** @nullable */
+  userId?: number | null;
+  username: string;
+  action: string;
+  moduleName: string;
+  /** @nullable */
+  recordId?: string | null;
+  /** @nullable */
+  oldValue?: string | null;
+  /** @nullable */
+  newValue?: string | null;
+  /** @nullable */
+  ipAddress?: string | null;
+  /** @nullable */
+  userAgent?: string | null;
+  createdAt: string;
+}
+
+export interface ResetPasswordInput {
+  newPassword: string;
+}
+
+export interface UpsertPermissionsInput {
+  permissions: RolePermissionInput[];
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -1117,4 +1362,17 @@ export type ListMaterialReceivingsParams = {
 
 export type GetProfitLossParams = {
   period?: string;
+};
+
+export type ListTaskAssignmentsParams = {
+  employeeId?: number;
+};
+
+export type ListAuditLogsParams = {
+  userId?: number;
+  moduleName?: string;
+  action?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
 };

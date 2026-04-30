@@ -6,7 +6,7 @@ import {
   Truck, CreditCard, QrCode, LogOut, Factory, ChevronDown, ChevronRight,
   Building2, ShoppingBag, ClipboardCheck, Wrench, BarChart3, FileCheck2, ScanLine,
   Printer, FileSpreadsheet, ScanSearch, Recycle, PackageCheck, BarChart2,
-  TrendingUp, DollarSign, Settings,
+  TrendingUp, DollarSign, Settings, ShieldCheck, History, UserCheck, Briefcase,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -87,6 +87,10 @@ const navStructure: NavEntry[] = [
     type: "group", group: {
       label: "Nhân sự (HRM)", icon: Users, items: [
         { href: "/workers", label: "Công nhân", icon: Users },
+        { href: "/hr/departments", label: "Phòng ban", icon: Building2 },
+        { href: "/hr/positions", label: "Chức vụ", icon: Briefcase },
+        { href: "/hr/employees", label: "Nhân viên", icon: UserCheck },
+        { href: "/hr/task-assignments", label: "Phân công CV", icon: ClipboardList },
       ]
     }
   },
@@ -126,6 +130,15 @@ const navStructure: NavEntry[] = [
     }
   },
   { type: "item", item: { href: "/reports", label: "Báo cáo & Thống kê", icon: BarChart3 } },
+  {
+    type: "group", group: {
+      label: "Quản lý hệ thống", icon: ShieldCheck, items: [
+        { href: "/users", label: "Người dùng", icon: Users },
+        { href: "/roles", label: "Vai trò & Quyền", icon: ShieldCheck },
+        { href: "/audit-log", label: "Nhật ký hệ thống", icon: History },
+      ]
+    }
+  },
 ];
 
 function getAllItems(): MenuItem[] {

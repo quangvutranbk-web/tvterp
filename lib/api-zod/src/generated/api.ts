@@ -2168,3 +2168,436 @@ export const GetProfitLossResponse = zod.object({
     }),
   ),
 });
+
+export const ListUsersResponseItem = zod.object({
+  id: zod.number(),
+  username: zod.string(),
+  fullName: zod.string(),
+  role: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  employeeId: zod.number().nullish(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  roleId: zod.number().nullish(),
+  status: zod.string(),
+  lastLoginAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListUsersResponse = zod.array(ListUsersResponseItem);
+
+export const CreateUserBody = zod.object({
+  username: zod.string(),
+  password: zod.string(),
+  fullName: zod.string(),
+  role: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  employeeId: zod.number().nullish(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  roleId: zod.number().nullish(),
+  status: zod.string().optional(),
+});
+
+export const UpdateUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateUserBody = zod.object({
+  fullName: zod.string().optional(),
+  role: zod.string().optional(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  employeeId: zod.number().nullish(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  roleId: zod.number().nullish(),
+  status: zod.string().optional(),
+});
+
+export const UpdateUserResponse = zod.object({
+  id: zod.number(),
+  username: zod.string(),
+  fullName: zod.string(),
+  role: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  employeeId: zod.number().nullish(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  roleId: zod.number().nullish(),
+  status: zod.string(),
+  lastLoginAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const LockUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const LockUserResponse = zod.object({
+  id: zod.number(),
+  username: zod.string(),
+  fullName: zod.string(),
+  role: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  employeeId: zod.number().nullish(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  roleId: zod.number().nullish(),
+  status: zod.string(),
+  lastLoginAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UnlockUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UnlockUserResponse = zod.object({
+  id: zod.number(),
+  username: zod.string(),
+  fullName: zod.string(),
+  role: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  employeeId: zod.number().nullish(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  roleId: zod.number().nullish(),
+  status: zod.string(),
+  lastLoginAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const ResetUserPasswordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ResetUserPasswordBody = zod.object({
+  newPassword: zod.string(),
+});
+
+export const ResetUserPasswordResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+export const ListRolesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListRolesResponse = zod.array(ListRolesResponseItem);
+
+export const CreateRoleBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateRoleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateRoleBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateRoleResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteRoleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetRolePermissionsParams = zod.object({
+  roleId: zod.coerce.number(),
+});
+
+export const GetRolePermissionsResponseItem = zod.object({
+  id: zod.number(),
+  roleId: zod.number(),
+  moduleName: zod.string(),
+  canView: zod.boolean(),
+  canCreate: zod.boolean(),
+  canEdit: zod.boolean(),
+  canDelete: zod.boolean(),
+  canApprove: zod.boolean(),
+  canExport: zod.boolean(),
+  canImport: zod.boolean(),
+  canPrint: zod.boolean(),
+  canScanQr: zod.boolean(),
+});
+export const GetRolePermissionsResponse = zod.array(
+  GetRolePermissionsResponseItem,
+);
+
+export const UpsertRolePermissionsParams = zod.object({
+  roleId: zod.coerce.number(),
+});
+
+export const UpsertRolePermissionsBody = zod.object({
+  permissions: zod.array(
+    zod.object({
+      moduleName: zod.string(),
+      canView: zod.boolean(),
+      canCreate: zod.boolean(),
+      canEdit: zod.boolean(),
+      canDelete: zod.boolean(),
+      canApprove: zod.boolean(),
+      canExport: zod.boolean(),
+      canImport: zod.boolean(),
+      canPrint: zod.boolean(),
+      canScanQr: zod.boolean(),
+    }),
+  ),
+});
+
+export const UpsertRolePermissionsResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+export const ListDepartmentsResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  managerId: zod.number().nullish(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListDepartmentsResponse = zod.array(ListDepartmentsResponseItem);
+
+export const CreateDepartmentBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  managerId: zod.number().nullish(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateDepartmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateDepartmentBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  managerId: zod.number().nullish(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateDepartmentResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  managerId: zod.number().nullish(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteDepartmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListPositionsResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  departmentId: zod.number().nullish(),
+  level: zod.number(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListPositionsResponse = zod.array(ListPositionsResponseItem);
+
+export const CreatePositionBody = zod.object({
+  code: zod.string(),
+  title: zod.string(),
+  departmentId: zod.number().nullish(),
+  level: zod.number().optional(),
+  description: zod.string().nullish(),
+});
+
+export const UpdatePositionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePositionBody = zod.object({
+  code: zod.string(),
+  title: zod.string(),
+  departmentId: zod.number().nullish(),
+  level: zod.number().optional(),
+  description: zod.string().nullish(),
+});
+
+export const UpdatePositionResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  title: zod.string(),
+  departmentId: zod.number().nullish(),
+  level: zod.number(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeletePositionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListEmployeesResponseItem = zod.object({
+  id: zod.number(),
+  employeeCode: zod.string(),
+  fullName: zod.string(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  jobTitle: zod.string().nullish(),
+  taskDescription: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListEmployeesResponse = zod.array(ListEmployeesResponseItem);
+
+export const CreateEmployeeBody = zod.object({
+  employeeCode: zod.string(),
+  fullName: zod.string(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  jobTitle: zod.string().nullish(),
+  taskDescription: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  status: zod.string().optional(),
+});
+
+export const UpdateEmployeeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateEmployeeBody = zod.object({
+  employeeCode: zod.string(),
+  fullName: zod.string(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  jobTitle: zod.string().nullish(),
+  taskDescription: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  status: zod.string().optional(),
+});
+
+export const UpdateEmployeeResponse = zod.object({
+  id: zod.number(),
+  employeeCode: zod.string(),
+  fullName: zod.string(),
+  departmentId: zod.number().nullish(),
+  positionId: zod.number().nullish(),
+  jobTitle: zod.string().nullish(),
+  taskDescription: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteEmployeeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListTaskAssignmentsQueryParams = zod.object({
+  employeeId: zod.coerce.number().optional(),
+});
+
+export const ListTaskAssignmentsResponseItem = zod.object({
+  id: zod.number(),
+  employeeId: zod.number(),
+  taskName: zod.string(),
+  moduleRelated: zod.string().nullish(),
+  responsibility: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  dueDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListTaskAssignmentsResponse = zod.array(
+  ListTaskAssignmentsResponseItem,
+);
+
+export const CreateTaskAssignmentBody = zod.object({
+  employeeId: zod.number(),
+  taskName: zod.string(),
+  moduleRelated: zod.string().nullish(),
+  responsibility: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  dueDate: zod.coerce.date().nullish(),
+  status: zod.string().optional(),
+});
+
+export const UpdateTaskAssignmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTaskAssignmentBody = zod.object({
+  employeeId: zod.number(),
+  taskName: zod.string(),
+  moduleRelated: zod.string().nullish(),
+  responsibility: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  dueDate: zod.coerce.date().nullish(),
+  status: zod.string().optional(),
+});
+
+export const UpdateTaskAssignmentResponse = zod.object({
+  id: zod.number(),
+  employeeId: zod.number(),
+  taskName: zod.string(),
+  moduleRelated: zod.string().nullish(),
+  responsibility: zod.string().nullish(),
+  startDate: zod.coerce.date().nullish(),
+  dueDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteTaskAssignmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListAuditLogsQueryParams = zod.object({
+  userId: zod.coerce.number().optional(),
+  moduleName: zod.coerce.string().optional(),
+  action: zod.coerce.string().optional(),
+  from: zod.coerce.string().optional(),
+  to: zod.coerce.string().optional(),
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListAuditLogsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number().nullish(),
+  username: zod.string(),
+  action: zod.string(),
+  moduleName: zod.string(),
+  recordId: zod.string().nullish(),
+  oldValue: zod.string().nullish(),
+  newValue: zod.string().nullish(),
+  ipAddress: zod.string().nullish(),
+  userAgent: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListAuditLogsResponse = zod.array(ListAuditLogsResponseItem);

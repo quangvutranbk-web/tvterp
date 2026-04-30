@@ -38,6 +38,13 @@ import { MaterialReceiving } from "@/pages/MaterialReceiving";
 import { MachineLoanManagement } from "@/pages/MachineLoanManagement";
 import { CostConfig } from "@/pages/CostConfig";
 import { ProfitLossPage } from "@/pages/ProfitLossPage";
+import { UsersManagement } from "@/pages/UsersManagement";
+import { RolePermissions } from "@/pages/RolePermissions";
+import { HRDepartments } from "@/pages/HRDepartments";
+import { HRPositions } from "@/pages/HRPositions";
+import { HREmployees } from "@/pages/HREmployees";
+import { TaskAssignments } from "@/pages/TaskAssignments";
+import { AuditLog } from "@/pages/AuditLog";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -90,6 +97,13 @@ function App() {
                   <Route path="/cost-config" component={CostConfig} />
                   <Route path="/profit-loss" component={ProfitLossPage} />
                   <Route path="/reports" component={Reports} />
+                  <Route path="/users" component={UsersManagement} />
+                  <Route path="/roles" component={RolePermissions} />
+                  <Route path="/hr/departments" component={HRDepartments} />
+                  <Route path="/hr/positions" component={HRPositions} />
+                  <Route path="/hr/employees" component={HREmployees} />
+                  <Route path="/hr/task-assignments" component={TaskAssignments} />
+                  <Route path="/audit-log" component={AuditLog} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

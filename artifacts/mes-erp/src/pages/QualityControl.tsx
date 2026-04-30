@@ -30,7 +30,8 @@ type QCForm = {
   defects: DefectForm[];
 };
 const emptyDefect: DefectForm = { defectType: "", quantity: "1", severity: "minor", description: "", actionTaken: "" };
-const emptyForm: QCForm = { code: "", type: "in_process", productionOrderId: "", productId: "", inspectorId: "", inspectedQty: "", passedQty: "", failedQty: "0", status: "pending", notes: "", defects: [] };
+const NONE = "__none__";
+const emptyForm: QCForm = { code: "", type: "in_process", productionOrderId: NONE, productId: "", inspectorId: NONE, inspectedQty: "", passedQty: "", failedQty: "0", status: "pending", notes: "", defects: [] };
 
 export function QualityControl() {
   const qc = useQueryClient();
@@ -52,9 +53,9 @@ export function QualityControl() {
     setEditId(i.id);
     setForm({
       code: i.code, type: i.type,
-      productionOrderId: i.productionOrderId ? String(i.productionOrderId) : "",
+      productionOrderId: i.productionOrderId ? String(i.productionOrderId) : NONE,
       productId: i.productId ? String(i.productId) : "",
-      inspectorId: i.inspectorId ? String(i.inspectorId) : "",
+      inspectorId: i.inspectorId ? String(i.inspectorId) : NONE,
       inspectedQty: String(i.inspectedQty), passedQty: String(i.passedQty),
       failedQty: String(i.failedQty), status: i.status, notes: i.notes ?? "",
       defects: (i.defects ?? []).map((d: any) => ({ defectType: d.defectType, quantity: String(d.quantity), severity: d.severity, description: d.description ?? "", actionTaken: d.actionTaken ?? "" })),
@@ -65,9 +66,9 @@ export function QualityControl() {
     if (!form.code) return;
     const payload = {
       code: form.code, type: form.type,
-      productionOrderId: form.productionOrderId ? Number(form.productionOrderId) : null,
+      productionOrderId: form.productionOrderId && form.productionOrderId !== NONE ? Number(form.productionOrderId) : null,
       productId: form.productId ? Number(form.productId) : null,
-      inspectorId: form.inspectorId ? Number(form.inspectorId) : null,
+      inspectorId: form.inspectorId && form.inspectorId !== NONE ? Number(form.inspectorId) : null,
       inspectedQty: Number(form.inspectedQty), passedQty: Number(form.passedQty), failedQty: Number(form.failedQty),
       status: form.status, notes: form.notes || null,
       defects: form.defects.filter((d) => d.defectType).map((d) => ({ defectType: d.defectType, quantity: Number(d.quantity), severity: d.severity, description: d.description || null, actionTaken: d.actionTaken || null })),
@@ -202,7 +203,7 @@ export function QualityControl() {
                 <Select value={form.productionOrderId} onValueChange={(v) => setF("productionOrderId", v)}>
                   <SelectTrigger><SelectValue placeholder="Chọn lệnh SX" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">— Không có —</SelectItem>
+                    <SelectItem value={NONE}>— Không có —</SelectItem>
                     {prodOrders?.map((o) => <SelectItem key={o.id} value={String(o.id)}>{o.code}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -211,7 +212,7 @@ export function QualityControl() {
                 <Select value={form.inspectorId} onValueChange={(v) => setF("inspectorId", v)}>
                   <SelectTrigger><SelectValue placeholder="Chọn kiểm tra viên" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">— Không chọn —</SelectItem>
+                    <SelectItem value={NONE}>— Không chọn —</SelectItem>
                     {workers?.map((w) => <SelectItem key={w.id} value={String(w.id)}>{w.fullName}</SelectItem>)}
                   </SelectContent>
                 </Select>

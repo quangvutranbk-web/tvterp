@@ -1,0 +1,156 @@
+Add User Management, Role Permission, Audit Log, and HR organization structure.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild the whole system.
+- Only add this module.
+- Vietnamese UI.
+- Fix errors after implementation.
+
+1. USER MANAGEMENT
+Add module “Quản lý người dùng”.
+Fields:
+- username
+- fullName
+- email
+- phone
+- employeeId
+- departmentId
+- positionId
+- roleId
+- status: Active / Locked / Inactive
+- lastLoginAt
+
+Features:
+- Add / edit / lock / unlock user
+- Reset password
+- Assign role
+- Assign department
+- Assign position
+
+2. ROLE & PERMISSION
+Add module “Phân quyền”.
+Roles:
+- Admin
+- Director
+- Sales
+- Purchase
+- Warehouse
+- Production Manager
+- QC
+- Maintenance
+- HR
+- Accounting
+- Worker
+- Viewer
+
+Permission types:
+- View
+- Create
+- Edit
+- Delete
+- Approve
+- Export
+- Import
+- Print
+- Scan QR
+
+Permissions by module:
+Dashboard, Sales Orders, Purchase Orders, Inventory, Production, QC, Maintenance, Delivery, Finance, HR, Reports, ISO Forms, Label Printing, System Settings.
+
+UI:
+- Permission matrix table:
+  rows = modules
+  columns = permission types
+  checkbox = allowed / not allowed
+
+3. HR STRUCTURE
+Add module “Nhân sự”.
+Tables:
+Departments:
+- code
+- name
+- managerId
+- description
+
+Positions:
+- code
+- title
+- departmentId
+- level
+- description
+
+Employees:
+- employeeCode
+- fullName
+- departmentId
+- positionId
+- jobTitle
+- taskDescription
+- phone
+- email
+- startDate
+- status
+
+TaskAssignments:
+- employeeId
+- taskName
+- moduleRelated
+- responsibility
+- startDate
+- dueDate
+- status
+
+4. AUDIT LOG / TRUY VẾT
+Add module “Nhật ký hệ thống”.
+
+Track all important actions:
+- login
+- logout
+- create
+- update
+- delete
+- approve
+- import Excel
+- export Excel
+- print label
+- scan QR
+- change permission
+- lock user
+
+AuditLog fields:
+- userId
+- username
+- action
+- moduleName
+- recordId
+- oldValue
+- newValue
+- ipAddress
+- userAgent
+- createdAt
+
+UI:
+- Filter by user, module, action, date
+- View detail old value vs new value
+- Export audit log to Excel
+
+5. ACCESS CONTROL
+Apply permission check:
+- Hide menu if user has no View permission
+- Disable buttons if user has no permission
+- Only Admin can manage users and permissions
+- Director can view all reports
+- Worker can only view assigned production tasks and scan QR
+
+6. SAMPLE DATA
+Create sample:
+- 5 departments: Kinh doanh, Mua hàng, Kho, Sản xuất, QC
+- 10 positions
+- 10 employees
+- 5 users with different roles
+- sample audit logs
+
+FINAL:
+- Ensure login still works with admin/admin123.
+- System must run without errors.
