@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, timestamp } from "drizzle-orm/pg-core";
 
 export const customersTable = pgTable("customers", {
   id: serial("id").primaryKey(),
@@ -8,6 +8,7 @@ export const customersTable = pgTable("customers", {
   phone: text("phone"),
   email: text("email"),
   address: text("address"),
+  isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

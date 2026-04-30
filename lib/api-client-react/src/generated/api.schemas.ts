@@ -3075,6 +3075,223 @@ export interface ReturnExchangeDashboard {
   byReason?: ReturnExchangeDashboardByReasonItem[];
 }
 
+export interface CompanyInfo {
+  id: number;
+  name: string;
+  /** @nullable */
+  taxCode?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  website?: string | null;
+  /** @nullable */
+  representative?: string | null;
+  /** @nullable */
+  bankAccount?: string | null;
+  /** @nullable */
+  bankName?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  updatedAt?: string | null;
+}
+
+export interface CompanyInfoInput {
+  name?: string;
+  /** @nullable */
+  taxCode?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  website?: string | null;
+  /** @nullable */
+  representative?: string | null;
+  /** @nullable */
+  bankAccount?: string | null;
+  /** @nullable */
+  bankName?: string | null;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface Unit {
+  id: number;
+  code: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface UnitInput {
+  code: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  isActive?: boolean;
+}
+
+export interface NgDefectType {
+  id: number;
+  code: string;
+  name: string;
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  description?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface NgDefectTypeInput {
+  code: string;
+  name: string;
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  description?: string | null;
+  isActive?: boolean;
+}
+
+export interface MaterialType {
+  id: number;
+  code: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface MaterialTypeInput {
+  code: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  isActive?: boolean;
+}
+
+export interface ProductGroup {
+  id: number;
+  code: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface ProductGroupInput {
+  code: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  isActive?: boolean;
+}
+
+export interface Warehouse {
+  id: number;
+  code: string;
+  name: string;
+  /** @nullable */
+  location?: string | null;
+  type: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface WarehouseInput {
+  code: string;
+  name: string;
+  /** @nullable */
+  location?: string | null;
+  type: string;
+  isActive?: boolean;
+}
+
+export interface ProductVersion {
+  id: number;
+  productId: number;
+  version: number;
+  productName: string;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  specification?: string | null;
+  unitPrice: number;
+  /** @nullable */
+  packingStandard?: string | null;
+  effectiveFrom: string;
+  /** @nullable */
+  effectiveTo?: string | null;
+  /** @nullable */
+  changeReason?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface ProductVersionInput {
+  productName: string;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  specification?: string | null;
+  unitPrice: number;
+  /** @nullable */
+  packingStandard?: string | null;
+  effectiveFrom: string;
+  /** @nullable */
+  effectiveTo?: string | null;
+  /** @nullable */
+  changeReason?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  status: string;
+}
+
+export interface CustomerPriceHistory {
+  id: number;
+  customerId: number;
+  productId: number;
+  /** @nullable */
+  oldPrice?: number | null;
+  newPrice: number;
+  effectiveFrom: string;
+  applyScope: string;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface CustomerPriceHistoryInput {
+  customerId: number;
+  productId: number;
+  /** @nullable */
+  oldPrice?: number | null;
+  newPrice: number;
+  effectiveFrom: string;
+  applyScope: string;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  note?: string | null;
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -3294,4 +3511,9 @@ export type ListReturnExchangesParams = {
   status?: string;
   reasonType?: string;
   customerId?: number;
+};
+
+export type ListCustomerPriceHistoryParams = {
+  customerId?: number;
+  productId?: number;
 };

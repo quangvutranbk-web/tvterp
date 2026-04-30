@@ -1,0 +1,183 @@
+Add complete Master Data Management module.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild whole system.
+- Only add/extend Master Data.
+- Vietnamese UI.
+- Fix all errors after implementation.
+
+1. MASTER DATA MODULES
+Create CRUD pages for:
+
+- Thông tin công ty
+- Danh sách khách hàng
+- Danh sách nhà cung cấp
+- Danh sách sản phẩm
+- Danh sách khuôn
+- Danh sách máy đúc / máy ép
+- Danh sách thiết bị
+- Danh sách nhân viên
+- Phòng ban
+- Chức vụ
+- Đơn vị tính
+- Kho
+- Vị trí lưu trữ
+- Loại lỗi NG
+- Loại vật liệu
+- Nhóm sản phẩm
+- Nhóm thiết bị
+
+Each page must have:
+- Add
+- Edit
+- Delete / deactivate
+- View detail
+- Search
+- Filter
+- Import template
+- Import Excel
+- Export Excel
+- Status: Active / Inactive
+
+2. RELATIONSHIP RULES
+Add relationship constraints:
+
+Customer → Products
+Product → Mold
+Product → BOM
+Product → Customer code
+Product → Unit
+Mold → Machine compatibility
+Machine → Production plan
+Employee → Department
+Employee → Position
+Warehouse → Storage locations
+Material → Unit
+Equipment → Maintenance plan
+
+Do not allow delete if record is used in:
+- Sales order
+- Production order
+- Inventory
+- Delivery
+- QC
+- Finance
+
+Instead allow “Deactivate”.
+
+3. PRODUCT MASTER
+Product fields:
+- internalProductCode
+- customerProductCode
+- productName
+- customerId
+- moldId
+- unitId
+- materialType: Customer Material / Self Material
+- standardWeight
+- bomId
+- status
+- effectiveFrom
+- effectiveTo
+
+4. CUSTOMER PRICE / PRODUCT INFO CHANGE CONTROL
+When customer changes:
+- product information
+- product code
+- specification
+- unit price
+- packing standard
+- delivery requirement
+
+System must ask:
+“Áp dụng thay đổi này cho dữ liệu cũ hay chỉ áp dụng từ ngày hiệu lực trở đi?”
+
+Options:
+1. Apply to all historical records
+2. Apply only from effective date onward
+
+Rules:
+- Default is apply only from effective date onward.
+- If apply from effective date, create new version record.
+- Old version remains for traceability.
+- Sales orders before effective date keep old price/info.
+- New sales orders use new version.
+
+5. VERSION CONTROL
+Add version tables:
+
+ProductVersion:
+- productId
+- version
+- productName
+- customerProductCode
+- specification
+- unitPrice
+- packingStandard
+- effectiveFrom
+- effectiveTo
+- changeReason
+- approvedBy
+- approvedAt
+- status: Draft / Effective / Obsolete
+
+CustomerPriceHistory:
+- customerId
+- productId
+- oldPrice
+- newPrice
+- effectiveFrom
+- applyScope: All History / From Effective Date
+- approvedBy
+- note
+
+6. IMPORT / EXPORT
+Each master page must have:
+- Download import template
+- Upload Excel
+- Preview before import
+- Validate before saving
+- Show error rows
+- Export all data to Excel
+
+7. UI
+Add sidebar group:
+“Master Data”
+
+Submenus:
+- Công ty
+- Khách hàng
+- Nhà cung cấp
+- Sản phẩm
+- Khuôn
+- Máy ép
+- Thiết bị
+- Nhân viên
+- Phòng ban
+- Chức vụ
+- Đơn vị tính
+- Kho & vị trí
+- Loại lỗi
+- Loại vật liệu
+
+8. SAMPLE DATA
+Create realistic sample data for:
+- 1 company: Thiên Việt Thanh
+- 3 customers
+- 5 products
+- 5 molds
+- 7 real injection machines if existing data exists, keep it
+- 10 equipment assets
+- 10 employees
+- units: PCS, Kg, Set, Box, Bag, Roll, Meter
+- warehouses and storage locations
+
+FINAL REQUIREMENTS:
+- CRUD must work.
+- Import/export must work.
+- Search/filter must work.
+- Relationship constraints must work.
+- Version control must work for product info and price changes.
+- Existing modules must not break.
+- Login admin/admin123 still works.

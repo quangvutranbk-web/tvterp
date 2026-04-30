@@ -5641,3 +5641,384 @@ export const UpdateReturnExchangeResponse = zod.object({
 export const DeleteReturnExchangeParams = zod.object({
   id: zod.coerce.number(),
 });
+
+export const GetCompanyInfoResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  taxCode: zod.string().nullish(),
+  address: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  website: zod.string().nullish(),
+  representative: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  bankName: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  updatedAt: zod.coerce.date().nullish(),
+});
+
+export const UpdateCompanyInfoBody = zod.object({
+  name: zod.string().optional(),
+  taxCode: zod.string().nullish(),
+  address: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  website: zod.string().nullish(),
+  representative: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  bankName: zod.string().nullish(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateCompanyInfoResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  taxCode: zod.string().nullish(),
+  address: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  website: zod.string().nullish(),
+  representative: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  bankName: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  updatedAt: zod.coerce.date().nullish(),
+});
+
+export const ListUnitsResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListUnitsResponse = zod.array(ListUnitsResponseItem);
+
+export const CreateUnitBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateUnitParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateUnitBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateUnitResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteUnitParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListNgDefectTypesResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListNgDefectTypesResponse = zod.array(
+  ListNgDefectTypesResponseItem,
+);
+
+export const CreateNgDefectTypeBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateNgDefectTypeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateNgDefectTypeBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateNgDefectTypeResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteNgDefectTypeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListMaterialTypesResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListMaterialTypesResponse = zod.array(
+  ListMaterialTypesResponseItem,
+);
+
+export const CreateMaterialTypeBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateMaterialTypeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateMaterialTypeBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateMaterialTypeResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteMaterialTypeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListProductGroupsResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListProductGroupsResponse = zod.array(
+  ListProductGroupsResponseItem,
+);
+
+export const CreateProductGroupBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateProductGroupParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProductGroupBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateProductGroupResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteProductGroupParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListWarehousesResponseItem = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  location: zod.string().nullish(),
+  type: zod.string(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListWarehousesResponse = zod.array(ListWarehousesResponseItem);
+
+export const CreateWarehouseBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  location: zod.string().nullish(),
+  type: zod.string(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateWarehouseParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateWarehouseBody = zod.object({
+  code: zod.string(),
+  name: zod.string(),
+  location: zod.string().nullish(),
+  type: zod.string(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateWarehouseResponse = zod.object({
+  id: zod.number(),
+  code: zod.string(),
+  name: zod.string(),
+  location: zod.string().nullish(),
+  type: zod.string(),
+  isActive: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteWarehouseParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListProductVersionsParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+export const ListProductVersionsResponseItem = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  version: zod.number(),
+  productName: zod.string(),
+  customerProductCode: zod.string().nullish(),
+  specification: zod.string().nullish(),
+  unitPrice: zod.number(),
+  packingStandard: zod.string().nullish(),
+  effectiveFrom: zod.coerce.date(),
+  effectiveTo: zod.coerce.date().nullish(),
+  changeReason: zod.string().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListProductVersionsResponse = zod.array(
+  ListProductVersionsResponseItem,
+);
+
+export const CreateProductVersionParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+export const CreateProductVersionBody = zod.object({
+  productName: zod.string(),
+  customerProductCode: zod.string().nullish(),
+  specification: zod.string().nullish(),
+  unitPrice: zod.number(),
+  packingStandard: zod.string().nullish(),
+  effectiveFrom: zod.coerce.date(),
+  effectiveTo: zod.coerce.date().nullish(),
+  changeReason: zod.string().nullish(),
+  approvedBy: zod.string().nullish(),
+  status: zod.string(),
+});
+
+export const UpdateProductVersionParams = zod.object({
+  productId: zod.coerce.number(),
+  id: zod.coerce.number(),
+});
+
+export const UpdateProductVersionBody = zod.object({
+  productName: zod.string(),
+  customerProductCode: zod.string().nullish(),
+  specification: zod.string().nullish(),
+  unitPrice: zod.number(),
+  packingStandard: zod.string().nullish(),
+  effectiveFrom: zod.coerce.date(),
+  effectiveTo: zod.coerce.date().nullish(),
+  changeReason: zod.string().nullish(),
+  approvedBy: zod.string().nullish(),
+  status: zod.string(),
+});
+
+export const UpdateProductVersionResponse = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  version: zod.number(),
+  productName: zod.string(),
+  customerProductCode: zod.string().nullish(),
+  specification: zod.string().nullish(),
+  unitPrice: zod.number(),
+  packingStandard: zod.string().nullish(),
+  effectiveFrom: zod.coerce.date(),
+  effectiveTo: zod.coerce.date().nullish(),
+  changeReason: zod.string().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteProductVersionParams = zod.object({
+  productId: zod.coerce.number(),
+  id: zod.coerce.number(),
+});
+
+export const ListCustomerPriceHistoryQueryParams = zod.object({
+  customerId: zod.coerce.number().optional(),
+  productId: zod.coerce.number().optional(),
+});
+
+export const ListCustomerPriceHistoryResponseItem = zod.object({
+  id: zod.number(),
+  customerId: zod.number(),
+  productId: zod.number(),
+  oldPrice: zod.number().nullish(),
+  newPrice: zod.number(),
+  effectiveFrom: zod.coerce.date(),
+  applyScope: zod.string(),
+  approvedBy: zod.string().nullish(),
+  note: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListCustomerPriceHistoryResponse = zod.array(
+  ListCustomerPriceHistoryResponseItem,
+);
+
+export const CreateCustomerPriceHistoryBody = zod.object({
+  customerId: zod.number(),
+  productId: zod.number(),
+  oldPrice: zod.number().nullish(),
+  newPrice: zod.number(),
+  effectiveFrom: zod.coerce.date(),
+  applyScope: zod.string(),
+  approvedBy: zod.string().nullish(),
+  note: zod.string().nullish(),
+});
+
+export const DeleteCustomerPriceHistoryParams = zod.object({
+  id: zod.coerce.number(),
+});

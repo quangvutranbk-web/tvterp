@@ -1,4 +1,4 @@
-import { pgTable, serial, text, numeric, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, numeric, timestamp } from "drizzle-orm/pg-core";
 
 export const suppliersTable = pgTable("suppliers", {
   id: serial("id").primaryKey(),
@@ -12,6 +12,7 @@ export const suppliersTable = pgTable("suppliers", {
   paymentTerms: text("payment_terms"),
   creditLimit: numeric("credit_limit", { precision: 15, scale: 2 }),
   notes: text("notes"),
+  isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -46,6 +46,8 @@ tags:
   - name: productionInstructions
   - name: mixingInstructions
   - name: scrapMaterials
+  - name: masterData
+  - name: return-exchange
 paths:
   /healthz:
     get:
@@ -3554,6 +3556,389 @@ paths:
         "204":
           description: Deleted
 
+  # ─── Master Data: Company Info ───────────────────────────────────────────────
+  /company-info:
+    get:
+      operationId: getCompanyInfo
+      tags: [masterData]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyInfo" }
+    patch:
+      operationId: updateCompanyInfo
+      tags: [masterData]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CompanyInfoInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyInfo" }
+
+  # ─── Master Data: Units ───────────────────────────────────────────────────────
+  /units:
+    get:
+      operationId: listUnits
+      tags: [masterData]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Unit" }
+    post:
+      operationId: createUnit
+      tags: [masterData]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UnitInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Unit" }
+  /units/{id}:
+    patch:
+      operationId: updateUnit
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UnitInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Unit" }
+    delete:
+      operationId: deleteUnit
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  # ─── Master Data: NG Defect Types ────────────────────────────────────────────
+  /ng-defect-types:
+    get:
+      operationId: listNgDefectTypes
+      tags: [masterData]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/NgDefectType" }
+    post:
+      operationId: createNgDefectType
+      tags: [masterData]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NgDefectTypeInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NgDefectType" }
+  /ng-defect-types/{id}:
+    patch:
+      operationId: updateNgDefectType
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NgDefectTypeInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NgDefectType" }
+    delete:
+      operationId: deleteNgDefectType
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  # ─── Master Data: Material Types ─────────────────────────────────────────────
+  /material-types:
+    get:
+      operationId: listMaterialTypes
+      tags: [masterData]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MaterialType" }
+    post:
+      operationId: createMaterialType
+      tags: [masterData]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialTypeInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialType" }
+  /material-types/{id}:
+    patch:
+      operationId: updateMaterialType
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialTypeInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialType" }
+    delete:
+      operationId: deleteMaterialType
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  # ─── Master Data: Product Groups ─────────────────────────────────────────────
+  /product-groups:
+    get:
+      operationId: listProductGroups
+      tags: [masterData]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProductGroup" }
+    post:
+      operationId: createProductGroup
+      tags: [masterData]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductGroupInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductGroup" }
+  /product-groups/{id}:
+    patch:
+      operationId: updateProductGroup
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductGroupInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductGroup" }
+    delete:
+      operationId: deleteProductGroup
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  # ─── Master Data: Warehouses ─────────────────────────────────────────────────
+  /warehouses:
+    get:
+      operationId: listWarehouses
+      tags: [masterData]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Warehouse" }
+    post:
+      operationId: createWarehouse
+      tags: [masterData]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WarehouseInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Warehouse" }
+  /warehouses/{id}:
+    patch:
+      operationId: updateWarehouse
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WarehouseInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Warehouse" }
+    delete:
+      operationId: deleteWarehouse
+      tags: [masterData]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  # ─── Product Versions ─────────────────────────────────────────────────────────
+  /products/{productId}/versions:
+    get:
+      operationId: listProductVersions
+      tags: [products]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProductVersion" }
+    post:
+      operationId: createProductVersion
+      tags: [products]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductVersionInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductVersion" }
+  /products/{productId}/versions/{id}:
+    patch:
+      operationId: updateProductVersion
+      tags: [products]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer } }
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductVersionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductVersion" }
+    delete:
+      operationId: deleteProductVersion
+      tags: [products]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer } }
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  # ─── Customer Price History ───────────────────────────────────────────────────
+  /customer-price-history:
+    get:
+      operationId: listCustomerPriceHistory
+      tags: [customers]
+      parameters:
+        - { name: customerId, in: query, schema: { type: integer } }
+        - { name: productId, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CustomerPriceHistory" }
+    post:
+      operationId: createCustomerPriceHistory
+      tags: [customers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerPriceHistoryInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerPriceHistory" }
+  /customer-price-history/{id}:
+    delete:
+      operationId: deleteCustomerPriceHistory
+      tags: [customers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
 components:
   schemas:
     HealthStatus:
@@ -6158,3 +6543,194 @@ components:
         byStatus: { type: array, items: { type: object } }
         byReason: { type: array, items: { type: object } }
       required: [total, ngReturns, shortageReturns, replacementQtyTotal, scrapQtyTotal, openReturns]
+
+    # ─── Master Data Schemas ─────────────────────────────────────────────────────
+    CompanyInfo:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        taxCode: { type: ["string","null"] }
+        address: { type: ["string","null"] }
+        phone: { type: ["string","null"] }
+        email: { type: ["string","null"] }
+        website: { type: ["string","null"] }
+        representative: { type: ["string","null"] }
+        bankAccount: { type: ["string","null"] }
+        bankName: { type: ["string","null"] }
+        notes: { type: ["string","null"] }
+        updatedAt: { type: ["string","null"], format: date-time }
+      required: [id, name]
+    CompanyInfoInput:
+      type: object
+      properties:
+        name: { type: string }
+        taxCode: { type: ["string","null"] }
+        address: { type: ["string","null"] }
+        phone: { type: ["string","null"] }
+        email: { type: ["string","null"] }
+        website: { type: ["string","null"] }
+        representative: { type: ["string","null"] }
+        bankAccount: { type: ["string","null"] }
+        bankName: { type: ["string","null"] }
+        notes: { type: ["string","null"] }
+
+    Unit:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, isActive, createdAt]
+    UnitInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+      required: [code, name]
+
+    NgDefectType:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        category: { type: ["string","null"] }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, isActive, createdAt]
+    NgDefectTypeInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        category: { type: ["string","null"] }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+      required: [code, name]
+
+    MaterialType:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, isActive, createdAt]
+    MaterialTypeInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+      required: [code, name]
+
+    ProductGroup:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, isActive, createdAt]
+    ProductGroupInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: ["string","null"] }
+        isActive: { type: boolean }
+      required: [code, name]
+
+    Warehouse:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        location: { type: ["string","null"] }
+        type: { type: string }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, type, isActive, createdAt]
+    WarehouseInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        location: { type: ["string","null"] }
+        type: { type: string }
+        isActive: { type: boolean }
+      required: [code, name, type]
+
+    ProductVersion:
+      type: object
+      properties:
+        id: { type: integer }
+        productId: { type: integer }
+        version: { type: integer }
+        productName: { type: string }
+        customerProductCode: { type: ["string","null"] }
+        specification: { type: ["string","null"] }
+        unitPrice: { type: number }
+        packingStandard: { type: ["string","null"] }
+        effectiveFrom: { type: string, format: date }
+        effectiveTo: { type: ["string","null"], format: date }
+        changeReason: { type: ["string","null"] }
+        approvedBy: { type: ["string","null"] }
+        approvedAt: { type: ["string","null"], format: date-time }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, productId, version, productName, unitPrice, effectiveFrom, status, createdAt]
+    ProductVersionInput:
+      type: object
+      properties:
+        productName: { type: string }
+        customerProductCode: { type: ["string","null"] }
+        specification: { type: ["string","null"] }
+        unitPrice: { type: number }
+        packingStandard: { type: ["string","null"] }
+        effectiveFrom: { type: string, format: date }
+        effectiveTo: { type: ["string","null"], format: date }
+        changeReason: { type: ["string","null"] }
+        approvedBy: { type: ["string","null"] }
+        status: { type: string }
+      required: [productName, unitPrice, effectiveFrom, status]
+
+    CustomerPriceHistory:
+      type: object
+      properties:
+        id: { type: integer }
+        customerId: { type: integer }
+        productId: { type: integer }
+        oldPrice: { type: ["number","null"] }
+        newPrice: { type: number }
+        effectiveFrom: { type: string, format: date }
+        applyScope: { type: string }
+        approvedBy: { type: ["string","null"] }
+        note: { type: ["string","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, customerId, productId, newPrice, effectiveFrom, applyScope, createdAt]
+    CustomerPriceHistoryInput:
+      type: object
+      properties:
+        customerId: { type: integer }
+        productId: { type: integer }
+        oldPrice: { type: ["number","null"] }
+        newPrice: { type: number }
+        effectiveFrom: { type: string, format: date }
+        applyScope: { type: string }
+        approvedBy: { type: ["string","null"] }
+        note: { type: ["string","null"] }
+      required: [customerId, productId, newPrice, effectiveFrom, applyScope]

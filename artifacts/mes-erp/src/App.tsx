@@ -68,6 +68,15 @@ const CustomerComplaints = lazy(() => import("@/pages/CustomerComplaints"));
 const NonConformingProducts = lazy(() => import("@/pages/NonConformingProducts"));
 const QualityCapa = lazy(() => import("@/pages/QualityCapa"));
 const Traceability = lazy(() => import("@/pages/Traceability"));
+const MasterCompany = lazy(() => import("@/pages/MasterCompany").then((m) => ({ default: m.MasterCompany })));
+const MasterUnits = lazy(() => import("@/pages/MasterUnits").then((m) => ({ default: m.MasterUnits })));
+const MasterNgTypes = lazy(() => import("@/pages/MasterNgTypes").then((m) => ({ default: m.MasterNgTypes })));
+const MasterMaterialTypes = lazy(() => import("@/pages/MasterMaterialTypes").then((m) => ({ default: m.MasterMaterialTypes })));
+const MasterProductGroups = lazy(() => import("@/pages/MasterProductGroups").then((m) => ({ default: m.MasterProductGroups })));
+const MasterWarehouses = lazy(() => import("@/pages/MasterWarehouses").then((m) => ({ default: m.MasterWarehouses })));
+const MasterProductVersions = lazy(() => import("@/pages/MasterProductVersions").then((m) => ({ default: m.MasterProductVersions })));
+const MasterPriceHistory = lazy(() => import("@/pages/MasterPriceHistory").then((m) => ({ default: m.MasterPriceHistory })));
+const Customers = lazy(() => import("@/pages/Customers").then((m) => ({ default: m.Customers })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -166,6 +175,15 @@ function App() {
                     <Route path="/non-conforming-products" component={NonConformingProducts} />
                     <Route path="/quality-capa" component={QualityCapa} />
                     <Route path="/traceability" component={Traceability} />
+                    <Route path="/customers" component={Customers} />
+                    <Route path="/master/company" component={MasterCompany} />
+                    <Route path="/master/units" component={MasterUnits} />
+                    <Route path="/master/ng-types" component={MasterNgTypes} />
+                    <Route path="/master/material-types" component={MasterMaterialTypes} />
+                    <Route path="/master/product-groups" component={MasterProductGroups} />
+                    <Route path="/master/warehouses" component={MasterWarehouses} />
+                    <Route path="/master/product-versions" component={MasterProductVersions} />
+                    <Route path="/master/price-history" component={MasterPriceHistory} />
                     <Route component={NotFound} />
                   </Switch>
                 </Suspense>

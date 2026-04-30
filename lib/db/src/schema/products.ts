@@ -31,6 +31,7 @@ export const productsTable = pgTable("products", {
   standardWeightG: numeric("standard_weight_g"),
   weightTolerancePlusG: numeric("weight_tolerance_plus_g"),
   weightToleranceMinusG: numeric("weight_tolerance_minus_g"),
+  isActive: boolean("is_active").notNull().default(true),
 });
 
 export type Product = typeof productsTable.$inferSelect;

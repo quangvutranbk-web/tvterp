@@ -11,7 +11,7 @@ import {
   AlertTriangle, ClipboardMinus, CalendarClock, GraduationCap,
   SearchCheck, XCircle, PieChart, BookMarked,
   MessageSquareWarning, Scan, ShieldAlert, FileCog, LayoutDashboard as LayoutDash2,
-  ArrowRightLeft,
+  ArrowRightLeft, Database, Ruler, FlaskConical, Tag, GitBranch,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -23,6 +23,27 @@ type NavEntry = { type: "item"; item: MenuItem } | { type: "group"; group: MenuG
 
 const navStructure: NavEntry[] = [
   { type: "item", item: { href: "/", label: "Tổng quan", icon: LayoutDashboard } },
+  {
+    type: "group", group: {
+      label: "Dữ liệu gốc", icon: Database, items: [
+        { href: "/master/company", label: "Thông tin công ty", icon: Building2 },
+        { href: "/master/units", label: "Đơn vị tính", icon: Ruler },
+        { href: "/master/ng-types", label: "Loại lỗi NG", icon: AlertTriangle },
+        { href: "/master/material-types", label: "Loại vật liệu", icon: FlaskConical },
+        { href: "/master/product-groups", label: "Nhóm sản phẩm", icon: Tag },
+        { href: "/master/warehouses", label: "Kho hàng", icon: Warehouse },
+        { href: "/master/product-versions", label: "Phiên bản SP", icon: GitBranch },
+        { href: "/master/price-history", label: "Biến động giá KH", icon: DollarSign },
+        { href: "/customers", label: "Khách hàng", icon: Users },
+        { href: "/suppliers", label: "Nhà cung cấp", icon: Building2 },
+        { href: "/products", label: "Sản phẩm & BOM", icon: Package },
+        { href: "/materials", label: "Nguyên liệu", icon: Boxes },
+        { href: "/machines", label: "Máy ép", icon: Cpu },
+        { href: "/molds", label: "Khuôn", icon: Box },
+        { href: "/workers", label: "Công nhân", icon: Users },
+      ]
+    }
+  },
   {
     type: "group", group: {
       label: "CRM & Bán hàng", icon: ShoppingCart, items: [

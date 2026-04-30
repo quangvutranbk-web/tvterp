@@ -60,6 +60,7 @@ import qualityCapaRouter from "./qualityCapa";
 import traceabilityRouter from "./traceability";
 import qualityDashboardRouter from "./qualityDashboard";
 import materialFeedingsRouter from "./materialFeedings";
+import masterDataRouter from "./masterData";
 
 const router: IRouter = Router();
 
@@ -124,5 +125,6 @@ router.use("/quality-capa", qualityCapaRouter);
 router.use("/traceability", traceabilityRouter);
 router.use("/quality-dashboard", qualityDashboardRouter);
 router.use(materialFeedingsRouter);
+router.use(masterDataRouter);
 
 export default router;
