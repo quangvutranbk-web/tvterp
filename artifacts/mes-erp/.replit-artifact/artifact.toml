@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MES/ERP Nhà Máy Ép Nhựa"
+version = "1.0.0"
+id = "artifacts/mes-erp"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20898
+
+[services.development]
+run = "pnpm --filter @workspace/mes-erp run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mes-erp", "run", "build" ]
+publicDir = "artifacts/mes-erp/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20898"
+BASE_PATH = "/"

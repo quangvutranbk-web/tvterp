@@ -3,34 +3,1231 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MES/ERP API for plastic injection factory
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: dashboard
+  - name: customers
+  - name: products
+  - name: materials
+  - name: machines
+  - name: molds
+  - name: customerOrders
+  - name: productionOrders
+  - name: workers
+  - name: inventory
+  - name: deliveries
+  - name: receivables
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
-      summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
           content:
             application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginCredentials" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUser" }
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      responses:
+        "204": { description: No content }
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUser" }
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardSummary" }
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
               schema:
-                $ref: "#/components/schemas/HealthStatus"
+                type: array
+                items: { $ref: "#/components/schemas/ActivityItem" }
+  /dashboard/production-by-machine:
+    get:
+      operationId: getProductionByMachine
+      tags: [dashboard]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MachineProductionStat" }
+
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Customer" }
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+    delete:
+      operationId: deleteCustomer
+      tags: [customers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+    post:
+      operationId: createProduct
+      tags: [products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductDetail" }
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+  /products/{id}/bom:
+    put:
+      operationId: setProductBom
+      tags: [products]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BomInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductDetail" }
+
+  /materials:
+    get:
+      operationId: listMaterials
+      tags: [materials]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Material" }
+    post:
+      operationId: createMaterial
+      tags: [materials]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Material" }
+  /materials/{id}:
+    patch:
+      operationId: updateMaterial
+      tags: [materials]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Material" }
+    delete:
+      operationId: deleteMaterial
+      tags: [materials]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /machines:
+    get:
+      operationId: listMachines
+      tags: [machines]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Machine" }
+    post:
+      operationId: createMachine
+      tags: [machines]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MachineInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Machine" }
+  /machines/{id}:
+    patch:
+      operationId: updateMachine
+      tags: [machines]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MachineInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Machine" }
+    delete:
+      operationId: deleteMachine
+      tags: [machines]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+  /machines/realtime:
+    get:
+      operationId: getMachinesRealtime
+      tags: [machines]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MachineRealtime" }
+
+  /molds:
+    get:
+      operationId: listMolds
+      tags: [molds]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Mold" }
+    post:
+      operationId: createMold
+      tags: [molds]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MoldInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mold" }
+  /molds/{id}:
+    patch:
+      operationId: updateMold
+      tags: [molds]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MoldInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mold" }
+    delete:
+      operationId: deleteMold
+      tags: [molds]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /customer-orders:
+    get:
+      operationId: listCustomerOrders
+      tags: [customerOrders]
+      parameters:
+        - { name: customerId, in: query, required: false, schema: { type: integer } }
+        - { name: status, in: query, required: false, schema: { type: string } }
+        - { name: from, in: query, required: false, schema: { type: string } }
+        - { name: to, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CustomerOrder" }
+    post:
+      operationId: createCustomerOrder
+      tags: [customerOrders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerOrderInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerOrder" }
+  /customer-orders/{id}:
+    get:
+      operationId: getCustomerOrder
+      tags: [customerOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerOrder" }
+    patch:
+      operationId: updateCustomerOrder
+      tags: [customerOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerOrderInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerOrder" }
+    delete:
+      operationId: deleteCustomerOrder
+      tags: [customerOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /production-orders:
+    get:
+      operationId: listProductionOrders
+      tags: [productionOrders]
+      parameters:
+        - { name: customerId, in: query, required: false, schema: { type: integer } }
+        - { name: machineId, in: query, required: false, schema: { type: integer } }
+        - { name: status, in: query, required: false, schema: { type: string } }
+        - { name: from, in: query, required: false, schema: { type: string } }
+        - { name: to, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProductionOrder" }
+    post:
+      operationId: createProductionOrder
+      tags: [productionOrders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductionOrderInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionOrder" }
+  /production-orders/{id}:
+    get:
+      operationId: getProductionOrder
+      tags: [productionOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionOrder" }
+    patch:
+      operationId: updateProductionOrder
+      tags: [productionOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductionOrderInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionOrder" }
+    delete:
+      operationId: deleteProductionOrder
+      tags: [productionOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /workers:
+    get:
+      operationId: listWorkers
+      tags: [workers]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Worker" }
+    post:
+      operationId: createWorker
+      tags: [workers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkerInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Worker" }
+  /workers/{id}:
+    patch:
+      operationId: updateWorker
+      tags: [workers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkerInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Worker" }
+    delete:
+      operationId: deleteWorker
+      tags: [workers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /inventory/raw:
+    get:
+      operationId: listRawInventory
+      tags: [inventory]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/RawInventoryItem" }
+  /inventory/finished:
+    get:
+      operationId: listFinishedInventory
+      tags: [inventory]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FinishedInventoryItem" }
+  /inventory/adjust:
+    post:
+      operationId: adjustInventory
+      tags: [inventory]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InventoryAdjustInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /deliveries:
+    get:
+      operationId: listDeliveries
+      tags: [deliveries]
+      parameters:
+        - { name: customerId, in: query, required: false, schema: { type: integer } }
+        - { name: status, in: query, required: false, schema: { type: string } }
+        - { name: from, in: query, required: false, schema: { type: string } }
+        - { name: to, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Delivery" }
+    post:
+      operationId: createDelivery
+      tags: [deliveries]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeliveryInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Delivery" }
+  /deliveries/{id}:
+    patch:
+      operationId: updateDelivery
+      tags: [deliveries]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeliveryInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Delivery" }
+    delete:
+      operationId: deleteDelivery
+      tags: [deliveries]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /receivables:
+    get:
+      operationId: listReceivables
+      tags: [receivables]
+      parameters:
+        - { name: customerId, in: query, required: false, schema: { type: integer } }
+        - { name: status, in: query, required: false, schema: { type: string } }
+        - { name: from, in: query, required: false, schema: { type: string } }
+        - { name: to, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Receivable" }
+    post:
+      operationId: createReceivable
+      tags: [receivables]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReceivableInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receivable" }
+  /receivables/{id}:
+    patch:
+      operationId: updateReceivable
+      tags: [receivables]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReceivableInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receivable" }
+    delete:
+      operationId: deleteReceivable
+      tags: [receivables]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+      required: [error]
+    Ok:
+      type: object
+      properties:
+        ok: { type: boolean }
+      required: [ok]
 
+    LoginCredentials:
+      type: object
+      properties:
+        username: { type: string }
+        password: { type: string }
+      required: [username, password]
+    AuthUser:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        fullName: { type: string }
+        role: { type: string }
+      required: [id, username, fullName, role]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalCustomers: { type: integer }
+        openCustomerOrders: { type: integer }
+        runningProductionOrders: { type: integer }
+        finishedToday: { type: integer }
+        ngToday: { type: integer }
+        runningMachines: { type: integer }
+        stoppedMachines: { type: integer }
+        pendingDeliveries: { type: integer }
+        outstandingReceivables: { type: number }
+        revenueThisMonth: { type: number }
+      required:
+        - totalCustomers
+        - openCustomerOrders
+        - runningProductionOrders
+        - finishedToday
+        - ngToday
+        - runningMachines
+        - stoppedMachines
+        - pendingDeliveries
+        - outstandingReceivables
+        - revenueThisMonth
+    ActivityItem:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        message: { type: string }
+        timestamp: { type: string, format: date-time }
+      required: [id, kind, message, timestamp]
+    MachineProductionStat:
+      type: object
+      properties:
+        machineId: { type: integer }
+        machineCode: { type: string }
+        okCount: { type: integer }
+        ngCount: { type: integer }
+      required: [machineId, machineCode, okCount, ngCount]
+
+    Customer:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        contact: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, createdAt]
+    CustomerInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        contact: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+      required: [code, name]
+
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        sku: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        cycleTimeSec: { type: integer }
+        cavities: { type: integer }
+        unitPrice: { type: number }
+        moldId: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, sku, name, unit, cycleTimeSec, cavities, unitPrice, createdAt]
+    ProductInput:
+      type: object
+      properties:
+        sku: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        cycleTimeSec: { type: integer }
+        cavities: { type: integer }
+        unitPrice: { type: number }
+        moldId: { type: ["integer", "null"] }
+      required: [sku, name, unit, cycleTimeSec, cavities, unitPrice]
+    BomItem:
+      type: object
+      properties:
+        materialId: { type: integer }
+        quantity: { type: number }
+      required: [materialId, quantity]
+    BomInput:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/BomItem" }
+      required: [items]
+    ProductDetail:
+      type: object
+      properties:
+        id: { type: integer }
+        sku: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        cycleTimeSec: { type: integer }
+        cavities: { type: integer }
+        unitPrice: { type: number }
+        moldId: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+        bom:
+          type: array
+          items: { $ref: "#/components/schemas/BomItem" }
+      required: [id, sku, name, unit, cycleTimeSec, cavities, unitPrice, createdAt, bom]
+
+    Material:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        stockQty: { type: number }
+        unitPrice: { type: number }
+        reorderLevel: { type: number }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, unit, stockQty, unitPrice, reorderLevel, createdAt]
+    MaterialInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        unit: { type: string }
+        stockQty: { type: number }
+        unitPrice: { type: number }
+        reorderLevel: { type: number }
+      required: [code, name, unit, stockQty, unitPrice, reorderLevel]
+
+    Machine:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        tonnage: { type: integer }
+        status: { type: string }
+        location: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, tonnage, status, createdAt]
+    MachineInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        tonnage: { type: integer }
+        status: { type: string }
+        location: { type: ["string", "null"] }
+      required: [code, name, tonnage, status]
+    MachineRealtime:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        tonnage: { type: integer }
+        status: { type: string }
+        currentProductionOrderId: { type: ["integer", "null"] }
+        currentProductSku: { type: ["string", "null"] }
+        currentProductName: { type: ["string", "null"] }
+        targetQty: { type: ["integer", "null"] }
+        okQty: { type: integer }
+        ngQty: { type: integer }
+        cycleTimeSec: { type: integer }
+        oeePercent: { type: number }
+        lastUpdate: { type: string, format: date-time }
+      required:
+        - id
+        - code
+        - name
+        - tonnage
+        - status
+        - okQty
+        - ngQty
+        - cycleTimeSec
+        - oeePercent
+        - lastUpdate
+
+    Mold:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        cavities: { type: integer }
+        status: { type: string }
+        shotsCount: { type: integer }
+        maxShots: { type: integer }
+        location: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, cavities, status, shotsCount, maxShots, createdAt]
+    MoldInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        cavities: { type: integer }
+        status: { type: string }
+        shotsCount: { type: integer }
+        maxShots: { type: integer }
+        location: { type: ["string", "null"] }
+      required: [code, name, cavities, status, shotsCount, maxShots]
+
+    CustomerOrderItem:
+      type: object
+      properties:
+        productId: { type: integer }
+        quantity: { type: integer }
+        unitPrice: { type: number }
+      required: [productId, quantity, unitPrice]
+    CustomerOrder:
+      type: object
+      properties:
+        id: { type: integer }
+        poNumber: { type: string }
+        customerId: { type: integer }
+        customerName: { type: string }
+        orderDate: { type: string, format: date-time }
+        dueDate: { type: string, format: date-time }
+        status: { type: string }
+        totalAmount: { type: number }
+        notes: { type: ["string", "null"] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/CustomerOrderItem" }
+      required: [id, poNumber, customerId, customerName, orderDate, dueDate, status, totalAmount, items]
+    CustomerOrderInput:
+      type: object
+      properties:
+        poNumber: { type: string }
+        customerId: { type: integer }
+        orderDate: { type: string, format: date-time }
+        dueDate: { type: string, format: date-time }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/CustomerOrderItem" }
+      required: [poNumber, customerId, orderDate, dueDate, status, items]
+
+    ProductionOrder:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        customerOrderId: { type: ["integer", "null"] }
+        productId: { type: integer }
+        productSku: { type: string }
+        productName: { type: string }
+        machineId: { type: ["integer", "null"] }
+        machineCode: { type: ["string", "null"] }
+        moldId: { type: ["integer", "null"] }
+        workerId: { type: ["integer", "null"] }
+        targetQty: { type: integer }
+        okQty: { type: integer }
+        ngQty: { type: integer }
+        status: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - code
+        - productId
+        - productSku
+        - productName
+        - targetQty
+        - okQty
+        - ngQty
+        - status
+        - startDate
+        - endDate
+        - createdAt
+    ProductionOrderInput:
+      type: object
+      properties:
+        code: { type: string }
+        customerOrderId: { type: ["integer", "null"] }
+        productId: { type: integer }
+        machineId: { type: ["integer", "null"] }
+        moldId: { type: ["integer", "null"] }
+        workerId: { type: ["integer", "null"] }
+        targetQty: { type: integer }
+        okQty: { type: integer }
+        ngQty: { type: integer }
+        status: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+      required: [code, productId, targetQty, okQty, ngQty, status, startDate, endDate]
+
+    Worker:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        fullName: { type: string }
+        shift: { type: string }
+        role: { type: string }
+        phone: { type: ["string", "null"] }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, fullName, shift, role, active, createdAt]
+    WorkerInput:
+      type: object
+      properties:
+        code: { type: string }
+        fullName: { type: string }
+        shift: { type: string }
+        role: { type: string }
+        phone: { type: ["string", "null"] }
+        active: { type: boolean }
+      required: [code, fullName, shift, role, active]
+
+    RawInventoryItem:
+      type: object
+      properties:
+        materialId: { type: integer }
+        materialCode: { type: string }
+        materialName: { type: string }
+        unit: { type: string }
+        stockQty: { type: number }
+        reorderLevel: { type: number }
+        unitPrice: { type: number }
+        valueTotal: { type: number }
+      required: [materialId, materialCode, materialName, unit, stockQty, reorderLevel, unitPrice, valueTotal]
+    FinishedInventoryItem:
+      type: object
+      properties:
+        productId: { type: integer }
+        productSku: { type: string }
+        productName: { type: string }
+        unit: { type: string }
+        stockQty: { type: integer }
+        unitPrice: { type: number }
+        valueTotal: { type: number }
+      required: [productId, productSku, productName, unit, stockQty, unitPrice, valueTotal]
+    InventoryAdjustInput:
+      type: object
+      properties:
+        kind: { type: string }
+        targetId: { type: integer }
+        deltaQty: { type: number }
+        note: { type: ["string", "null"] }
+      required: [kind, targetId, deltaQty]
+
+    Delivery:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        customerOrderId: { type: ["integer", "null"] }
+        customerId: { type: integer }
+        customerName: { type: string }
+        productId: { type: integer }
+        productSku: { type: string }
+        productName: { type: string }
+        quantity: { type: integer }
+        deliveryDate: { type: string, format: date-time }
+        status: { type: string }
+        carrier: { type: ["string", "null"] }
+        trackingCode: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - code
+        - customerId
+        - customerName
+        - productId
+        - productSku
+        - productName
+        - quantity
+        - deliveryDate
+        - status
+        - createdAt
+    DeliveryInput:
+      type: object
+      properties:
+        code: { type: string }
+        customerOrderId: { type: ["integer", "null"] }
+        customerId: { type: integer }
+        productId: { type: integer }
+        quantity: { type: integer }
+        deliveryDate: { type: string, format: date-time }
+        status: { type: string }
+        carrier: { type: ["string", "null"] }
+        trackingCode: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+      required: [code, customerId, productId, quantity, deliveryDate, status]
+
+    Receivable:
+      type: object
+      properties:
+        id: { type: integer }
+        invoiceNumber: { type: string }
+        customerOrderId: { type: ["integer", "null"] }
+        customerId: { type: integer }
+        customerName: { type: string }
+        amount: { type: number }
+        paidAmount: { type: number }
+        issueDate: { type: string, format: date-time }
+        dueDate: { type: string, format: date-time }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - invoiceNumber
+        - customerId
+        - customerName
+        - amount
+        - paidAmount
+        - issueDate
+        - dueDate
+        - status
+        - createdAt
+    ReceivableInput:
+      type: object
+      properties:
+        invoiceNumber: { type: string }
+        customerOrderId: { type: ["integer", "null"] }
+        customerId: { type: integer }
+        amount: { type: number }
+        paidAmount: { type: number }
+        issueDate: { type: string, format: date-time }
+        dueDate: { type: string, format: date-time }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+      required: [invoiceNumber, customerId, amount, paidAmount, issueDate, dueDate, status]

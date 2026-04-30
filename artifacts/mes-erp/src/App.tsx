@@ -1,0 +1,71 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Login } from "@/pages/Login";
+import { Dashboard } from "@/pages/Dashboard";
+import { Machines } from "@/pages/Machines";
+import { MachinesRealtime } from "@/pages/MachinesRealtime";
+import { Materials } from "@/pages/Materials";
+import { Molds } from "@/pages/Molds";
+import { Workers } from "@/pages/Workers";
+import { CustomerOrders } from "@/pages/CustomerOrders";
+import { Products } from "@/pages/Products";
+import { ProductionOrders } from "@/pages/ProductionOrders";
+import { ProductionPlanning } from "@/pages/ProductionPlanning";
+import { Gantt } from "@/pages/Gantt";
+import { Inventory } from "@/pages/Inventory";
+import { Deliveries } from "@/pages/Deliveries";
+import { Receivables } from "@/pages/Receivables";
+import { Barcode } from "@/pages/Barcode";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Switch>
+            <Route path="/login" component={Login} />
+            <Route>
+              <AppLayout>
+                <Switch>
+                  <Route path="/" component={Dashboard} />
+                  <Route path="/customer-orders" component={CustomerOrders} />
+                  <Route path="/products" component={Products} />
+                  <Route path="/materials" component={Materials} />
+                  <Route path="/machines" component={Machines} />
+                  <Route path="/machines/realtime" component={MachinesRealtime} />
+                  <Route path="/molds" component={Molds} />
+                  <Route path="/production-orders" component={ProductionOrders} />
+                  <Route path="/production-planning" component={ProductionPlanning} />
+                  <Route path="/gantt" component={Gantt} />
+                  <Route path="/workers" component={Workers} />
+                  <Route path="/inventory" component={Inventory} />
+                  <Route path="/deliveries" component={Deliveries} />
+                  <Route path="/receivables" component={Receivables} />
+                  <Route path="/barcode" component={Barcode} />
+                  <Route component={NotFound} />
+                </Switch>
+              </AppLayout>
+            </Route>
+          </Switch>
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
