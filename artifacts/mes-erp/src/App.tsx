@@ -26,6 +26,9 @@ import { PurchaseOrders } from "@/pages/PurchaseOrders";
 import { QualityControl } from "@/pages/QualityControl";
 import { Maintenance } from "@/pages/Maintenance";
 import { Reports } from "@/pages/Reports";
+import { ISOForms } from "@/pages/ISOForms";
+import { ISOFormValidation } from "@/pages/ISOFormValidation";
+import { ISOValidateSearch } from "@/pages/ISOValidateSearch";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,6 +46,7 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Switch>
             <Route path="/login" component={Login} />
+            <Route path="/iso-validate/:id" component={ISOFormValidation} />
             <Route>
               <AppLayout>
                 <Switch>
@@ -65,6 +69,8 @@ function App() {
                   <Route path="/deliveries" component={Deliveries} />
                   <Route path="/receivables" component={Receivables} />
                   <Route path="/barcode" component={Barcode} />
+                  <Route path="/iso-forms" component={ISOForms} />
+                  <Route path="/iso-validate-search" component={ISOValidateSearch} />
                   <Route path="/reports" component={Reports} />
                   <Route component={NotFound} />
                 </Switch>

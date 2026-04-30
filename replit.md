@@ -78,8 +78,13 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 **Nhân sự (HRM)**
 19. Workers — full CRUD dialog
 
+**ISO & Biểu mẫu**
+20. ISO Forms (Quản lý biểu mẫu) — CRUD for ISO-controlled forms with version control, approval status, QR code generation, revision history, usage scan logs
+21. ISO Validate Search — Search form by code and check validity, records scan log
+22. ISO Form Validation (public) — QR scan landing page at `/iso-validate/:id`, accessible without login, shows Valid/Expired/Obsolete verdict, records usage log
+
 **Reports**
-20. Reports & Statistics — charts: machine OK/NG, production status (pie), order status, low-stock alert, delivery summary
+23. Reports & Statistics — charts: machine OK/NG, production status (pie), order status, low-stock alert, delivery summary
 
 ### Sample data
 Seeded on first start by `artifacts/api-server/src/seed.ts` if no users present.

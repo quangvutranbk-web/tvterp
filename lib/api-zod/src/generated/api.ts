@@ -1334,3 +1334,235 @@ export const UpdateMaintenanceLogResponse = zod.object({
 export const DeleteMaintenanceLogParams = zod.object({
   id: zod.coerce.number(),
 });
+
+export const ListISOFormsResponseItem = zod.object({
+  id: zod.number(),
+  formCode: zod.string(),
+  formName: zod.string(),
+  department: zod.string(),
+  isoStandard: zod.string(),
+  version: zod.string(),
+  effectiveDate: zod.coerce.date().nullish(),
+  reviewDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  approver: zod.string().nullish(),
+  fileUrl: zod.string().nullish(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  revisions: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      version: zod.string(),
+      changeDescription: zod.string(),
+      changedBy: zod.string(),
+      approvedBy: zod.string().nullish(),
+      approvedAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  usageLogs: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      scannedBy: zod.string().nullish(),
+      scannedAt: zod.coerce.date(),
+      result: zod.string(),
+      note: zod.string().nullish(),
+    }),
+  ),
+});
+export const ListISOFormsResponse = zod.array(ListISOFormsResponseItem);
+
+export const CreateISOFormBody = zod.object({
+  formCode: zod.string(),
+  formName: zod.string(),
+  department: zod.string(),
+  isoStandard: zod.string(),
+  version: zod.string(),
+  effectiveDate: zod.coerce.date().nullish(),
+  reviewDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  approver: zod.string().nullish(),
+  fileUrl: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  revisions: zod
+    .array(
+      zod.object({
+        version: zod.string(),
+        changeDescription: zod.string(),
+        changedBy: zod.string(),
+        approvedBy: zod.string().nullish(),
+        approvedAt: zod.coerce.date().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+export const GetISOFormParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetISOFormResponse = zod.object({
+  id: zod.number(),
+  formCode: zod.string(),
+  formName: zod.string(),
+  department: zod.string(),
+  isoStandard: zod.string(),
+  version: zod.string(),
+  effectiveDate: zod.coerce.date().nullish(),
+  reviewDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  approver: zod.string().nullish(),
+  fileUrl: zod.string().nullish(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  revisions: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      version: zod.string(),
+      changeDescription: zod.string(),
+      changedBy: zod.string(),
+      approvedBy: zod.string().nullish(),
+      approvedAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  usageLogs: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      scannedBy: zod.string().nullish(),
+      scannedAt: zod.coerce.date(),
+      result: zod.string(),
+      note: zod.string().nullish(),
+    }),
+  ),
+});
+
+export const UpdateISOFormParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateISOFormBody = zod.object({
+  formCode: zod.string(),
+  formName: zod.string(),
+  department: zod.string(),
+  isoStandard: zod.string(),
+  version: zod.string(),
+  effectiveDate: zod.coerce.date().nullish(),
+  reviewDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  approver: zod.string().nullish(),
+  fileUrl: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  revisions: zod
+    .array(
+      zod.object({
+        version: zod.string(),
+        changeDescription: zod.string(),
+        changedBy: zod.string(),
+        approvedBy: zod.string().nullish(),
+        approvedAt: zod.coerce.date().nullish(),
+      }),
+    )
+    .optional(),
+});
+
+export const UpdateISOFormResponse = zod.object({
+  id: zod.number(),
+  formCode: zod.string(),
+  formName: zod.string(),
+  department: zod.string(),
+  isoStandard: zod.string(),
+  version: zod.string(),
+  effectiveDate: zod.coerce.date().nullish(),
+  reviewDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  approver: zod.string().nullish(),
+  fileUrl: zod.string().nullish(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  revisions: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      version: zod.string(),
+      changeDescription: zod.string(),
+      changedBy: zod.string(),
+      approvedBy: zod.string().nullish(),
+      approvedAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  usageLogs: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      scannedBy: zod.string().nullish(),
+      scannedAt: zod.coerce.date(),
+      result: zod.string(),
+      note: zod.string().nullish(),
+    }),
+  ),
+});
+
+export const DeleteISOFormParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ScanISOFormParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ScanISOFormBody = zod.object({
+  scannedBy: zod.string().nullish(),
+  note: zod.string().nullish(),
+});
+
+export const ScanISOFormResponse = zod.object({
+  id: zod.number(),
+  formCode: zod.string(),
+  formName: zod.string(),
+  department: zod.string(),
+  isoStandard: zod.string(),
+  version: zod.string(),
+  effectiveDate: zod.coerce.date().nullish(),
+  reviewDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  approver: zod.string().nullish(),
+  fileUrl: zod.string().nullish(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  revisions: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      version: zod.string(),
+      changeDescription: zod.string(),
+      changedBy: zod.string(),
+      approvedBy: zod.string().nullish(),
+      approvedAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  usageLogs: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      scannedBy: zod.string().nullish(),
+      scannedAt: zod.coerce.date(),
+      result: zod.string(),
+      note: zod.string().nullish(),
+    }),
+  ),
+});

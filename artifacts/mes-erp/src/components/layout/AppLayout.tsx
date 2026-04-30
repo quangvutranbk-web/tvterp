@@ -4,7 +4,7 @@ import {
   LayoutDashboard, ShoppingCart, Package, Boxes, Cpu, Activity, Box,
   ClipboardList, KanbanSquare, BarChartHorizontal, Users, Warehouse,
   Truck, CreditCard, QrCode, LogOut, Factory, ChevronDown, ChevronRight,
-  Building2, ShoppingBag, ClipboardCheck, Wrench, BarChart3,
+  Building2, ShoppingBag, ClipboardCheck, Wrench, BarChart3, FileCheck2, ScanLine,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -85,6 +85,14 @@ const navStructure: NavEntry[] = [
     type: "group", group: {
       label: "Nhân sự (HRM)", icon: Users, items: [
         { href: "/workers", label: "Công nhân", icon: Users },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "ISO & Biểu mẫu", icon: FileCheck2, items: [
+        { href: "/iso-forms", label: "Quản lý biểu mẫu", icon: FileCheck2 },
+        { href: "/iso-validate-search", label: "Kiểm tra hiệu lực QR", icon: ScanLine },
       ]
     }
   },

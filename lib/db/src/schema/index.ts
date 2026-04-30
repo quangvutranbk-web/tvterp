@@ -14,3 +14,4 @@ export * from "./suppliers";
 export * from "./purchaseOrders";
 export * from "./qualityControl";
 export * from "./maintenance";
+export * from "./isoForms";

@@ -17,6 +17,7 @@ import suppliersRouter from "./suppliers";
 import purchaseOrdersRouter from "./purchaseOrders";
 import qualityControlRouter from "./qualityControl";
 import maintenanceRouter from "./maintenance";
+import isoFormsRouter from "./isoForms";
 
 const router: IRouter = Router();
 
@@ -38,5 +39,6 @@ router.use(suppliersRouter);
 router.use(purchaseOrdersRouter);
 router.use(qualityControlRouter);
 router.use(maintenanceRouter);
+router.use(isoFormsRouter);
 
 export default router;

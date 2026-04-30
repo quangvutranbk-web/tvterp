@@ -631,6 +631,93 @@ export interface MaintenanceLogInput {
   completedDate?: string | null;
 }
 
+export interface ISOFormRevision {
+  id: number;
+  formId: number;
+  version: string;
+  changeDescription: string;
+  changedBy: string;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+  createdAt: string;
+}
+
+export interface ISOFormUsageLog {
+  id: number;
+  formId: number;
+  /** @nullable */
+  scannedBy?: string | null;
+  scannedAt: string;
+  result: string;
+  /** @nullable */
+  note?: string | null;
+}
+
+export interface ISOForm {
+  id: number;
+  formCode: string;
+  formName: string;
+  department: string;
+  isoStandard: string;
+  version: string;
+  /** @nullable */
+  effectiveDate?: string | null;
+  /** @nullable */
+  reviewDate?: string | null;
+  status: string;
+  /** @nullable */
+  approver?: string | null;
+  /** @nullable */
+  fileUrl?: string | null;
+  /** @nullable */
+  qrCode?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revisions: ISOFormRevision[];
+  usageLogs: ISOFormUsageLog[];
+}
+
+export type ISOFormInputRevisionsItem = {
+  version: string;
+  changeDescription: string;
+  changedBy: string;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+};
+
+export interface ISOFormInput {
+  formCode: string;
+  formName: string;
+  department: string;
+  isoStandard: string;
+  version: string;
+  /** @nullable */
+  effectiveDate?: string | null;
+  /** @nullable */
+  reviewDate?: string | null;
+  status: string;
+  /** @nullable */
+  approver?: string | null;
+  /** @nullable */
+  fileUrl?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  revisions?: ISOFormInputRevisionsItem[];
+}
+
+export interface ISOFormScanInput {
+  /** @nullable */
+  scannedBy?: string | null;
+  /** @nullable */
+  note?: string | null;
+}
+
 export type ListCustomerOrdersParams = {
   customerId?: number;
   status?: string;

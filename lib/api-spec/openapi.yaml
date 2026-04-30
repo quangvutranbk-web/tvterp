@@ -26,6 +26,7 @@ tags:
   - name: purchaseOrders
   - name: qualityControl
   - name: maintenance
+  - name: isoForms
 paths:
   /healthz:
     get:
@@ -999,6 +1000,87 @@ paths:
       responses:
         "204": { description: No content }
 
+  /iso-forms:
+    get:
+      operationId: listISOForms
+      tags: [isoForms]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ISOForm" }
+    post:
+      operationId: createISOForm
+      tags: [isoForms]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ISOFormInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ISOForm" }
+
+  /iso-forms/{id}:
+    get:
+      operationId: getISOForm
+      tags: [isoForms]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ISOForm" }
+    put:
+      operationId: updateISOForm
+      tags: [isoForms]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ISOFormInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ISOForm" }
+    delete:
+      operationId: deleteISOForm
+      tags: [isoForms]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /iso-forms/{id}/scan:
+    post:
+      operationId: scanISOForm
+      tags: [isoForms]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ISOFormScanInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ISOForm" }
+
 components:
   schemas:
     HealthStatus:
@@ -1654,3 +1736,83 @@ components:
         scheduledDate: { type: ["string", "null"], format: date-time }
         completedDate: { type: ["string", "null"], format: date-time }
       required: [type, title, status]
+
+    ISOForm:
+      type: object
+      properties:
+        id: { type: integer }
+        formCode: { type: string }
+        formName: { type: string }
+        department: { type: string }
+        isoStandard: { type: string }
+        version: { type: string }
+        effectiveDate: { type: ["string", "null"], format: date-time }
+        reviewDate: { type: ["string", "null"], format: date-time }
+        status: { type: string }
+        approver: { type: ["string", "null"] }
+        fileUrl: { type: ["string", "null"] }
+        qrCode: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        revisions:
+          type: array
+          items: { $ref: "#/components/schemas/ISOFormRevision" }
+        usageLogs:
+          type: array
+          items: { $ref: "#/components/schemas/ISOFormUsageLog" }
+      required: [id, formCode, formName, department, isoStandard, version, status, createdAt, updatedAt, revisions, usageLogs]
+    ISOFormRevision:
+      type: object
+      properties:
+        id: { type: integer }
+        formId: { type: integer }
+        version: { type: string }
+        changeDescription: { type: string }
+        changedBy: { type: string }
+        approvedBy: { type: ["string", "null"] }
+        approvedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, formId, version, changeDescription, changedBy, createdAt]
+    ISOFormUsageLog:
+      type: object
+      properties:
+        id: { type: integer }
+        formId: { type: integer }
+        scannedBy: { type: ["string", "null"] }
+        scannedAt: { type: string, format: date-time }
+        result: { type: string }
+        note: { type: ["string", "null"] }
+      required: [id, formId, scannedAt, result]
+    ISOFormInput:
+      type: object
+      properties:
+        formCode: { type: string }
+        formName: { type: string }
+        department: { type: string }
+        isoStandard: { type: string }
+        version: { type: string }
+        effectiveDate: { type: ["string", "null"], format: date-time }
+        reviewDate: { type: ["string", "null"], format: date-time }
+        status: { type: string }
+        approver: { type: ["string", "null"] }
+        fileUrl: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        revisions:
+          type: array
+          items:
+            type: object
+            properties:
+              version: { type: string }
+              changeDescription: { type: string }
+              changedBy: { type: string }
+              approvedBy: { type: ["string", "null"] }
+              approvedAt: { type: ["string", "null"], format: date-time }
+            required: [version, changeDescription, changedBy]
+      required: [formCode, formName, department, isoStandard, version, status]
+    ISOFormScanInput:
+      type: object
+      properties:
+        scannedBy: { type: ["string", "null"] }
+        note: { type: ["string", "null"] }
+      required: []

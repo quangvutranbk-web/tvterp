@@ -30,6 +30,9 @@ import type {
   Error,
   FinishedInventoryItem,
   HealthStatus,
+  ISOForm,
+  ISOFormInput,
+  ISOFormScanInput,
   InventoryAdjustInput,
   ListCustomerOrdersParams,
   ListDeliveriesParams,
@@ -5934,4 +5937,472 @@ export const useDeleteMaintenanceLog = <
   TContext
 > => {
   return useMutation(getDeleteMaintenanceLogMutationOptions(options));
+};
+
+export const getListISOFormsUrl = () => {
+  return `/api/iso-forms`;
+};
+
+export const listISOForms = async (
+  options?: RequestInit,
+): Promise<ISOForm[]> => {
+  return customFetch<ISOForm[]>(getListISOFormsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListISOFormsQueryKey = () => {
+  return [`/api/iso-forms`] as const;
+};
+
+export const getListISOFormsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listISOForms>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listISOForms>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListISOFormsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listISOForms>>> = ({
+    signal,
+  }) => listISOForms({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listISOForms>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListISOFormsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listISOForms>>
+>;
+export type ListISOFormsQueryError = ErrorType<unknown>;
+
+export function useListISOForms<
+  TData = Awaited<ReturnType<typeof listISOForms>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listISOForms>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListISOFormsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateISOFormUrl = () => {
+  return `/api/iso-forms`;
+};
+
+export const createISOForm = async (
+  iSOFormInput: ISOFormInput,
+  options?: RequestInit,
+): Promise<ISOForm> => {
+  return customFetch<ISOForm>(getCreateISOFormUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(iSOFormInput),
+  });
+};
+
+export const getCreateISOFormMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createISOForm>>,
+    TError,
+    { data: BodyType<ISOFormInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createISOForm>>,
+  TError,
+  { data: BodyType<ISOFormInput> },
+  TContext
+> => {
+  const mutationKey = ["createISOForm"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createISOForm>>,
+    { data: BodyType<ISOFormInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createISOForm(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateISOFormMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createISOForm>>
+>;
+export type CreateISOFormMutationBody = BodyType<ISOFormInput>;
+export type CreateISOFormMutationError = ErrorType<unknown>;
+
+export const useCreateISOForm = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createISOForm>>,
+    TError,
+    { data: BodyType<ISOFormInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createISOForm>>,
+  TError,
+  { data: BodyType<ISOFormInput> },
+  TContext
+> => {
+  return useMutation(getCreateISOFormMutationOptions(options));
+};
+
+export const getGetISOFormUrl = (id: number) => {
+  return `/api/iso-forms/${id}`;
+};
+
+export const getISOForm = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ISOForm> => {
+  return customFetch<ISOForm>(getGetISOFormUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetISOFormQueryKey = (id: number) => {
+  return [`/api/iso-forms/${id}`] as const;
+};
+
+export const getGetISOFormQueryOptions = <
+  TData = Awaited<ReturnType<typeof getISOForm>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getISOForm>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetISOFormQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getISOForm>>> = ({
+    signal,
+  }) => getISOForm(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getISOForm>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetISOFormQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getISOForm>>
+>;
+export type GetISOFormQueryError = ErrorType<unknown>;
+
+export function useGetISOForm<
+  TData = Awaited<ReturnType<typeof getISOForm>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getISOForm>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetISOFormQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateISOFormUrl = (id: number) => {
+  return `/api/iso-forms/${id}`;
+};
+
+export const updateISOForm = async (
+  id: number,
+  iSOFormInput: ISOFormInput,
+  options?: RequestInit,
+): Promise<ISOForm> => {
+  return customFetch<ISOForm>(getUpdateISOFormUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(iSOFormInput),
+  });
+};
+
+export const getUpdateISOFormMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateISOForm>>,
+    TError,
+    { id: number; data: BodyType<ISOFormInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateISOForm>>,
+  TError,
+  { id: number; data: BodyType<ISOFormInput> },
+  TContext
+> => {
+  const mutationKey = ["updateISOForm"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateISOForm>>,
+    { id: number; data: BodyType<ISOFormInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateISOForm(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateISOFormMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateISOForm>>
+>;
+export type UpdateISOFormMutationBody = BodyType<ISOFormInput>;
+export type UpdateISOFormMutationError = ErrorType<unknown>;
+
+export const useUpdateISOForm = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateISOForm>>,
+    TError,
+    { id: number; data: BodyType<ISOFormInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateISOForm>>,
+  TError,
+  { id: number; data: BodyType<ISOFormInput> },
+  TContext
+> => {
+  return useMutation(getUpdateISOFormMutationOptions(options));
+};
+
+export const getDeleteISOFormUrl = (id: number) => {
+  return `/api/iso-forms/${id}`;
+};
+
+export const deleteISOForm = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteISOFormUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteISOFormMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteISOForm>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteISOForm>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteISOForm"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteISOForm>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteISOForm(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteISOFormMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteISOForm>>
+>;
+
+export type DeleteISOFormMutationError = ErrorType<unknown>;
+
+export const useDeleteISOForm = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteISOForm>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteISOForm>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteISOFormMutationOptions(options));
+};
+
+export const getScanISOFormUrl = (id: number) => {
+  return `/api/iso-forms/${id}/scan`;
+};
+
+export const scanISOForm = async (
+  id: number,
+  iSOFormScanInput?: ISOFormScanInput,
+  options?: RequestInit,
+): Promise<ISOForm> => {
+  return customFetch<ISOForm>(getScanISOFormUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(iSOFormScanInput),
+  });
+};
+
+export const getScanISOFormMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scanISOForm>>,
+    TError,
+    { id: number; data: BodyType<ISOFormScanInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof scanISOForm>>,
+  TError,
+  { id: number; data: BodyType<ISOFormScanInput> },
+  TContext
+> => {
+  const mutationKey = ["scanISOForm"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof scanISOForm>>,
+    { id: number; data: BodyType<ISOFormScanInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return scanISOForm(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ScanISOFormMutationResult = NonNullable<
+  Awaited<ReturnType<typeof scanISOForm>>
+>;
+export type ScanISOFormMutationBody = BodyType<ISOFormScanInput>;
+export type ScanISOFormMutationError = ErrorType<unknown>;
+
+export const useScanISOForm = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scanISOForm>>,
+    TError,
+    { id: number; data: BodyType<ISOFormScanInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof scanISOForm>>,
+  TError,
+  { id: number; data: BodyType<ISOFormScanInput> },
+  TContext
+> => {
+  return useMutation(getScanISOFormMutationOptions(options));
 };
