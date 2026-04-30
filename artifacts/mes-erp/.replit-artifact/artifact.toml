@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "MES/ERP Nhà Máy Ép Nhựa"
+title = "TVT ERP"
 version = "1.0.0"
 id = "artifacts/mes-erp"
 router = "path"

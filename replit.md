@@ -32,6 +32,8 @@ I prefer iterative development, where I can provide feedback on small, working i
 
 The project is built as a pnpm workspace monorepo using Node.js 24 and TypeScript 5.9. The frontend (`artifacts/mes-erp`) is a React 19 application utilizing Vite, Tailwind v4, and shadcn/ui for a modern and responsive user interface. Key UI/UX decisions include a grouped sidebar navigation for modules, color-coded status indicators (e.g., utilization, alerts), and interactive elements like Kanban boards and Gantt charts.
 
+**Build & Performance**: All 63 page components use `React.lazy()` + `Suspense` for automatic code splitting — each page is a separate JS chunk loaded on demand. Vendor libraries are split into dedicated chunks (react, query, radix-ui, recharts, utils, xlsx). The vite.config.ts gracefully handles missing PORT/BASE_PATH during production builds. Initial page load requires only ~600kB; remaining page chunks fetch on demand.
+
 The backend (`artifacts/api-server`) is an Express 5 application, using PostgreSQL as the database with Drizzle ORM for schema management and querying. Zod is used for data validation, and Orval generates API hooks and Zod schemas from an OpenAPI specification (`lib/api-spec/openapi.yaml`), ensuring strong type consistency between frontend and backend. Authentication is managed via `scrypt` for password hashing and cookie sessions.
 
 Core technical implementations and features include:
