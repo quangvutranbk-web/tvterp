@@ -27,8 +27,10 @@ async function buildForm(id: number) {
   };
 }
 
-function determineValidity(form: { status: string; reviewDate: string | null; effectiveDate: string | null }) {
+function determineValidity(form: { status: string; reviewDate: string | null }) {
   if (form.status === "obsolete") return "Obsolete";
+  if (form.status === "draft") return "Draft";
+  if (form.status === "pending_approval") return "Pending";
   if (form.status !== "effective") return "Invalid";
   const now = new Date();
   if (form.reviewDate && new Date(form.reviewDate) < now) return "Expired";
@@ -49,7 +51,6 @@ router.post("/iso-forms", async (req, res) => {
     revisions?: { version: string; changeDescription: string; changedBy: string; approvedBy?: string | null; approvedAt?: string | null }[];
   };
 
-  // Generate QR code URL (will be the validation URL)
   const [newForm] = await db.insert(isoFormsTable).values({
     formCode: body.formCode,
     formName: body.formName,
@@ -64,8 +65,8 @@ router.post("/iso-forms", async (req, res) => {
     notes: body.notes ?? null,
   }).returning();
 
-  // Set QR code to point to validation page
-  const qrValue = `/iso-validate/${newForm.id}`;
+  // QR code encodes the public validation URL by formCode
+  const qrValue = `/iso-forms/validate/${encodeURIComponent(newForm.formCode)}`;
   await db.update(isoFormsTable).set({ qrCode: qrValue, updatedAt: new Date() }).where(eq(isoFormsTable.id, newForm.id));
 
   if (body.revisions?.length) {
@@ -85,6 +86,29 @@ router.post("/iso-forms", async (req, res) => {
   res.status(201).json(result);
 });
 
+// PUBLIC — validate by formCode (QR scan landing). Must be registered BEFORE /:id
+router.get("/iso-forms/validate/:formCode", async (req, res): Promise<void> => {
+  const formCode = decodeURIComponent(req.params.formCode);
+  const [form] = await db.select().from(isoFormsTable).where(eq(isoFormsTable.formCode, formCode));
+  if (!form) { res.status(404).json({ error: "Không tìm thấy biểu mẫu này. Mã QR không hợp lệ hoặc biểu mẫu đã bị xóa." }); return; }
+
+  const built = await buildForm(form.id);
+  if (!built) { res.status(404).json({ error: "Lỗi khi tải dữ liệu biểu mẫu." }); return; }
+
+  const scanResult = determineValidity(built);
+  const userAgent = req.headers["user-agent"] ?? null;
+
+  await db.insert(isoFormUsageLogsTable).values({
+    formId: form.id,
+    scannedBy: null,
+    result: scanResult,
+    note: "QR scan",
+    userAgent,
+  });
+
+  res.json({ ...built, scanResult });
+});
+
 router.get("/iso-forms/:id", async (req, res): Promise<void> => {
   const id = Number(req.params.id);
   const result = await buildForm(id);
@@ -101,6 +125,9 @@ router.put("/iso-forms/:id", async (req, res): Promise<void> => {
     revisions?: { version: string; changeDescription: string; changedBy: string; approvedBy?: string | null; approvedAt?: string | null }[];
   };
 
+  // Update QR code to use new formCode if changed
+  const qrValue = `/iso-forms/validate/${encodeURIComponent(body.formCode)}`;
+
   await db.update(isoFormsTable).set({
     formCode: body.formCode,
     formName: body.formName,
@@ -113,6 +140,7 @@ router.put("/iso-forms/:id", async (req, res): Promise<void> => {
     approver: body.approver ?? null,
     fileUrl: body.fileUrl ?? null,
     notes: body.notes ?? null,
+    qrCode: qrValue,
     updatedAt: new Date(),
   }).where(eq(isoFormsTable.id, id));
 
@@ -145,18 +173,20 @@ router.delete("/iso-forms/:id", async (req, res) => {
   res.status(204).send();
 });
 
-// Public scan endpoint (no auth) — records usage log and returns form info
+// Scan by ID (kept for backward compat)
 router.post("/iso-forms/:id/scan", async (req, res): Promise<void> => {
   const id = Number(req.params.id);
   const form = await buildForm(id);
   if (!form) { res.status(404).json({ error: "Not found" }); return; }
 
   const validity = determineValidity(form);
+  const userAgent = req.headers["user-agent"] ?? null;
   await db.insert(isoFormUsageLogsTable).values({
     formId: id,
     scannedBy: req.body?.scannedBy ?? null,
     result: validity,
     note: req.body?.note ?? null,
+    userAgent,
   });
 
   res.json({ ...form, scanResult: validity });

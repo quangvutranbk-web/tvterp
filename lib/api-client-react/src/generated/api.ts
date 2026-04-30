@@ -33,6 +33,7 @@ import type {
   ISOForm,
   ISOFormInput,
   ISOFormScanInput,
+  ISOFormValidateResponse,
   InventoryAdjustInput,
   ListCustomerOrdersParams,
   ListDeliveriesParams,
@@ -6406,3 +6407,88 @@ export const useScanISOForm = <
 > => {
   return useMutation(getScanISOFormMutationOptions(options));
 };
+
+export const getValidateISOFormByCodeUrl = (formCode: string) => {
+  return `/api/iso-forms/validate/${formCode}`;
+};
+
+export const validateISOFormByCode = async (
+  formCode: string,
+  options?: RequestInit,
+): Promise<ISOFormValidateResponse> => {
+  return customFetch<ISOFormValidateResponse>(
+    getValidateISOFormByCodeUrl(formCode),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getValidateISOFormByCodeQueryKey = (formCode: string) => {
+  return [`/api/iso-forms/validate/${formCode}`] as const;
+};
+
+export const getValidateISOFormByCodeQueryOptions = <
+  TData = Awaited<ReturnType<typeof validateISOFormByCode>>,
+  TError = ErrorType<Error>,
+>(
+  formCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof validateISOFormByCode>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getValidateISOFormByCodeQueryKey(formCode);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof validateISOFormByCode>>
+  > = ({ signal }) =>
+    validateISOFormByCode(formCode, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!formCode,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof validateISOFormByCode>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ValidateISOFormByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof validateISOFormByCode>>
+>;
+export type ValidateISOFormByCodeQueryError = ErrorType<Error>;
+
+export function useValidateISOFormByCode<
+  TData = Awaited<ReturnType<typeof validateISOFormByCode>>,
+  TError = ErrorType<Error>,
+>(
+  formCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof validateISOFormByCode>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getValidateISOFormByCodeQueryOptions(formCode, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

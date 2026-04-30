@@ -653,6 +653,8 @@ export interface ISOFormUsageLog {
   result: string;
   /** @nullable */
   note?: string | null;
+  /** @nullable */
+  userAgent?: string | null;
 }
 
 export interface ISOForm {
@@ -677,6 +679,33 @@ export interface ISOForm {
   notes?: string | null;
   createdAt: string;
   updatedAt: string;
+  revisions: ISOFormRevision[];
+  usageLogs: ISOFormUsageLog[];
+}
+
+export interface ISOFormValidateResponse {
+  id: number;
+  formCode: string;
+  formName: string;
+  department: string;
+  isoStandard: string;
+  version: string;
+  /** @nullable */
+  effectiveDate?: string | null;
+  /** @nullable */
+  reviewDate?: string | null;
+  status: string;
+  /** @nullable */
+  approver?: string | null;
+  /** @nullable */
+  fileUrl?: string | null;
+  /** @nullable */
+  qrCode?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  scanResult: string;
   revisions: ISOFormRevision[];
   usageLogs: ISOFormUsageLog[];
 }

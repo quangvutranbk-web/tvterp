@@ -15,4 +15,6 @@ export interface ISOFormUsageLog {
   result: string;
   /** @nullable */
   note?: string | null;
+  /** @nullable */
+  userAgent?: string | null;
 }

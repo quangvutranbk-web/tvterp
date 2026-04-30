@@ -66,21 +66,15 @@ const emptyForm: ISOFormState = {
   revisions: [],
 };
 
-function QRCanvas({ value }: { value: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
-  if (typeof window !== "undefined" && value) {
-    const fullUrl = `${window.location.origin}${import.meta.env.BASE_URL}iso-validate${value.replace("/iso-validate", "")}`;
-    QRCodeLib.toCanvas(canvasRef.current, fullUrl, { width: 160, margin: 1 }, () => setReady(true));
-  }
-  return <canvas ref={canvasRef} className="rounded border" style={{ display: "block" }} />;
+function getValidationUrl(form: any): string {
+  if (typeof window === "undefined") return "";
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  return `${window.location.origin}${base}/iso-forms/validate/${encodeURIComponent(form.formCode)}`;
 }
 
 function QRDialog({ form, open, onClose }: { form: any; open: boolean; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fullUrl = typeof window !== "undefined"
-    ? `${window.location.origin}${import.meta.env.BASE_URL}iso-validate/${form?.id}`
-    : "";
+  const fullUrl = getValidationUrl(form);
   const [qrReady, setQrReady] = useState(false);
 
   if (open && canvasRef.current && fullUrl) {

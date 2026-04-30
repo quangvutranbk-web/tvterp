@@ -29,6 +29,7 @@ export * from "./iSOFormInputRevisionsItem";
 export * from "./iSOFormRevision";
 export * from "./iSOFormScanInput";
 export * from "./iSOFormUsageLog";
+export * from "./iSOFormValidateResponse";
 export * from "./listCustomerOrdersParams";
 export * from "./listDeliveriesParams";
 export * from "./listProductionOrdersParams";

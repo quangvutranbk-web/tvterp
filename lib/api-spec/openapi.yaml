@@ -1081,6 +1081,25 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ISOForm" }
 
+  /iso-forms/validate/{formCode}:
+    get:
+      operationId: validateISOFormByCode
+      tags: [isoForms]
+      security: []
+      parameters:
+        - { name: formCode, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ISOFormValidateResponse" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
 components:
   schemas:
     HealthStatus:
@@ -1783,7 +1802,34 @@ components:
         scannedAt: { type: string, format: date-time }
         result: { type: string }
         note: { type: ["string", "null"] }
+        userAgent: { type: ["string", "null"] }
       required: [id, formId, scannedAt, result]
+    ISOFormValidateResponse:
+      type: object
+      properties:
+        id: { type: integer }
+        formCode: { type: string }
+        formName: { type: string }
+        department: { type: string }
+        isoStandard: { type: string }
+        version: { type: string }
+        effectiveDate: { type: ["string", "null"], format: date-time }
+        reviewDate: { type: ["string", "null"], format: date-time }
+        status: { type: string }
+        approver: { type: ["string", "null"] }
+        fileUrl: { type: ["string", "null"] }
+        qrCode: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        scanResult: { type: string }
+        revisions:
+          type: array
+          items: { $ref: "#/components/schemas/ISOFormRevision" }
+        usageLogs:
+          type: array
+          items: { $ref: "#/components/schemas/ISOFormUsageLog" }
+      required: [id, formCode, formName, department, isoStandard, version, status, createdAt, updatedAt, scanResult, revisions, usageLogs]
     ISOFormInput:
       type: object
       properties:

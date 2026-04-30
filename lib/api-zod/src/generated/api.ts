@@ -1371,6 +1371,7 @@ export const ListISOFormsResponseItem = zod.object({
       scannedAt: zod.coerce.date(),
       result: zod.string(),
       note: zod.string().nullish(),
+      userAgent: zod.string().nullish(),
     }),
   ),
 });
@@ -1441,6 +1442,7 @@ export const GetISOFormResponse = zod.object({
       scannedAt: zod.coerce.date(),
       result: zod.string(),
       note: zod.string().nullish(),
+      userAgent: zod.string().nullish(),
     }),
   ),
 });
@@ -1510,6 +1512,7 @@ export const UpdateISOFormResponse = zod.object({
       scannedAt: zod.coerce.date(),
       result: zod.string(),
       note: zod.string().nullish(),
+      userAgent: zod.string().nullish(),
     }),
   ),
 });
@@ -1563,6 +1566,53 @@ export const ScanISOFormResponse = zod.object({
       scannedAt: zod.coerce.date(),
       result: zod.string(),
       note: zod.string().nullish(),
+      userAgent: zod.string().nullish(),
+    }),
+  ),
+});
+
+export const ValidateISOFormByCodeParams = zod.object({
+  formCode: zod.coerce.string(),
+});
+
+export const ValidateISOFormByCodeResponse = zod.object({
+  id: zod.number(),
+  formCode: zod.string(),
+  formName: zod.string(),
+  department: zod.string(),
+  isoStandard: zod.string(),
+  version: zod.string(),
+  effectiveDate: zod.coerce.date().nullish(),
+  reviewDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  approver: zod.string().nullish(),
+  fileUrl: zod.string().nullish(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  scanResult: zod.string(),
+  revisions: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      version: zod.string(),
+      changeDescription: zod.string(),
+      changedBy: zod.string(),
+      approvedBy: zod.string().nullish(),
+      approvedAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  usageLogs: zod.array(
+    zod.object({
+      id: zod.number(),
+      formId: zod.number(),
+      scannedBy: zod.string().nullish(),
+      scannedAt: zod.coerce.date(),
+      result: zod.string(),
+      note: zod.string().nullish(),
+      userAgent: zod.string().nullish(),
     }),
   ),
 });

@@ -46,7 +46,7 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Switch>
             <Route path="/login" component={Login} />
-            <Route path="/iso-validate/:id" component={ISOFormValidation} />
+            <Route path="/iso-forms/validate/:formCode" component={ISOFormValidation} />
             <Route>
               <AppLayout>
                 <Switch>

@@ -36,6 +36,7 @@ export const isoFormUsageLogsTable = pgTable("iso_form_usage_logs", {
   scannedAt: timestamp("scanned_at", { withTimezone: true }).notNull().defaultNow(),
   result: text("result").notNull().default("Valid"),
   note: text("note"),
+  userAgent: text("user_agent"),
 });
 
 export type ISOForm = typeof isoFormsTable.$inferSelect;
