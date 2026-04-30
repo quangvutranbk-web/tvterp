@@ -19,6 +19,8 @@ export interface ProductDetail {
   moldId?: number | null;
   /** @nullable */
   customerCode?: string | null;
+  /** @nullable */
+  materialType?: string | null;
   createdAt: Date;
   bom: BomItem[];
 }

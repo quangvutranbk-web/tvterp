@@ -96,6 +96,8 @@ export interface Product {
   moldId?: number | null;
   /** @nullable */
   customerCode?: string | null;
+  /** @nullable */
+  materialType?: string | null;
   createdAt: string;
 }
 
@@ -110,11 +112,14 @@ export interface ProductInput {
   moldId?: number | null;
   /** @nullable */
   customerCode?: string | null;
+  /** @nullable */
+  materialType?: string | null;
 }
 
 export interface BomItem {
   materialId: number;
   quantity: number;
+  scrapRate?: number;
 }
 
 export interface BomInput {
@@ -133,6 +138,8 @@ export interface ProductDetail {
   moldId?: number | null;
   /** @nullable */
   customerCode?: string | null;
+  /** @nullable */
+  materialType?: string | null;
   createdAt: string;
   bom: BomItem[];
 }
@@ -297,6 +304,10 @@ export interface CustomerOrder {
   orderDate: string;
   dueDate: string;
   status: string;
+  orderType: string;
+  /** @nullable */
+  forecastMonth?: string | null;
+  priority: string;
   totalAmount: number;
   /** @nullable */
   notes?: string | null;
@@ -309,6 +320,10 @@ export interface CustomerOrderInput {
   orderDate: string;
   dueDate: string;
   status: string;
+  orderType: string;
+  /** @nullable */
+  forecastMonth?: string | null;
+  priority: string;
   /** @nullable */
   notes?: string | null;
   items: CustomerOrderItem[];
@@ -864,6 +879,84 @@ export interface LabelRecordBatchInput {
   records: LabelRecordInput[];
 }
 
+export interface MaterialReceiving {
+  id: number;
+  materialId: number;
+  materialCode: string;
+  qtyReceived: number;
+  source: string;
+  /** @nullable */
+  lot?: string | null;
+  receivedDate: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface MaterialReceivingInput {
+  materialId: number;
+  materialCode: string;
+  qtyReceived: number;
+  source: string;
+  /** @nullable */
+  lot?: string | null;
+  receivedDate: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface RecyclingRecord {
+  id: number;
+  source: string;
+  materialCode: string;
+  materialName: string;
+  quantity: number;
+  reusable: boolean;
+  recycledQty: number;
+  reuseRatio: number;
+  /** @nullable */
+  productionOrderId?: number | null;
+  recordDate: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface RecyclingRecordInput {
+  source: string;
+  materialCode: string;
+  materialName: string;
+  quantity: number;
+  reusable: boolean;
+  recycledQty: number;
+  reuseRatio: number;
+  /** @nullable */
+  productionOrderId?: number | null;
+  recordDate: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface MrpRow {
+  orderId: number;
+  poNumber: string;
+  orderType: string;
+  priority: string;
+  dueDate?: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  orderQty: number;
+  materialId: number;
+  materialCode: string;
+  materialName: string;
+  materialType: string;
+  requiredQty: number;
+  availableQty: number;
+  shortage: number;
+  status: string;
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -900,4 +993,8 @@ export type ListReceivablesParams = {
 export type ListLabelRecordsParams = {
   qrCode?: string;
   productCode?: string;
+};
+
+export type ListMaterialReceivingsParams = {
+  materialId?: number;
 };

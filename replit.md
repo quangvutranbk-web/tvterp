@@ -42,8 +42,8 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 
 ### Modules (grouped sidebar nav)
 **CRM & Bán hàng**
-1. Dashboard — KPIs + production by machine + recent activity
-2. Customer Orders — CRUD with line items + status filter; **Excel export**
+1. Dashboard — KPIs + production by machine + recent activity; material shortage warning panel (from MRP); confirmed vs forecast order counts
+2. Customer Orders — CRUD with line items + status filter; **orderType** (confirmed/forecast) tabs + count cards; **priority** (high/normal/low) badge; **forecastMonth** field; **Excel export**
 2b. Customer Item Mappings — maps factory internal codes to customer part numbers per customer
 
 **Mua hàng**
@@ -56,7 +56,7 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 7. Barcode/QR — custom, per-product, per-LSX, batch print sheet
 
 **Sản xuất & MES**
-8. Products + BOM — products CRUD; BOM editor per product; **dual code** (SKU + Mã KH), search by both codes, **Excel import/export**
+8. Products + BOM — products CRUD; **materialType** (self/customer); BOM editor with **scrapRate** per item; **dual code** (SKU + Mã KH), search by both codes, **Excel import/export**
 9. Machines — full CRUD dialog (160T / 260T + custom tonnage)
 10. Molds — full CRUD dialog with shot-count progress bar
 11. Production Orders — CRUD, status workflow (planned → running → completed), updates machine status; **Excel export**
@@ -88,6 +88,11 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 24. In tem QC PASS (`/label-printing`) — select product/order, total qty + qty/box, auto-calc box/remainder count, preview HTML labels with live QR codes, download Excel (template-mapped or standard), save label records to DB
 25. Cấu hình mẫu tem (`/label-templates`) — upload xlsx template, define cell→variable mappings (A2=#productCode, B2=#quantity…), save/edit/delete templates, view mapping table, download template file
 26. Quét QR tem (`/label-scan`) — scan or paste QR content, lookup label record from DB, show product/qty/date/LSX/status details
+
+**Vật tư & MRP**
+27. Nhập nguyên liệu (`/material-receiving`) — CRUD for material receiving records with source, lot, qty; stats for this-month totals
+28. Kế hoạch MRP (`/mrp-planning`) — server-side MRP calculation from open orders × BOM × scrapRate vs stockQty; color-coded shortage table; filter by material type/status; shortage warning panel
+29. Tái chế nhựa (`/recycling`) — CRUD for recycling records (runner/defect/edge); tracks qty, recycledQty, reuseRatio; stats panel
 
 **Reports**
 23. Reports & Statistics — charts: machine OK/NG, production status (pie), order status, low-stock alert, delivery summary

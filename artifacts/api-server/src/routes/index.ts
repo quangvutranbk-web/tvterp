@@ -21,6 +21,9 @@ import isoFormsRouter from "./isoForms";
 import customerItemMappingsRouter from "./customerItemMappings";
 import labelTemplatesRouter from "./labelTemplates";
 import labelRecordsRouter from "./labelRecords";
+import materialReceivingsRouter from "./materialReceivings";
+import recyclingRecordsRouter from "./recyclingRecords";
+import mrpRouter from "./mrp";
 
 const router: IRouter = Router();
 
@@ -46,5 +49,8 @@ router.use(isoFormsRouter);
 router.use(customerItemMappingsRouter);
 router.use(labelTemplatesRouter);
 router.use(labelRecordsRouter);
+router.use(materialReceivingsRouter);
+router.use(recyclingRecordsRouter);
+router.use(mrpRouter);
 
 export default router;

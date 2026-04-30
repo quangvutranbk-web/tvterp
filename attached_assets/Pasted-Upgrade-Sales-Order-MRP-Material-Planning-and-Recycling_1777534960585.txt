@@ -1,0 +1,200 @@
+Upgrade Sales Order, MRP (Material Planning), and Recycling Management for plastic injection manufacturing.
+
+IMPORTANT:
+- Keep all existing features
+- Do not break system
+- Vietnamese UI
+- Must run without errors
+
+==================================================
+1. ORDER TYPE (LOẠI ĐƠN HÀNG)
+==================================================
+
+Add orderType:
+- CONFIRMED (đã chốt ngày giao)
+- FORECAST (dự báo)
+
+Add fields:
+- deliveryDate (for confirmed)
+- forecastMonth (for forecast)
+- priority (high, normal, low)
+
+Logic:
+- Confirmed orders → priority production
+- Forecast orders → used for planning only (not urgent)
+- Dashboard must separate:
+  + Confirmed Orders
+  + Forecast Orders
+
+==================================================
+2. MATERIAL TYPE (LOẠI NGUYÊN VẬT LIỆU)
+==================================================
+
+Each product must define materialType:
+- CUSTOMER_MATERIAL (NVL khách cung cấp)
+- SELF_MATERIAL (NVL công ty tự mua)
+
+Rules:
+- Can be defined by:
+  + Customer
+  + Product
+- If customer has rule → override product
+
+==================================================
+3. BOM (ĐỊNH MỨC NGUYÊN LIỆU)
+==================================================
+
+Each product has BOM:
+- materialCode
+- qtyPerUnit
+- scrapRate (% hao hụt chuẩn)
+
+Example:
+1 sản phẩm = 50g nhựa
+scrapRate = 3%
+
+==================================================
+4. MATERIAL RECEIVING (NHẬN LIỆU)
+==================================================
+
+Track:
+- Received from customer (for CUSTOMER_MATERIAL)
+- Purchased (for SELF_MATERIAL)
+
+Fields:
+- materialCode
+- qtyReceived
+- source: customer / purchase
+- lot
+- date
+
+==================================================
+5. MRP CALCULATION (TÍNH TOÁN NGUYÊN LIỆU)
+==================================================
+
+For each order:
+
+Calculate:
+Required Material =
+Order Quantity × BOM qty × (1 + scrapRate)
+
+Available Material =
+Stock + Received − Reserved
+
+Remaining Material =
+Available − Required
+
+Show status:
+- Enough
+- Shortage
+- Excess
+
+==================================================
+6. MATERIAL PLANNING SCREEN
+==================================================
+
+Add screen:
+“Hoạch định nguyên vật liệu”
+
+Display:
+- Product
+- Order Qty
+- Required Material
+- Available Material
+- Shortage / Excess
+- Material Type
+- Source (customer / purchase)
+
+Color:
+- Green: đủ
+- Red: thiếu
+- Yellow: sát thiếu
+
+==================================================
+7. SCRAP & LOSS CALCULATION (HAO HỤT)
+==================================================
+
+Track:
+- Theoretical scrap (from BOM)
+- Actual scrap (from production)
+
+Fields:
+- input material
+- output OK
+- NG
+- scrap
+- loss %
+
+Compare:
+- Planned vs Actual
+
+==================================================
+8. RECYCLING MANAGEMENT (TÁI CHẾ)
+==================================================
+
+Add module:
+“Quản lý tái chế”
+
+Track:
+- NG material
+- Runner / đầu keo
+- Scrap
+
+Fields:
+- source: NG / runner / scrap
+- material type
+- quantity
+- reusable (yes/no)
+- recycled quantity
+- reuse ratio %
+
+Rules:
+- Recycled material can be reused in production
+- Limit reuse % (configurable per product)
+
+==================================================
+9. PRODUCTION IMPACT
+==================================================
+
+When creating production order:
+
+System must:
+- Check material availability
+- Warn if shortage
+- Suggest:
+  + Purchase (if SELF_MATERIAL)
+  + Request from customer (if CUSTOMER_MATERIAL)
+
+==================================================
+10. DASHBOARD
+==================================================
+
+Add:
+- Material shortage warning
+- Material usage chart
+- Scrap rate chart
+- Recycling rate
+
+==================================================
+11. SAMPLE DATA
+==================================================
+
+Create:
+- 2 products:
+  + 1 dùng NVL khách
+  + 1 dùng NVL tự túc
+- BOM with scrap
+- Orders (confirmed + forecast)
+- Material received
+- Production data
+- Recycling data
+
+==================================================
+12. FINAL REQUIREMENT
+==================================================
+
+- MRP calculation must be correct
+- Scrap calculation must be correct
+- Recycling logic must work
+- UI must be clear and easy to understand
+- No system crash

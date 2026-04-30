@@ -29,6 +29,7 @@ function listSerialize(row: typeof productsTable.$inferSelect) {
     unitPrice: Number(row.unitPrice),
     moldId: row.moldId,
     customerCode: row.customerCode ?? null,
+    materialType: row.materialType ?? "self_material",
     createdAt: row.createdAt,
   };
 }
@@ -62,6 +63,7 @@ router.post("/products", async (req, res): Promise<void> => {
       unitPrice: String(parsed.data.unitPrice),
       moldId: parsed.data.moldId ?? null,
       customerCode: parsed.data.customerCode ?? null,
+      materialType: (parsed.data as { materialType?: string | null }).materialType ?? "self_material",
     })
     .returning();
   res.status(201).json(ListProductsResponseItem.parse(listSerialize(row)));
@@ -166,6 +168,7 @@ router.patch("/products/:id", async (req, res): Promise<void> => {
       unitPrice: String(body.data.unitPrice),
       moldId: body.data.moldId ?? null,
       customerCode: body.data.customerCode ?? null,
+      materialType: (body.data as { materialType?: string | null }).materialType ?? undefined,
     })
     .where(eq(productsTable.id, params.data.id))
     .returning();

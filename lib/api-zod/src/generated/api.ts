@@ -137,6 +137,7 @@ export const ListProductsResponseItem = zod.object({
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
   customerCode: zod.string().nullish(),
+  materialType: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListProductsResponse = zod.array(ListProductsResponseItem);
@@ -150,6 +151,7 @@ export const CreateProductBody = zod.object({
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
   customerCode: zod.string().nullish(),
+  materialType: zod.string().nullish(),
 });
 
 export const GetProductParams = zod.object({
@@ -166,11 +168,13 @@ export const GetProductResponse = zod.object({
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
   customerCode: zod.string().nullish(),
+  materialType: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   bom: zod.array(
     zod.object({
       materialId: zod.number(),
       quantity: zod.number(),
+      scrapRate: zod.number().optional(),
     }),
   ),
 });
@@ -188,6 +192,7 @@ export const UpdateProductBody = zod.object({
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
   customerCode: zod.string().nullish(),
+  materialType: zod.string().nullish(),
 });
 
 export const UpdateProductResponse = zod.object({
@@ -200,6 +205,7 @@ export const UpdateProductResponse = zod.object({
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
   customerCode: zod.string().nullish(),
+  materialType: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -216,6 +222,7 @@ export const SetProductBomBody = zod.object({
     zod.object({
       materialId: zod.number(),
       quantity: zod.number(),
+      scrapRate: zod.number().optional(),
     }),
   ),
 });
@@ -230,11 +237,13 @@ export const SetProductBomResponse = zod.object({
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
   customerCode: zod.string().nullish(),
+  materialType: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   bom: zod.array(
     zod.object({
       materialId: zod.number(),
       quantity: zod.number(),
+      scrapRate: zod.number().optional(),
     }),
   ),
 });
@@ -520,6 +529,9 @@ export const ListCustomerOrdersResponseItem = zod.object({
   orderDate: zod.coerce.date(),
   dueDate: zod.coerce.date(),
   status: zod.string(),
+  orderType: zod.string(),
+  forecastMonth: zod.string().nullish(),
+  priority: zod.string(),
   totalAmount: zod.number(),
   notes: zod.string().nullish(),
   items: zod.array(
@@ -540,6 +552,9 @@ export const CreateCustomerOrderBody = zod.object({
   orderDate: zod.coerce.date(),
   dueDate: zod.coerce.date(),
   status: zod.string(),
+  orderType: zod.string(),
+  forecastMonth: zod.string().nullish(),
+  priority: zod.string(),
   notes: zod.string().nullish(),
   items: zod.array(
     zod.object({
@@ -562,6 +577,9 @@ export const GetCustomerOrderResponse = zod.object({
   orderDate: zod.coerce.date(),
   dueDate: zod.coerce.date(),
   status: zod.string(),
+  orderType: zod.string(),
+  forecastMonth: zod.string().nullish(),
+  priority: zod.string(),
   totalAmount: zod.number(),
   notes: zod.string().nullish(),
   items: zod.array(
@@ -583,6 +601,9 @@ export const UpdateCustomerOrderBody = zod.object({
   orderDate: zod.coerce.date(),
   dueDate: zod.coerce.date(),
   status: zod.string(),
+  orderType: zod.string(),
+  forecastMonth: zod.string().nullish(),
+  priority: zod.string(),
   notes: zod.string().nullish(),
   items: zod.array(
     zod.object({
@@ -601,6 +622,9 @@ export const UpdateCustomerOrderResponse = zod.object({
   orderDate: zod.coerce.date(),
   dueDate: zod.coerce.date(),
   status: zod.string(),
+  orderType: zod.string(),
+  forecastMonth: zod.string().nullish(),
+  priority: zod.string(),
   totalAmount: zod.number(),
   notes: zod.string().nullish(),
   items: zod.array(
@@ -1838,3 +1862,150 @@ export const GetLabelRecordResponse = zod.object({
   qrCode: zod.string(),
   createdAt: zod.coerce.date(),
 });
+
+export const ListMaterialReceivingsQueryParams = zod.object({
+  materialId: zod.coerce.number().optional(),
+});
+
+export const ListMaterialReceivingsResponseItem = zod.object({
+  id: zod.number(),
+  materialId: zod.number(),
+  materialCode: zod.string(),
+  qtyReceived: zod.number(),
+  source: zod.string(),
+  lot: zod.string().nullish(),
+  receivedDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListMaterialReceivingsResponse = zod.array(
+  ListMaterialReceivingsResponseItem,
+);
+
+export const CreateMaterialReceivingBody = zod.object({
+  materialId: zod.number(),
+  materialCode: zod.string(),
+  qtyReceived: zod.number(),
+  source: zod.string(),
+  lot: zod.string().nullish(),
+  receivedDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateMaterialReceivingParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateMaterialReceivingBody = zod.object({
+  materialId: zod.number(),
+  materialCode: zod.string(),
+  qtyReceived: zod.number(),
+  source: zod.string(),
+  lot: zod.string().nullish(),
+  receivedDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateMaterialReceivingResponse = zod.object({
+  id: zod.number(),
+  materialId: zod.number(),
+  materialCode: zod.string(),
+  qtyReceived: zod.number(),
+  source: zod.string(),
+  lot: zod.string().nullish(),
+  receivedDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteMaterialReceivingParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListRecyclingRecordsResponseItem = zod.object({
+  id: zod.number(),
+  source: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  quantity: zod.number(),
+  reusable: zod.boolean(),
+  recycledQty: zod.number(),
+  reuseRatio: zod.number(),
+  productionOrderId: zod.number().nullish(),
+  recordDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListRecyclingRecordsResponse = zod.array(
+  ListRecyclingRecordsResponseItem,
+);
+
+export const CreateRecyclingRecordBody = zod.object({
+  source: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  quantity: zod.number(),
+  reusable: zod.boolean(),
+  recycledQty: zod.number(),
+  reuseRatio: zod.number(),
+  productionOrderId: zod.number().nullish(),
+  recordDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateRecyclingRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateRecyclingRecordBody = zod.object({
+  source: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  quantity: zod.number(),
+  reusable: zod.boolean(),
+  recycledQty: zod.number(),
+  reuseRatio: zod.number(),
+  productionOrderId: zod.number().nullish(),
+  recordDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateRecyclingRecordResponse = zod.object({
+  id: zod.number(),
+  source: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  quantity: zod.number(),
+  reusable: zod.boolean(),
+  recycledQty: zod.number(),
+  reuseRatio: zod.number(),
+  productionOrderId: zod.number().nullish(),
+  recordDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteRecyclingRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetMrpResponseItem = zod.object({
+  orderId: zod.number(),
+  poNumber: zod.string(),
+  orderType: zod.string(),
+  priority: zod.string(),
+  dueDate: zod.coerce.date().optional(),
+  productId: zod.number(),
+  productSku: zod.string(),
+  productName: zod.string(),
+  orderQty: zod.number(),
+  materialId: zod.number(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  materialType: zod.string(),
+  requiredQty: zod.number(),
+  availableQty: zod.number(),
+  shortage: zod.number(),
+  status: zod.string(),
+});
+export const GetMrpResponse = zod.array(GetMrpResponseItem);

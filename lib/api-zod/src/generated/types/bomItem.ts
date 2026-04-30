@@ -9,4 +9,5 @@
 export interface BomItem {
   materialId: number;
   quantity: number;
+  scrapRate?: number;
 }

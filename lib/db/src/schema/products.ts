@@ -3,6 +3,7 @@ import { pgTable, serial, text, integer, numeric, timestamp, jsonb } from "drizz
 export type BomItem = {
   materialId: number;
   quantity: number;
+  scrapRate?: number;
 };
 
 export const productsTable = pgTable("products", {
@@ -17,6 +18,7 @@ export const productsTable = pgTable("products", {
   bom: jsonb("bom").$type<BomItem[]>().notNull().default([]),
   customerCode: text("customer_code"),
   stockQty: integer("stock_qty").notNull().default(0),
+  materialType: text("material_type").default("self_material"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

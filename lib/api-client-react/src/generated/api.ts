@@ -47,6 +47,7 @@ import type {
   ListCustomerOrdersParams,
   ListDeliveriesParams,
   ListLabelRecordsParams,
+  ListMaterialReceivingsParams,
   ListProductionOrdersParams,
   ListReceivablesParams,
   LoginCredentials,
@@ -59,8 +60,11 @@ import type {
   Material,
   MaterialImportBody,
   MaterialInput,
+  MaterialReceiving,
+  MaterialReceivingInput,
   Mold,
   MoldInput,
+  MrpRow,
   Ok,
   Product,
   ProductDetail,
@@ -75,6 +79,8 @@ import type {
   RawInventoryItem,
   Receivable,
   ReceivableInput,
+  RecyclingRecord,
+  RecyclingRecordInput,
   Supplier,
   SupplierInput,
   Worker,
@@ -7712,6 +7718,706 @@ export function useGetLabelRecord<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetLabelRecordQueryOptions(qrCode, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getListMaterialReceivingsUrl = (
+  params?: ListMaterialReceivingsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/material-receivings?${stringifiedParams}`
+    : `/api/material-receivings`;
+};
+
+export const listMaterialReceivings = async (
+  params?: ListMaterialReceivingsParams,
+  options?: RequestInit,
+): Promise<MaterialReceiving[]> => {
+  return customFetch<MaterialReceiving[]>(
+    getListMaterialReceivingsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListMaterialReceivingsQueryKey = (
+  params?: ListMaterialReceivingsParams,
+) => {
+  return [`/api/material-receivings`, ...(params ? [params] : [])] as const;
+};
+
+export const getListMaterialReceivingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMaterialReceivings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListMaterialReceivingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMaterialReceivings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListMaterialReceivingsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMaterialReceivings>>
+  > = ({ signal }) =>
+    listMaterialReceivings(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMaterialReceivings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMaterialReceivingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMaterialReceivings>>
+>;
+export type ListMaterialReceivingsQueryError = ErrorType<unknown>;
+
+export function useListMaterialReceivings<
+  TData = Awaited<ReturnType<typeof listMaterialReceivings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListMaterialReceivingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMaterialReceivings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMaterialReceivingsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateMaterialReceivingUrl = () => {
+  return `/api/material-receivings`;
+};
+
+export const createMaterialReceiving = async (
+  materialReceivingInput: MaterialReceivingInput,
+  options?: RequestInit,
+): Promise<MaterialReceiving> => {
+  return customFetch<MaterialReceiving>(getCreateMaterialReceivingUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(materialReceivingInput),
+  });
+};
+
+export const getCreateMaterialReceivingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMaterialReceiving>>,
+    TError,
+    { data: BodyType<MaterialReceivingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createMaterialReceiving>>,
+  TError,
+  { data: BodyType<MaterialReceivingInput> },
+  TContext
+> => {
+  const mutationKey = ["createMaterialReceiving"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createMaterialReceiving>>,
+    { data: BodyType<MaterialReceivingInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createMaterialReceiving(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateMaterialReceivingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createMaterialReceiving>>
+>;
+export type CreateMaterialReceivingMutationBody =
+  BodyType<MaterialReceivingInput>;
+export type CreateMaterialReceivingMutationError = ErrorType<unknown>;
+
+export const useCreateMaterialReceiving = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMaterialReceiving>>,
+    TError,
+    { data: BodyType<MaterialReceivingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createMaterialReceiving>>,
+  TError,
+  { data: BodyType<MaterialReceivingInput> },
+  TContext
+> => {
+  return useMutation(getCreateMaterialReceivingMutationOptions(options));
+};
+
+export const getUpdateMaterialReceivingUrl = (id: number) => {
+  return `/api/material-receivings/${id}`;
+};
+
+export const updateMaterialReceiving = async (
+  id: number,
+  materialReceivingInput: MaterialReceivingInput,
+  options?: RequestInit,
+): Promise<MaterialReceiving> => {
+  return customFetch<MaterialReceiving>(getUpdateMaterialReceivingUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(materialReceivingInput),
+  });
+};
+
+export const getUpdateMaterialReceivingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMaterialReceiving>>,
+    TError,
+    { id: number; data: BodyType<MaterialReceivingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMaterialReceiving>>,
+  TError,
+  { id: number; data: BodyType<MaterialReceivingInput> },
+  TContext
+> => {
+  const mutationKey = ["updateMaterialReceiving"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMaterialReceiving>>,
+    { id: number; data: BodyType<MaterialReceivingInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateMaterialReceiving(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMaterialReceivingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMaterialReceiving>>
+>;
+export type UpdateMaterialReceivingMutationBody =
+  BodyType<MaterialReceivingInput>;
+export type UpdateMaterialReceivingMutationError = ErrorType<unknown>;
+
+export const useUpdateMaterialReceiving = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMaterialReceiving>>,
+    TError,
+    { id: number; data: BodyType<MaterialReceivingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateMaterialReceiving>>,
+  TError,
+  { id: number; data: BodyType<MaterialReceivingInput> },
+  TContext
+> => {
+  return useMutation(getUpdateMaterialReceivingMutationOptions(options));
+};
+
+export const getDeleteMaterialReceivingUrl = (id: number) => {
+  return `/api/material-receivings/${id}`;
+};
+
+export const deleteMaterialReceiving = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteMaterialReceivingUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteMaterialReceivingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMaterialReceiving>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteMaterialReceiving>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteMaterialReceiving"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteMaterialReceiving>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteMaterialReceiving(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteMaterialReceivingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteMaterialReceiving>>
+>;
+
+export type DeleteMaterialReceivingMutationError = ErrorType<unknown>;
+
+export const useDeleteMaterialReceiving = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMaterialReceiving>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteMaterialReceiving>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteMaterialReceivingMutationOptions(options));
+};
+
+export const getListRecyclingRecordsUrl = () => {
+  return `/api/recycling-records`;
+};
+
+export const listRecyclingRecords = async (
+  options?: RequestInit,
+): Promise<RecyclingRecord[]> => {
+  return customFetch<RecyclingRecord[]>(getListRecyclingRecordsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListRecyclingRecordsQueryKey = () => {
+  return [`/api/recycling-records`] as const;
+};
+
+export const getListRecyclingRecordsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRecyclingRecords>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRecyclingRecords>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListRecyclingRecordsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listRecyclingRecords>>
+  > = ({ signal }) => listRecyclingRecords({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRecyclingRecords>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListRecyclingRecordsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRecyclingRecords>>
+>;
+export type ListRecyclingRecordsQueryError = ErrorType<unknown>;
+
+export function useListRecyclingRecords<
+  TData = Awaited<ReturnType<typeof listRecyclingRecords>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRecyclingRecords>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListRecyclingRecordsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateRecyclingRecordUrl = () => {
+  return `/api/recycling-records`;
+};
+
+export const createRecyclingRecord = async (
+  recyclingRecordInput: RecyclingRecordInput,
+  options?: RequestInit,
+): Promise<RecyclingRecord> => {
+  return customFetch<RecyclingRecord>(getCreateRecyclingRecordUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(recyclingRecordInput),
+  });
+};
+
+export const getCreateRecyclingRecordMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRecyclingRecord>>,
+    TError,
+    { data: BodyType<RecyclingRecordInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createRecyclingRecord>>,
+  TError,
+  { data: BodyType<RecyclingRecordInput> },
+  TContext
+> => {
+  const mutationKey = ["createRecyclingRecord"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createRecyclingRecord>>,
+    { data: BodyType<RecyclingRecordInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createRecyclingRecord(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateRecyclingRecordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createRecyclingRecord>>
+>;
+export type CreateRecyclingRecordMutationBody = BodyType<RecyclingRecordInput>;
+export type CreateRecyclingRecordMutationError = ErrorType<unknown>;
+
+export const useCreateRecyclingRecord = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRecyclingRecord>>,
+    TError,
+    { data: BodyType<RecyclingRecordInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createRecyclingRecord>>,
+  TError,
+  { data: BodyType<RecyclingRecordInput> },
+  TContext
+> => {
+  return useMutation(getCreateRecyclingRecordMutationOptions(options));
+};
+
+export const getUpdateRecyclingRecordUrl = (id: number) => {
+  return `/api/recycling-records/${id}`;
+};
+
+export const updateRecyclingRecord = async (
+  id: number,
+  recyclingRecordInput: RecyclingRecordInput,
+  options?: RequestInit,
+): Promise<RecyclingRecord> => {
+  return customFetch<RecyclingRecord>(getUpdateRecyclingRecordUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(recyclingRecordInput),
+  });
+};
+
+export const getUpdateRecyclingRecordMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateRecyclingRecord>>,
+    TError,
+    { id: number; data: BodyType<RecyclingRecordInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateRecyclingRecord>>,
+  TError,
+  { id: number; data: BodyType<RecyclingRecordInput> },
+  TContext
+> => {
+  const mutationKey = ["updateRecyclingRecord"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateRecyclingRecord>>,
+    { id: number; data: BodyType<RecyclingRecordInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateRecyclingRecord(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateRecyclingRecordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateRecyclingRecord>>
+>;
+export type UpdateRecyclingRecordMutationBody = BodyType<RecyclingRecordInput>;
+export type UpdateRecyclingRecordMutationError = ErrorType<unknown>;
+
+export const useUpdateRecyclingRecord = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateRecyclingRecord>>,
+    TError,
+    { id: number; data: BodyType<RecyclingRecordInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateRecyclingRecord>>,
+  TError,
+  { id: number; data: BodyType<RecyclingRecordInput> },
+  TContext
+> => {
+  return useMutation(getUpdateRecyclingRecordMutationOptions(options));
+};
+
+export const getDeleteRecyclingRecordUrl = (id: number) => {
+  return `/api/recycling-records/${id}`;
+};
+
+export const deleteRecyclingRecord = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteRecyclingRecordUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteRecyclingRecordMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteRecyclingRecord>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteRecyclingRecord>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteRecyclingRecord"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteRecyclingRecord>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteRecyclingRecord(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteRecyclingRecordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteRecyclingRecord>>
+>;
+
+export type DeleteRecyclingRecordMutationError = ErrorType<unknown>;
+
+export const useDeleteRecyclingRecord = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteRecyclingRecord>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteRecyclingRecord>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteRecyclingRecordMutationOptions(options));
+};
+
+export const getGetMrpUrl = () => {
+  return `/api/mrp`;
+};
+
+export const getMrp = async (options?: RequestInit): Promise<MrpRow[]> => {
+  return customFetch<MrpRow[]>(getGetMrpUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMrpQueryKey = () => {
+  return [`/api/mrp`] as const;
+};
+
+export const getGetMrpQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMrp>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getMrp>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMrpQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMrp>>> = ({
+    signal,
+  }) => getMrp({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMrp>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMrpQueryResult = NonNullable<Awaited<ReturnType<typeof getMrp>>>;
+export type GetMrpQueryError = ErrorType<unknown>;
+
+export function useGetMrp<
+  TData = Awaited<ReturnType<typeof getMrp>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getMrp>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMrpQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

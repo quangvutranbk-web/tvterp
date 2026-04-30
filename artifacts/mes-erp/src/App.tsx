@@ -32,6 +32,9 @@ import { ISOValidateSearch } from "@/pages/ISOValidateSearch";
 import { LabelPrinting } from "@/pages/LabelPrinting";
 import { LabelTemplates } from "@/pages/LabelTemplates";
 import { LabelScan } from "@/pages/LabelScan";
+import { MRPPlanning } from "@/pages/MRPPlanning";
+import { Recycling } from "@/pages/Recycling";
+import { MaterialReceiving } from "@/pages/MaterialReceiving";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -77,6 +80,9 @@ function App() {
                   <Route path="/label-printing" component={LabelPrinting} />
                   <Route path="/label-templates" component={LabelTemplates} />
                   <Route path="/label-scan" component={LabelScan} />
+                  <Route path="/material-receiving" component={MaterialReceiving} />
+                  <Route path="/mrp-planning" component={MRPPlanning} />
+                  <Route path="/recycling" component={Recycling} />
                   <Route path="/reports" component={Reports} />
                   <Route component={NotFound} />
                 </Switch>

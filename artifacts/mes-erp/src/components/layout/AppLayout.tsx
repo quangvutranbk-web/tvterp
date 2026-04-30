@@ -5,7 +5,7 @@ import {
   ClipboardList, KanbanSquare, BarChartHorizontal, Users, Warehouse,
   Truck, CreditCard, QrCode, LogOut, Factory, ChevronDown, ChevronRight,
   Building2, ShoppingBag, ClipboardCheck, Wrench, BarChart3, FileCheck2, ScanLine,
-  Printer, FileSpreadsheet, ScanSearch,
+  Printer, FileSpreadsheet, ScanSearch, Recycle, PackageCheck, BarChart2,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -103,6 +103,15 @@ const navStructure: NavEntry[] = [
         { href: "/label-printing", label: "In tem QC PASS", icon: Printer },
         { href: "/label-templates", label: "Cấu hình mẫu tem", icon: FileSpreadsheet },
         { href: "/label-scan", label: "Quét QR tem", icon: ScanSearch },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Vật tư & MRP", icon: BarChart2, items: [
+        { href: "/material-receiving", label: "Nhập nguyên liệu", icon: PackageCheck },
+        { href: "/mrp-planning", label: "Kế hoạch MRP", icon: BarChart2 },
+        { href: "/recycling", label: "Tái chế nhựa", icon: Recycle },
       ]
     }
   },

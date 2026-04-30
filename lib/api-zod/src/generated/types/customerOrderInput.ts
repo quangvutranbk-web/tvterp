@@ -13,6 +13,10 @@ export interface CustomerOrderInput {
   orderDate: Date;
   dueDate: Date;
   status: string;
+  orderType: string;
+  /** @nullable */
+  forecastMonth?: string | null;
+  priority: string;
   /** @nullable */
   notes?: string | null;
   items: CustomerOrderItem[];

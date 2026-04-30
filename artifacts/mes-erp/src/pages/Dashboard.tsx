@@ -2,11 +2,13 @@ import React from "react";
 import { 
   useGetDashboardSummary, 
   useGetProductionByMachine, 
-  useGetRecentActivity 
+  useGetRecentActivity,
+  useGetMrp,
+  useListCustomerOrders,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { 
-  Users, ShoppingCart, PlayCircle, CheckCircle2, XCircle, Cpu, Clock, Truck, CreditCard, DollarSign, Activity
+  Users, ShoppingCart, PlayCircle, CheckCircle2, XCircle, Cpu, Clock, Truck, CreditCard, DollarSign, Activity, AlertTriangle
 } from "lucide-react";
 import {
   BarChart,
@@ -58,6 +60,12 @@ export function Dashboard() {
   const { data: summary, isLoading: isLoadingSummary } = useGetDashboardSummary();
   const { data: prodByMachine, isLoading: isLoadingProd } = useGetProductionByMachine();
   const { data: activities, isLoading: isLoadingActivity } = useGetRecentActivity();
+  const { data: mrpRows } = useGetMrp();
+  const { data: customerOrders } = useListCustomerOrders();
+
+  const shortageItems = (mrpRows ?? []).filter((r) => r.status === "shortage");
+  const confirmedOrders = (customerOrders ?? []).filter((o) => (o as any).orderType === "confirmed" || !(o as any).orderType);
+  const forecastOrders = (customerOrders ?? []).filter((o) => (o as any).orderType === "forecast");
 
   if (isLoadingSummary || isLoadingProd || isLoadingActivity) {
     return (
@@ -97,6 +105,7 @@ export function Dashboard() {
           title="Đơn hàng mở" 
           value={summary?.openCustomerOrders || 0} 
           icon={ShoppingCart} 
+          description={`${confirmedOrders.length} chốt · ${forecastOrders.length} dự báo`}
           colorClass="bg-chart-4/10 text-chart-4"
         />
         <StatCard 
@@ -124,6 +133,28 @@ export function Dashboard() {
           colorClass="bg-muted text-muted-foreground"
         />
       </div>
+
+      {shortageItems.length > 0 && (
+        <Card className="border-red-200 bg-red-50 dark:bg-red-950/10">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-red-700 text-base flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4" />
+              Cảnh báo thiếu nguyên liệu ({shortageItems.length} dòng)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {Array.from(new Map(shortageItems.map((r) => [r.materialCode, r])).values()).slice(0, 8).map((r) => (
+                <span key={r.materialCode} className="inline-flex items-center gap-1 bg-red-100 dark:bg-red-900/30 text-red-700 text-xs px-2 py-1 rounded-full">
+                  <AlertTriangle className="h-3 w-3" />
+                  {r.materialCode} — thiếu {r.shortage.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}
+                </span>
+              ))}
+              {shortageItems.length > 8 && <span className="text-xs text-red-500 self-center">+{shortageItems.length - 8} khác</span>}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2 flex flex-col">

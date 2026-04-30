@@ -17,4 +17,6 @@ export interface ProductInput {
   moldId?: number | null;
   /** @nullable */
   customerCode?: string | null;
+  /** @nullable */
+  materialType?: string | null;
 }

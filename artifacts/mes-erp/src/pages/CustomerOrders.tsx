@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Trash2, X, Download } from "lucide-react";
 import { format } from "date-fns";
 
@@ -28,15 +29,28 @@ const STATUS_LABELS: Record<string, { label: string; variant: "default" | "secon
   cancelled: { label: "Đã hủy", variant: "destructive" },
 };
 
+const PRIORITY_LABELS: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+  high: { label: "Cao", variant: "destructive" },
+  normal: { label: "Thường", variant: "secondary" },
+  low: { label: "Thấp", variant: "outline" },
+};
+
 export function CustomerOrders() {
   const qc = useQueryClient();
+  const [orderTypeTab, setOrderTypeTab] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const params = statusFilter !== "all" ? { status: statusFilter as any } : undefined;
-  const { data: orders, isLoading } = useListCustomerOrders(params);
+  const { data: allOrders, isLoading } = useListCustomerOrders(params);
   const { data: customers } = useListCustomers();
   const { data: products } = useListProducts();
   const createMut = useCreateCustomerOrder();
   const deleteMut = useDeleteCustomerOrder();
+
+  const orders = allOrders?.filter((o) => {
+    if (orderTypeTab === "confirmed") return (o as any).orderType === "confirmed";
+    if (orderTypeTab === "forecast") return (o as any).orderType === "forecast";
+    return true;
+  });
 
   const [open, setOpen] = useState(false);
   const [poNumber, setPoNumber] = useState("");
@@ -44,6 +58,9 @@ export function CustomerOrders() {
   const [orderDate, setOrderDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [dueDate, setDueDate] = useState(format(new Date(Date.now() + 7 * 86400000), "yyyy-MM-dd"));
   const [notes, setNotes] = useState("");
+  const [orderType, setOrderType] = useState<string>("confirmed");
+  const [forecastMonth, setForecastMonth] = useState("");
+  const [priority, setPriority] = useState<string>("normal");
   const [items, setItems] = useState<{ productId: string; quantity: string; unitPrice: string }[]>([
     { productId: "", quantity: "", unitPrice: "" },
   ]);
@@ -54,6 +71,9 @@ export function CustomerOrders() {
     setOrderDate(format(new Date(), "yyyy-MM-dd"));
     setDueDate(format(new Date(Date.now() + 7 * 86400000), "yyyy-MM-dd"));
     setNotes("");
+    setOrderType("confirmed");
+    setForecastMonth("");
+    setPriority("normal");
     setItems([{ productId: "", quantity: "", unitPrice: "" }]);
   };
 
@@ -66,6 +86,9 @@ export function CustomerOrders() {
         orderDate,
         dueDate,
         status: "pending",
+        orderType,
+        forecastMonth: orderType === "forecast" && forecastMonth ? forecastMonth : null,
+        priority,
         notes: notes || null,
         items: items.map((it) => ({
           productId: Number(it.productId),
@@ -86,6 +109,9 @@ export function CustomerOrders() {
   };
 
   if (isLoading) return <div>Đang tải...</div>;
+
+  const confirmedCount = allOrders?.filter((o) => (o as any).orderType === "confirmed").length ?? 0;
+  const forecastCount = allOrders?.filter((o) => (o as any).orderType === "forecast").length ?? 0;
 
   return (
     <div className="space-y-6">
@@ -122,6 +148,33 @@ export function CustomerOrders() {
                   </div>
                   <div><Label>Ngày đặt</Label><Input type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} /></div>
                   <div><Label>Hạn giao</Label><Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></div>
+                  <div>
+                    <Label>Loại đơn</Label>
+                    <Select value={orderType} onValueChange={setOrderType}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="confirmed">Đã chốt</SelectItem>
+                        <SelectItem value="forecast">Dự báo</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Ưu tiên</Label>
+                    <Select value={priority} onValueChange={setPriority}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="high">Cao</SelectItem>
+                        <SelectItem value="normal">Thường</SelectItem>
+                        <SelectItem value="low">Thấp</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {orderType === "forecast" && (
+                    <div className="col-span-2">
+                      <Label>Tháng dự báo (YYYY-MM)</Label>
+                      <Input value={forecastMonth} onChange={(e) => setForecastMonth(e.target.value)} placeholder="2026-05" />
+                    </div>
+                  )}
                 </div>
                 <div>
                   <Label>Mặt hàng</Label>
@@ -151,14 +204,40 @@ export function CustomerOrders() {
         </div>
       </div>
 
+      <div className="flex gap-4">
+        <Card className="flex-1 text-center py-3">
+          <div className="text-2xl font-bold text-blue-600">{confirmedCount}</div>
+          <div className="text-sm text-muted-foreground">Đã chốt</div>
+        </Card>
+        <Card className="flex-1 text-center py-3">
+          <div className="text-2xl font-bold text-yellow-600">{forecastCount}</div>
+          <div className="text-sm text-muted-foreground">Dự báo</div>
+        </Card>
+        <Card className="flex-1 text-center py-3">
+          <div className="text-2xl font-bold">{(allOrders?.length ?? 0)}</div>
+          <div className="text-sm text-muted-foreground">Tổng đơn</div>
+        </Card>
+      </div>
+
       <Card>
-        <CardHeader><CardTitle>Danh sách đơn hàng</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Danh sách đơn hàng</CardTitle>
+          <Tabs value={orderTypeTab} onValueChange={setOrderTypeTab}>
+            <TabsList>
+              <TabsTrigger value="all">Tất cả</TabsTrigger>
+              <TabsTrigger value="confirmed">Đã chốt</TabsTrigger>
+              <TabsTrigger value="forecast">Dự báo</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Mã PO</TableHead>
                 <TableHead>Khách hàng</TableHead>
+                <TableHead>Loại</TableHead>
+                <TableHead>Ưu tiên</TableHead>
                 <TableHead>Ngày đặt</TableHead>
                 <TableHead>Hạn giao</TableHead>
                 <TableHead>Trạng thái</TableHead>
@@ -169,10 +248,20 @@ export function CustomerOrders() {
             <TableBody>
               {orders?.map((o) => {
                 const s = STATUS_LABELS[o.status] ?? { label: o.status, variant: "secondary" as const };
+                const p = PRIORITY_LABELS[(o as any).priority ?? "normal"] ?? PRIORITY_LABELS.normal;
                 return (
                   <TableRow key={o.id}>
-                    <TableCell className="font-mono">{o.poNumber}</TableCell>
+                    <TableCell className="font-mono">
+                      {o.poNumber}
+                      {(o as any).forecastMonth && <div className="text-xs text-muted-foreground">Tháng: {(o as any).forecastMonth}</div>}
+                    </TableCell>
                     <TableCell className="font-medium">{o.customerName}</TableCell>
+                    <TableCell>
+                      <Badge variant={(o as any).orderType === "forecast" ? "outline" : "default"}>
+                        {(o as any).orderType === "forecast" ? "Dự báo" : "Đã chốt"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell><Badge variant={p.variant}>{p.label}</Badge></TableCell>
                     <TableCell>{format(new Date(o.orderDate), "dd/MM/yyyy")}</TableCell>
                     <TableCell>{format(new Date(o.dueDate), "dd/MM/yyyy")}</TableCell>
                     <TableCell><Badge variant={s.variant}>{s.label}</Badge></TableCell>
@@ -184,7 +273,7 @@ export function CustomerOrders() {
                 );
               })}
               {(!orders || orders.length === 0) && (
-                <TableRow><TableCell colSpan={7} className="text-center py-6 text-muted-foreground">Không có dữ liệu</TableCell></TableRow>
+                <TableRow><TableCell colSpan={9} className="text-center py-6 text-muted-foreground">Không có dữ liệu</TableCell></TableRow>
               )}
             </TableBody>
           </Table>

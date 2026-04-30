@@ -15,6 +15,10 @@ export interface CustomerOrder {
   orderDate: Date;
   dueDate: Date;
   status: string;
+  orderType: string;
+  /** @nullable */
+  forecastMonth?: string | null;
+  priority: string;
   totalAmount: number;
   /** @nullable */
   notes?: string | null;

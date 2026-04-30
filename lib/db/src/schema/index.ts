@@ -18,3 +18,5 @@ export * from "./isoForms";
 export * from "./customerItemMappings";
 export * from "./labelTemplates";
 export * from "./labelRecords";
+export * from "./materialReceivings";
+export * from "./recyclingRecords";

@@ -38,6 +38,7 @@ export function Products() {
   const [name, setName] = useState("");
   const [unit, setUnit] = useState("cái");
   const [unitPrice, setUnitPrice] = useState("");
+  const [materialType, setMaterialType] = useState("self_material");
 
   const [search, setSearch] = useState("");
   const [bomOpen, setBomOpen] = useState(false);
@@ -63,10 +64,11 @@ export function Products() {
         cycleTimeSec: 0,
         cavities: 1,
         customerCode: customerCode || null,
+        materialType,
       } as any,
     });
     await qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
-    setSku(""); setCustomerCode(""); setName(""); setUnit("cái"); setUnitPrice("");
+    setSku(""); setCustomerCode(""); setName(""); setUnit("cái"); setUnitPrice(""); setMaterialType("self_material");
     setOpen(false);
   };
 
@@ -144,6 +146,16 @@ export function Products() {
                   <div><Label>Đơn vị</Label><Input value={unit} onChange={(e) => setUnit(e.target.value)} /></div>
                   <div><Label>Đơn giá</Label><Input type="number" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} /></div>
                 </div>
+                <div>
+                  <Label>Loại nguyên liệu</Label>
+                  <Select value={materialType} onValueChange={setMaterialType}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="self_material">Nguyên liệu tự cấp</SelectItem>
+                      <SelectItem value="customer_material">Nguyên liệu khách cấp</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setOpen(false)}>Hủy</Button>
@@ -173,6 +185,7 @@ export function Products() {
                 <TableHead>Mã hàng</TableHead>
                 <TableHead>Tên</TableHead>
                 <TableHead>Đơn vị</TableHead>
+                <TableHead>Nguyên liệu</TableHead>
                 <TableHead className="text-right">Đơn giá</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
@@ -190,6 +203,11 @@ export function Products() {
                   </TableCell>
                   <TableCell className="font-medium">{p.name}</TableCell>
                   <TableCell>{p.unit}</TableCell>
+                  <TableCell>
+                    <Badge variant={(p as any).materialType === "customer_material" ? "secondary" : "outline"} className="text-xs">
+                      {(p as any).materialType === "customer_material" ? "Khách cấp" : "Tự cấp"}
+                    </Badge>
+                  </TableCell>
                   <TableCell className="text-right font-mono">{Number(p.unitPrice).toLocaleString("vi-VN")} ₫</TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setBomProductId(p.id); setBomOpen(true); }}><FileText className="h-4 w-4" /></Button>
@@ -267,7 +285,7 @@ function BomDialog({ open, onOpenChange, productId, materials }: { open: boolean
   const qc = useQueryClient();
   const { data: product } = useGetProduct(productId, { query: { enabled: open } as any });
   const setBomMut = useSetProductBom();
-  const [items, setItems] = useState<{ materialId: string; quantity: string }[]>([]);
+  const [items, setItems] = useState<{ materialId: string; quantity: string; scrapRate: string }[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -276,21 +294,25 @@ function BomDialog({ open, onOpenChange, productId, materials }: { open: boolean
 
   useEffect(() => {
     if (product?.bom && !loaded) {
-      setItems(product.bom.map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) })));
+      setItems(product.bom.map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity), scrapRate: String(b.scrapRate ?? 0) })));
       setLoaded(true);
     }
   }, [product, loaded]);
 
-  const addItem = () => setItems((a) => [...a, { materialId: "", quantity: "" }]);
+  const addItem = () => setItems((a) => [...a, { materialId: "", quantity: "", scrapRate: "0" }]);
   const removeItem = (i: number) => setItems((a) => a.filter((_, j) => j !== i));
-  const updateItem = (i: number, k: "materialId" | "quantity", v: string) =>
+  const updateItem = (i: number, k: "materialId" | "quantity" | "scrapRate", v: string) =>
     setItems((a) => a.map((x, j) => j === i ? { ...x, [k]: v } : x));
 
   const handleSave = async () => {
     await setBomMut.mutateAsync({
       id: productId,
       data: {
-        items: items.filter((i) => i.materialId && i.quantity).map((i) => ({ materialId: Number(i.materialId), quantity: Number(i.quantity) })),
+        items: items.filter((i) => i.materialId && i.quantity).map((i) => ({
+          materialId: Number(i.materialId),
+          quantity: Number(i.quantity),
+          scrapRate: Number(i.scrapRate || 0),
+        })),
       } as any,
     });
     await qc.invalidateQueries({ queryKey: getGetProductQueryKey(productId) });
@@ -299,19 +321,23 @@ function BomDialog({ open, onOpenChange, productId, materials }: { open: boolean
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-w-2xl">
         <DialogHeader><DialogTitle>Định mức BOM — {product?.name}</DialogTitle></DialogHeader>
         <div className="space-y-2 py-2">
           {items.length === 0 && (
             <p className="text-sm text-muted-foreground py-2">Chưa có BOM. Nhấn "Thêm" để bắt đầu.</p>
           )}
+          <div className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground px-1">
+            <span>Nguyên liệu</span><span>SL/sản phẩm</span><span>Tỷ lệ hao (%)</span><span></span>
+          </div>
           {items.map((it, i) => (
-            <div key={i} className="grid grid-cols-[2fr_1fr_auto] gap-2 items-center">
+            <div key={i} className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center">
               <Select value={it.materialId} onValueChange={(v) => updateItem(i, "materialId", v)}>
                 <SelectTrigger><SelectValue placeholder="Chọn nguyên liệu" /></SelectTrigger>
                 <SelectContent>{materials.map((m) => <SelectItem key={m.id} value={String(m.id)}>{m.code} — {m.name}</SelectItem>)}</SelectContent>
               </Select>
-              <Input type="number" placeholder="SL/sản phẩm" value={it.quantity} onChange={(e) => updateItem(i, "quantity", e.target.value)} />
+              <Input type="number" placeholder="SL/SP" value={it.quantity} onChange={(e) => updateItem(i, "quantity", e.target.value)} />
+              <Input type="number" placeholder="% hao" min="0" max="100" value={it.scrapRate} onChange={(e) => updateItem(i, "scrapRate", e.target.value)} />
               <Button type="button" variant="ghost" size="icon" onClick={() => removeItem(i)}><X className="h-4 w-4" /></Button>
             </div>
           ))}

@@ -29,6 +29,9 @@ tags:
   - name: isoForms
   - name: labelTemplates
   - name: labelRecords
+  - name: materialReceivings
+  - name: recyclingRecords
+  - name: mrp
 paths:
   /healthz:
     get:
@@ -1340,6 +1343,140 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
 
+  /material-receivings:
+    get:
+      operationId: listMaterialReceivings
+      tags: [materialReceivings]
+      parameters:
+        - name: materialId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MaterialReceiving" }
+    post:
+      operationId: createMaterialReceiving
+      tags: [materialReceivings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialReceivingInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialReceiving" }
+
+  /material-receivings/{id}:
+    put:
+      operationId: updateMaterialReceiving
+      tags: [materialReceivings]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialReceivingInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialReceiving" }
+    delete:
+      operationId: deleteMaterialReceiving
+      tags: [materialReceivings]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Deleted }
+
+  /recycling-records:
+    get:
+      operationId: listRecyclingRecords
+      tags: [recyclingRecords]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/RecyclingRecord" }
+    post:
+      operationId: createRecyclingRecord
+      tags: [recyclingRecords]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecyclingRecordInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecyclingRecord" }
+
+  /recycling-records/{id}:
+    put:
+      operationId: updateRecyclingRecord
+      tags: [recyclingRecords]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecyclingRecordInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecyclingRecord" }
+    delete:
+      operationId: deleteRecyclingRecord
+      tags: [recyclingRecords]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Deleted }
+
+  /mrp:
+    get:
+      operationId: getMrp
+      tags: [mrp]
+      responses:
+        "200":
+          description: MRP calculation result
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MrpRow" }
+
 components:
   schemas:
     HealthStatus:
@@ -1449,6 +1586,7 @@ components:
         unitPrice: { type: number }
         moldId: { type: ["integer", "null"] }
         customerCode: { type: ["string", "null"] }
+        materialType: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
       required: [id, sku, name, unit, cycleTimeSec, cavities, unitPrice, createdAt]
     ProductInput:
@@ -1462,12 +1600,14 @@ components:
         unitPrice: { type: number }
         moldId: { type: ["integer", "null"] }
         customerCode: { type: ["string", "null"] }
+        materialType: { type: ["string", "null"] }
       required: [sku, name, unit, cycleTimeSec, cavities, unitPrice]
     BomItem:
       type: object
       properties:
         materialId: { type: integer }
         quantity: { type: number }
+        scrapRate: { type: number }
       required: [materialId, quantity]
     BomInput:
       type: object
@@ -1488,6 +1628,7 @@ components:
         unitPrice: { type: number }
         moldId: { type: ["integer", "null"] }
         customerCode: { type: ["string", "null"] }
+        materialType: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
         bom:
           type: array
@@ -1676,12 +1817,15 @@ components:
         orderDate: { type: string, format: date-time }
         dueDate: { type: string, format: date-time }
         status: { type: string }
+        orderType: { type: string }
+        forecastMonth: { type: ["string", "null"] }
+        priority: { type: string }
         totalAmount: { type: number }
         notes: { type: ["string", "null"] }
         items:
           type: array
           items: { $ref: "#/components/schemas/CustomerOrderItem" }
-      required: [id, poNumber, customerId, customerName, orderDate, dueDate, status, totalAmount, items]
+      required: [id, poNumber, customerId, customerName, orderDate, dueDate, status, orderType, priority, totalAmount, items]
     CustomerOrderInput:
       type: object
       properties:
@@ -1690,11 +1834,14 @@ components:
         orderDate: { type: string, format: date-time }
         dueDate: { type: string, format: date-time }
         status: { type: string }
+        orderType: { type: string }
+        forecastMonth: { type: ["string", "null"] }
+        priority: { type: string }
         notes: { type: ["string", "null"] }
         items:
           type: array
           items: { $ref: "#/components/schemas/CustomerOrderItem" }
-      required: [poNumber, customerId, orderDate, dueDate, status, items]
+      required: [poNumber, customerId, orderDate, dueDate, status, orderType, priority, items]
 
     ProductionOrder:
       type: object
@@ -2229,3 +2376,83 @@ components:
           type: array
           items: { $ref: "#/components/schemas/LabelRecordInput" }
       required: [records]
+
+    MaterialReceiving:
+      type: object
+      properties:
+        id: { type: integer }
+        materialId: { type: integer }
+        materialCode: { type: string }
+        qtyReceived: { type: number }
+        source: { type: string }
+        lot: { type: ["string", "null"] }
+        receivedDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, materialId, materialCode, qtyReceived, source, receivedDate, createdAt]
+
+    MaterialReceivingInput:
+      type: object
+      properties:
+        materialId: { type: integer }
+        materialCode: { type: string }
+        qtyReceived: { type: number }
+        source: { type: string }
+        lot: { type: ["string", "null"] }
+        receivedDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+      required: [materialId, materialCode, qtyReceived, source, receivedDate]
+
+    RecyclingRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        source: { type: string }
+        materialCode: { type: string }
+        materialName: { type: string }
+        quantity: { type: number }
+        reusable: { type: boolean }
+        recycledQty: { type: number }
+        reuseRatio: { type: number }
+        productionOrderId: { type: ["integer", "null"] }
+        recordDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, source, materialCode, materialName, quantity, reusable, recycledQty, reuseRatio, recordDate, createdAt]
+
+    RecyclingRecordInput:
+      type: object
+      properties:
+        source: { type: string }
+        materialCode: { type: string }
+        materialName: { type: string }
+        quantity: { type: number }
+        reusable: { type: boolean }
+        recycledQty: { type: number }
+        reuseRatio: { type: number }
+        productionOrderId: { type: ["integer", "null"] }
+        recordDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+      required: [source, materialCode, materialName, quantity, reusable, recycledQty, reuseRatio, recordDate]
+
+    MrpRow:
+      type: object
+      properties:
+        orderId: { type: integer }
+        poNumber: { type: string }
+        orderType: { type: string }
+        priority: { type: string }
+        dueDate: { type: string, format: date-time }
+        productId: { type: integer }
+        productSku: { type: string }
+        productName: { type: string }
+        orderQty: { type: integer }
+        materialId: { type: integer }
+        materialCode: { type: string }
+        materialName: { type: string }
+        materialType: { type: string }
+        requiredQty: { type: number }
+        availableQty: { type: number }
+        shortage: { type: number }
+        status: { type: string }
+      required: [orderId, poNumber, orderType, priority, productId, productSku, productName, orderQty, materialId, materialCode, materialName, materialType, requiredQty, availableQty, shortage, status]
