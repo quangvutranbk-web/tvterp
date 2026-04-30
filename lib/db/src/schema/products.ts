@@ -27,6 +27,10 @@ export const productsTable = pgTable("products", {
   colorMasterbatchPercent: numeric("color_masterbatch_percent").notNull().default("0"),
   additivePercent: numeric("additive_percent").notNull().default("0"),
   scrapRate: numeric("scrap_rate").notNull().default("2"),
+  // Weight control (grams)
+  standardWeightG: numeric("standard_weight_g"),
+  weightTolerancePlusG: numeric("weight_tolerance_plus_g"),
+  weightToleranceMinusG: numeric("weight_tolerance_minus_g"),
 });
 
 export type Product = typeof productsTable.$inferSelect;

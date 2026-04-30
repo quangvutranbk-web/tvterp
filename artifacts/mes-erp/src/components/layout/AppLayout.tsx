@@ -8,7 +8,8 @@ import {
   Printer, FileSpreadsheet, ScanSearch, Recycle, PackageCheck, BarChart2,
   TrendingUp, DollarSign, Settings, ShieldCheck, History, UserCheck, Briefcase,
   Timer, Gauge, FlaskConical, PackageX, ListChecks,
-  AlertTriangle, ClipboardMinus,
+  AlertTriangle, ClipboardMinus, CalendarClock, GraduationCap,
+  SearchCheck, XCircle, PieChart, BookMarked,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -63,6 +64,9 @@ const navStructure: NavEntry[] = [
         { href: "/downtime", label: "Dừng máy & sự cố", icon: AlertTriangle },
         { href: "/equipment-assets", label: "Quản lý thiết bị QR", icon: QrCode },
         { href: "/material-lot-wms", label: "Tem QR vật liệu & WMS", icon: Boxes },
+        { href: "/machine-kpi", label: "KPI & OEE máy", icon: Gauge },
+        { href: "/plan-monitoring", label: "Giám sát tiến độ", icon: CalendarClock },
+        { href: "/worker-skills", label: "Ma trận kỹ năng CN", icon: GraduationCap },
       ]
     }
   },
@@ -70,6 +74,10 @@ const navStructure: NavEntry[] = [
     type: "group", group: {
       label: "Chất lượng (QC)", icon: ClipboardCheck, items: [
         { href: "/quality-control", label: "Kiểm soát QC", icon: ClipboardCheck },
+        { href: "/qc-inspection", label: "Kiểm tra 2h/lần", icon: SearchCheck },
+        { href: "/ng-management", label: "Quản lý NG", icon: XCircle },
+        { href: "/ng-dashboard", label: "Dashboard giảm NG", icon: PieChart },
+        { href: "/countermeasures", label: "CSDL biện pháp KP", icon: BookMarked },
       ]
     }
   },

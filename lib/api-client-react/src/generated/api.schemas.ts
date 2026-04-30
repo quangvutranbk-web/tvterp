@@ -2028,6 +2028,413 @@ export interface FifoSuggestion {
   message?: string | null;
 }
 
+export interface MachineKpi {
+  machineId: number;
+  machineName: string;
+  period?: string;
+  plannedQty: number;
+  actualOkQty: number;
+  actualNgQty: number;
+  runningTimeMins?: number;
+  downtimeMins?: number;
+  setupTimeMins?: number;
+  moldChangeTimeMins?: number;
+  standardCycleTime?: number;
+  actualCycleTime?: number;
+  oeeScore: number;
+  availability: number;
+  performance: number;
+  qualityRate: number;
+  planCompletionPct?: number;
+  planStatus: string;
+  /** @nullable */
+  delayReason?: string | null;
+  /** @nullable */
+  responsibleShift?: string | null;
+}
+
+export interface PlanMonitoringRecord {
+  id: number;
+  productionOrderNo: string;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  machineName?: string | null;
+  /** @nullable */
+  plannedStart?: string | null;
+  /** @nullable */
+  plannedEnd?: string | null;
+  /** @nullable */
+  actualStart?: string | null;
+  /** @nullable */
+  actualEnd?: string | null;
+  plannedQty: number;
+  actualQty: number;
+  remainingQty: number;
+  completionPct: number;
+  planStatus: string;
+  needsOvertime: boolean;
+  suggestions: string[];
+}
+
+export interface MoldMachineHistory {
+  id: number;
+  moldId: number;
+  machineId: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  lastRunDate?: string | null;
+  totalRuns: number;
+  /** @nullable */
+  successRate?: number | null;
+  /** @nullable */
+  averageCycleTime?: number | null;
+  /** @nullable */
+  issueNote?: string | null;
+  createdAt?: string;
+}
+
+export interface MoldMachineHistoryInput {
+  moldId: number;
+  machineId: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  lastRunDate?: string | null;
+  totalRuns?: number;
+  /** @nullable */
+  successRate?: number | null;
+  /** @nullable */
+  averageCycleTime?: number | null;
+  /** @nullable */
+  issueNote?: string | null;
+}
+
+export interface BackupMachineSuggestionInput {
+  moldId: number;
+  requiredTonnage?: number;
+}
+
+export type BackupMachineSuggestionSuggestionsItem = { [key: string]: unknown };
+
+export interface BackupMachineSuggestion {
+  moldId: number;
+  /** @nullable */
+  moldName?: string | null;
+  suggestions: BackupMachineSuggestionSuggestionsItem[];
+}
+
+export interface WorkerSkillMatrix {
+  id: number;
+  workerId: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  experienceLevel: string;
+  totalRuns: number;
+  /** @nullable */
+  lastRunDate?: string | null;
+  qcApproved: boolean;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  workerName?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  createdAt?: string;
+}
+
+export interface WorkerSkillMatrixInput {
+  workerId: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  experienceLevel: string;
+  totalRuns?: number;
+  /** @nullable */
+  lastRunDate?: string | null;
+  qcApproved?: boolean;
+  /** @nullable */
+  note?: string | null;
+}
+
+export interface TrainingRecord {
+  id: number;
+  workerId: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  trainer?: string | null;
+  /** @nullable */
+  qcInspector?: string | null;
+  /** @nullable */
+  trainingDate?: string | null;
+  /** @nullable */
+  workerSignature?: string | null;
+  qcResult: string;
+  status: string;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  workerName?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  createdAt?: string;
+}
+
+export interface TrainingRecordInput {
+  workerId: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  trainer?: string | null;
+  /** @nullable */
+  qcInspector?: string | null;
+  /** @nullable */
+  trainingDate?: string | null;
+  /** @nullable */
+  workerSignature?: string | null;
+  qcResult?: string;
+  status?: string;
+  /** @nullable */
+  note?: string | null;
+}
+
+export interface QcLineInspection {
+  id: number;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  workerId?: number | null;
+  /** @nullable */
+  scheduledTime?: string | null;
+  /** @nullable */
+  inspectionTime?: string | null;
+  /** @nullable */
+  inspector?: string | null;
+  /** @nullable */
+  productWeightG?: number | null;
+  visualResult: string;
+  dimensionResult: string;
+  colorResult: string;
+  sampleQty: number;
+  okQty: number;
+  ngQty: number;
+  /** @nullable */
+  weightStatus?: string | null;
+  status: string;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  machineName?: string | null;
+  createdAt?: string;
+}
+
+export interface QcLineInspectionInput {
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  workerId?: number | null;
+  /** @nullable */
+  scheduledTime?: string | null;
+  /** @nullable */
+  inspectionTime?: string | null;
+  /** @nullable */
+  inspector?: string | null;
+  /** @nullable */
+  productWeightG?: number | null;
+  visualResult?: string;
+  dimensionResult?: string;
+  colorResult?: string;
+  sampleQty: number;
+  okQty: number;
+  ngQty: number;
+  status?: string;
+  /** @nullable */
+  note?: string | null;
+}
+
+export interface NgRecord {
+  id: number;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  workerId?: number | null;
+  /** @nullable */
+  materialLot?: string | null;
+  /** @nullable */
+  shift?: string | null;
+  /** @nullable */
+  recordDate?: string | null;
+  ngQty: number;
+  /** @nullable */
+  ngPercent?: number | null;
+  ngType: string;
+  /** @nullable */
+  rootCause?: string | null;
+  /** @nullable */
+  correctiveAction?: string | null;
+  /** @nullable */
+  preventiveAction?: string | null;
+  /** @nullable */
+  responsiblePerson?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  status: string;
+  /** @nullable */
+  costEstimate?: number | null;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  machineName?: string | null;
+  /** @nullable */
+  countermeasureId?: number | null;
+  createdAt?: string;
+}
+
+export interface NgRecordInput {
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  workerId?: number | null;
+  /** @nullable */
+  materialLot?: string | null;
+  /** @nullable */
+  shift?: string | null;
+  /** @nullable */
+  recordDate?: string | null;
+  ngQty: number;
+  /** @nullable */
+  ngPercent?: number | null;
+  ngType: string;
+  /** @nullable */
+  rootCause?: string | null;
+  /** @nullable */
+  correctiveAction?: string | null;
+  /** @nullable */
+  preventiveAction?: string | null;
+  /** @nullable */
+  responsiblePerson?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  status?: string;
+  /** @nullable */
+  costEstimate?: number | null;
+  /** @nullable */
+  note?: string | null;
+}
+
+export type NgDashboardByProductItem = { [key: string]: unknown };
+
+export type NgDashboardByMachineItem = { [key: string]: unknown };
+
+export type NgDashboardByMoldItem = { [key: string]: unknown };
+
+export type NgDashboardByWorkerItem = { [key: string]: unknown };
+
+export type NgDashboardByNgTypeItem = { [key: string]: unknown };
+
+export type NgDashboardTrendItem = { [key: string]: unknown };
+
+export interface NgDashboard {
+  totalNgQty: number;
+  totalNgPercent: number;
+  openIssues: number;
+  byProduct?: NgDashboardByProductItem[];
+  byMachine?: NgDashboardByMachineItem[];
+  byMold?: NgDashboardByMoldItem[];
+  byWorker?: NgDashboardByWorkerItem[];
+  byNgType: NgDashboardByNgTypeItem[];
+  trend: NgDashboardTrendItem[];
+}
+
+export interface Countermeasure {
+  id: number;
+  ngType: string;
+  problem: string;
+  /** @nullable */
+  rootCause?: string | null;
+  /** @nullable */
+  temporaryAction?: string | null;
+  /** @nullable */
+  permanentAction?: string | null;
+  /** @nullable */
+  recommendedMachineSetting?: string | null;
+  /** @nullable */
+  relatedProductId?: number | null;
+  /** @nullable */
+  relatedMoldId?: number | null;
+  /** @nullable */
+  relatedMaterial?: string | null;
+  /** @nullable */
+  effectivenessResult?: string | null;
+  usageCount: number;
+  successCount: number;
+  status: string;
+  createdAt?: string;
+}
+
+export interface CountermeasureInput {
+  ngType: string;
+  problem: string;
+  /** @nullable */
+  rootCause?: string | null;
+  /** @nullable */
+  temporaryAction?: string | null;
+  /** @nullable */
+  permanentAction?: string | null;
+  /** @nullable */
+  recommendedMachineSetting?: string | null;
+  /** @nullable */
+  relatedProductId?: number | null;
+  /** @nullable */
+  relatedMoldId?: number | null;
+  /** @nullable */
+  relatedMaterial?: string | null;
+  /** @nullable */
+  effectivenessResult?: string | null;
+  status?: string;
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -2151,4 +2558,64 @@ export type ListMaterialLotsParams = {
 export type GetFifoSuggestionParams = {
   materialCode: string;
   requiredQty: number;
+};
+
+export type ListMachineKpiParams = {
+  machineId?: number;
+  dateFrom?: string;
+  dateTo?: string;
+  period?: string;
+};
+
+export type ListPlanMonitoringParams = {
+  status?: string;
+  machineId?: number;
+};
+
+export type ListMoldMachineHistoryParams = {
+  moldId?: number;
+  machineId?: number;
+};
+
+export type ListWorkerSkillsParams = {
+  workerId?: number;
+  productId?: number;
+  experienceLevel?: string;
+};
+
+export type ListTrainingRecordsParams = {
+  workerId?: number;
+  productId?: number;
+  status?: string;
+};
+
+export type ListQcInspectionsParams = {
+  machineId?: number;
+  productionOrderNo?: string;
+  status?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export type ListNgRecordsParams = {
+  machineId?: number;
+  productId?: number;
+  ngType?: string;
+  status?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export type GetNgDashboardParams = {
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export type SuggestCountermeasuresParams = {
+  ngType: string;
+};
+
+export type ListCountermeasuresParams = {
+  ngType?: string;
+  status?: string;
 };

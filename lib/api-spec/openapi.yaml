@@ -2716,6 +2716,488 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/FifoSuggestion" }
 
+  /machine-kpi:
+    get:
+      operationId: listMachineKpi
+      summary: List machine KPI records
+      parameters:
+        - name: machineId
+          in: query
+          schema: { type: integer }
+        - name: dateFrom
+          in: query
+          schema: { type: string }
+        - name: dateTo
+          in: query
+          schema: { type: string }
+        - name: period
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of machine KPI
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MachineKpi' } }
+
+  /plan-monitoring:
+    get:
+      operationId: listPlanMonitoring
+      summary: List production orders with delay analysis
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: machineId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Plan monitoring records
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PlanMonitoringRecord' } }
+
+  /mold-machine-history:
+    get:
+      operationId: listMoldMachineHistory
+      summary: List mold-machine run history
+      parameters:
+        - name: moldId
+          in: query
+          schema: { type: integer }
+        - name: machineId
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: List of history records
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MoldMachineHistory' } }
+    post:
+      operationId: createMoldMachineHistory
+      summary: Create mold-machine history record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MoldMachineHistoryInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MoldMachineHistory' }
+
+  /mold-machine-history/backup-suggestions:
+    post:
+      operationId: getBackupMachineSuggestions
+      summary: Get backup machine suggestions for a mold
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BackupMachineSuggestionInput' }
+      responses:
+        '200':
+          description: Backup suggestions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BackupMachineSuggestion' }
+
+  /mold-machine-history/{id}:
+    put:
+      operationId: updateMoldMachineHistory
+      summary: Update mold-machine history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MoldMachineHistoryInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MoldMachineHistory' }
+    delete:
+      operationId: deleteMoldMachineHistory
+      summary: Delete mold-machine history record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+
+  /worker-skills:
+    get:
+      operationId: listWorkerSkills
+      summary: List worker skill matrix
+      parameters:
+        - name: workerId
+          in: query
+          schema: { type: integer }
+        - name: productId
+          in: query
+          schema: { type: integer }
+        - name: experienceLevel
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of skills
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/WorkerSkillMatrix' } }
+    post:
+      operationId: createWorkerSkill
+      summary: Create worker skill record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkerSkillMatrixInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkerSkillMatrix' }
+
+  /worker-skills/{id}:
+    put:
+      operationId: updateWorkerSkill
+      summary: Update worker skill record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkerSkillMatrixInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkerSkillMatrix' }
+    delete:
+      operationId: deleteWorkerSkill
+      summary: Delete worker skill record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+
+  /training-records:
+    get:
+      operationId: listTrainingRecords
+      summary: List training records
+      parameters:
+        - name: workerId
+          in: query
+          schema: { type: integer }
+        - name: productId
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of training records
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/TrainingRecord' } }
+    post:
+      operationId: createTrainingRecord
+      summary: Create training record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrainingRecordInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingRecord' }
+
+  /training-records/{id}:
+    get:
+      operationId: getTrainingRecord
+      summary: Get training record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Training record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingRecord' }
+    put:
+      operationId: updateTrainingRecord
+      summary: Update training record (QC approval)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrainingRecordInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingRecord' }
+
+  /qc-inspections:
+    get:
+      operationId: listQcInspections
+      summary: List QC line inspections
+      parameters:
+        - name: machineId
+          in: query
+          schema: { type: integer }
+        - name: productionOrderNo
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: dateFrom
+          in: query
+          schema: { type: string }
+        - name: dateTo
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of inspections
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/QcLineInspection' } }
+    post:
+      operationId: createQcInspection
+      summary: Create QC inspection record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QcLineInspectionInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QcLineInspection' }
+
+  /qc-inspections/{id}:
+    put:
+      operationId: updateQcInspection
+      summary: Update QC inspection record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QcLineInspectionInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QcLineInspection' }
+
+  /ng-records:
+    get:
+      operationId: listNgRecords
+      summary: List NG records
+      parameters:
+        - name: machineId
+          in: query
+          schema: { type: integer }
+        - name: productId
+          in: query
+          schema: { type: integer }
+        - name: ngType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: dateFrom
+          in: query
+          schema: { type: string }
+        - name: dateTo
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of NG records
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/NgRecord' } }
+    post:
+      operationId: createNgRecord
+      summary: Create NG record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NgRecordInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NgRecord' }
+
+  /ng-records/dashboard:
+    get:
+      operationId: getNgDashboard
+      summary: Get NG reduction dashboard data
+      parameters:
+        - name: dateFrom
+          in: query
+          schema: { type: string }
+        - name: dateTo
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: NG dashboard
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NgDashboard' }
+
+  /ng-records/countermeasures-suggest:
+    get:
+      operationId: suggestCountermeasures
+      summary: Suggest countermeasures for a NG type
+      parameters:
+        - name: ngType
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Suggested countermeasures
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Countermeasure' } }
+
+  /ng-records/{id}:
+    put:
+      operationId: updateNgRecord
+      summary: Update NG record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NgRecordInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NgRecord' }
+
+  /countermeasures:
+    get:
+      operationId: listCountermeasures
+      summary: List countermeasures
+      parameters:
+        - name: ngType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: List of countermeasures
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Countermeasure' } }
+    post:
+      operationId: createCountermeasure
+      summary: Create countermeasure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CountermeasureInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Countermeasure' }
+
+  /countermeasures/{id}:
+    put:
+      operationId: updateCountermeasure
+      summary: Update countermeasure
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CountermeasureInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Countermeasure' }
+    delete:
+      operationId: deleteCountermeasure
+      summary: Delete countermeasure
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+
+
 components:
   schemas:
     HealthStatus:
@@ -4604,3 +5086,317 @@ components:
         fifoWarning: { type: boolean }
         message: { type: ["string", "null"] }
       required: [materialCode, requiredQty, lots, fifoWarning]
+
+    # ========== MACHINE KPI ==========
+    MachineKpi:
+      type: object
+      properties:
+        machineId: { type: integer }
+        machineName: { type: string }
+        period: { type: string }
+        plannedQty: { type: integer }
+        actualOkQty: { type: integer }
+        actualNgQty: { type: integer }
+        runningTimeMins: { type: number }
+        downtimeMins: { type: number }
+        setupTimeMins: { type: number }
+        moldChangeTimeMins: { type: number }
+        standardCycleTime: { type: number }
+        actualCycleTime: { type: number }
+        oeeScore: { type: number }
+        availability: { type: number }
+        performance: { type: number }
+        qualityRate: { type: number }
+        planCompletionPct: { type: number }
+        planStatus: { type: string }
+        delayReason: { type: ["string","null"] }
+        responsibleShift: { type: ["string","null"] }
+      required: [machineId, machineName, plannedQty, actualOkQty, actualNgQty, oeeScore, availability, performance, qualityRate, planStatus]
+
+    # ========== PLAN MONITORING ==========
+    PlanMonitoringRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        productionOrderNo: { type: string }
+        productName: { type: ["string","null"] }
+        machineName: { type: ["string","null"] }
+        plannedStart: { type: ["string","null"], format: date-time }
+        plannedEnd: { type: ["string","null"], format: date-time }
+        actualStart: { type: ["string","null"], format: date-time }
+        actualEnd: { type: ["string","null"], format: date-time }
+        plannedQty: { type: integer }
+        actualQty: { type: integer }
+        remainingQty: { type: integer }
+        completionPct: { type: number }
+        planStatus: { type: string }
+        needsOvertime: { type: boolean }
+        suggestions: { type: array, items: { type: string } }
+      required: [id, productionOrderNo, plannedQty, actualQty, remainingQty, completionPct, planStatus, needsOvertime, suggestions]
+
+    # ========== MOLD MACHINE HISTORY ==========
+    MoldMachineHistory:
+      type: object
+      properties:
+        id: { type: integer }
+        moldId: { type: integer }
+        machineId: { type: integer }
+        productId: { type: ["integer","null"] }
+        lastRunDate: { type: ["string","null"] }
+        totalRuns: { type: integer }
+        successRate: { type: ["number","null"] }
+        averageCycleTime: { type: ["number","null"] }
+        issueNote: { type: ["string","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, moldId, machineId, totalRuns]
+
+    MoldMachineHistoryInput:
+      type: object
+      properties:
+        moldId: { type: integer }
+        machineId: { type: integer }
+        productId: { type: ["integer","null"] }
+        lastRunDate: { type: ["string","null"] }
+        totalRuns: { type: integer }
+        successRate: { type: ["number","null"] }
+        averageCycleTime: { type: ["number","null"] }
+        issueNote: { type: ["string","null"] }
+      required: [moldId, machineId]
+
+    BackupMachineSuggestionInput:
+      type: object
+      properties:
+        moldId: { type: integer }
+        requiredTonnage: { type: number }
+      required: [moldId]
+
+    BackupMachineSuggestion:
+      type: object
+      properties:
+        moldId: { type: integer }
+        moldName: { type: ["string","null"] }
+        suggestions: { type: array, items: { type: object } }
+      required: [moldId, suggestions]
+
+    # ========== WORKER SKILL MATRIX ==========
+    WorkerSkillMatrix:
+      type: object
+      properties:
+        id: { type: integer }
+        workerId: { type: integer }
+        productId: { type: ["integer","null"] }
+        moldId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        experienceLevel: { type: string }
+        totalRuns: { type: integer }
+        lastRunDate: { type: ["string","null"] }
+        qcApproved: { type: boolean }
+        note: { type: ["string","null"] }
+        workerName: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, workerId, experienceLevel, totalRuns, qcApproved]
+
+    WorkerSkillMatrixInput:
+      type: object
+      properties:
+        workerId: { type: integer }
+        productId: { type: ["integer","null"] }
+        moldId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        experienceLevel: { type: string }
+        totalRuns: { type: integer }
+        lastRunDate: { type: ["string","null"] }
+        qcApproved: { type: boolean }
+        note: { type: ["string","null"] }
+      required: [workerId, experienceLevel]
+
+    # ========== TRAINING RECORDS ==========
+    TrainingRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        workerId: { type: integer }
+        productId: { type: ["integer","null"] }
+        moldId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        trainer: { type: ["string","null"] }
+        qcInspector: { type: ["string","null"] }
+        trainingDate: { type: ["string","null"] }
+        workerSignature: { type: ["string","null"] }
+        qcResult: { type: string }
+        status: { type: string }
+        note: { type: ["string","null"] }
+        workerName: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, workerId, qcResult, status]
+
+    TrainingRecordInput:
+      type: object
+      properties:
+        workerId: { type: integer }
+        productId: { type: ["integer","null"] }
+        moldId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        trainer: { type: ["string","null"] }
+        qcInspector: { type: ["string","null"] }
+        trainingDate: { type: ["string","null"] }
+        workerSignature: { type: ["string","null"] }
+        qcResult: { type: string }
+        status: { type: string }
+        note: { type: ["string","null"] }
+      required: [workerId]
+
+    # ========== QC LINE INSPECTIONS ==========
+    QcLineInspection:
+      type: object
+      properties:
+        id: { type: integer }
+        productionOrderNo: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        workerId: { type: ["integer","null"] }
+        scheduledTime: { type: ["string","null"], format: date-time }
+        inspectionTime: { type: ["string","null"], format: date-time }
+        inspector: { type: ["string","null"] }
+        productWeightG: { type: ["number","null"] }
+        visualResult: { type: string }
+        dimensionResult: { type: string }
+        colorResult: { type: string }
+        sampleQty: { type: integer }
+        okQty: { type: integer }
+        ngQty: { type: integer }
+        weightStatus: { type: ["string","null"] }
+        status: { type: string }
+        note: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        machineName: { type: ["string","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, sampleQty, okQty, ngQty, visualResult, dimensionResult, colorResult, status]
+
+    QcLineInspectionInput:
+      type: object
+      properties:
+        productionOrderNo: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        workerId: { type: ["integer","null"] }
+        scheduledTime: { type: ["string","null"] }
+        inspectionTime: { type: ["string","null"] }
+        inspector: { type: ["string","null"] }
+        productWeightG: { type: ["number","null"] }
+        visualResult: { type: string }
+        dimensionResult: { type: string }
+        colorResult: { type: string }
+        sampleQty: { type: integer }
+        okQty: { type: integer }
+        ngQty: { type: integer }
+        status: { type: string }
+        note: { type: ["string","null"] }
+      required: [sampleQty, okQty, ngQty]
+
+    # ========== NG RECORDS ==========
+    NgRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        productionOrderNo: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        moldId: { type: ["integer","null"] }
+        workerId: { type: ["integer","null"] }
+        materialLot: { type: ["string","null"] }
+        shift: { type: ["string","null"] }
+        recordDate: { type: ["string","null"] }
+        ngQty: { type: integer }
+        ngPercent: { type: ["number","null"] }
+        ngType: { type: string }
+        rootCause: { type: ["string","null"] }
+        correctiveAction: { type: ["string","null"] }
+        preventiveAction: { type: ["string","null"] }
+        responsiblePerson: { type: ["string","null"] }
+        dueDate: { type: ["string","null"] }
+        status: { type: string }
+        costEstimate: { type: ["number","null"] }
+        note: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        machineName: { type: ["string","null"] }
+        countermeasureId: { type: ["integer","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, ngQty, ngType, status]
+
+    NgRecordInput:
+      type: object
+      properties:
+        productionOrderNo: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        machineId: { type: ["integer","null"] }
+        moldId: { type: ["integer","null"] }
+        workerId: { type: ["integer","null"] }
+        materialLot: { type: ["string","null"] }
+        shift: { type: ["string","null"] }
+        recordDate: { type: ["string","null"] }
+        ngQty: { type: integer }
+        ngPercent: { type: ["number","null"] }
+        ngType: { type: string }
+        rootCause: { type: ["string","null"] }
+        correctiveAction: { type: ["string","null"] }
+        preventiveAction: { type: ["string","null"] }
+        responsiblePerson: { type: ["string","null"] }
+        dueDate: { type: ["string","null"] }
+        status: { type: string }
+        costEstimate: { type: ["number","null"] }
+        note: { type: ["string","null"] }
+      required: [ngQty, ngType]
+
+    NgDashboard:
+      type: object
+      properties:
+        totalNgQty: { type: integer }
+        totalNgPercent: { type: number }
+        openIssues: { type: integer }
+        byProduct: { type: array, items: { type: object } }
+        byMachine: { type: array, items: { type: object } }
+        byMold: { type: array, items: { type: object } }
+        byWorker: { type: array, items: { type: object } }
+        byNgType: { type: array, items: { type: object } }
+        trend: { type: array, items: { type: object } }
+      required: [totalNgQty, totalNgPercent, openIssues, byNgType, trend]
+
+    # ========== COUNTERMEASURES ==========
+    Countermeasure:
+      type: object
+      properties:
+        id: { type: integer }
+        ngType: { type: string }
+        problem: { type: string }
+        rootCause: { type: ["string","null"] }
+        temporaryAction: { type: ["string","null"] }
+        permanentAction: { type: ["string","null"] }
+        recommendedMachineSetting: { type: ["string","null"] }
+        relatedProductId: { type: ["integer","null"] }
+        relatedMoldId: { type: ["integer","null"] }
+        relatedMaterial: { type: ["string","null"] }
+        effectivenessResult: { type: ["string","null"] }
+        usageCount: { type: integer }
+        successCount: { type: integer }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, ngType, problem, usageCount, successCount, status]
+
+    CountermeasureInput:
+      type: object
+      properties:
+        ngType: { type: string }
+        problem: { type: string }
+        rootCause: { type: ["string","null"] }
+        temporaryAction: { type: ["string","null"] }
+        permanentAction: { type: ["string","null"] }
+        recommendedMachineSetting: { type: ["string","null"] }
+        relatedProductId: { type: ["integer","null"] }
+        relatedMoldId: { type: ["integer","null"] }
+        relatedMaterial: { type: ["string","null"] }
+        effectivenessResult: { type: ["string","null"] }
+        status: { type: string }
+      required: [ngType, problem]

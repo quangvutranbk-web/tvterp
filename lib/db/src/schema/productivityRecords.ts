@@ -14,6 +14,17 @@ export const productivityRecordsTable = pgTable("productivity_records", {
   actualNgQty: integer("actual_ng_qty").notNull().default(0),
   standardCycleTime: numeric("standard_cycle_time"),
   cavity: integer("cavity").notNull().default(1),
+  // Time breakdown (minutes)
+  runningTimeMins: numeric("running_time_mins"),
+  downtimeMins: numeric("downtime_mins"),
+  setupTimeMins: numeric("setup_time_mins"),
+  moldChangeTimeMins: numeric("mold_change_time_mins"),
+  actualCycleTime: numeric("actual_cycle_time"),
+  // OEE components (0-100%)
+  oeeScore: numeric("oee_score"),
+  availability: numeric("availability"),
+  performance: numeric("performance"),
+  qualityRate: numeric("quality_rate"),
   // Calculated fields stored for reporting
   productivityPerHour: numeric("productivity_per_hour"),
   productivityPerShift12h: numeric("productivity_per_shift_12h"),

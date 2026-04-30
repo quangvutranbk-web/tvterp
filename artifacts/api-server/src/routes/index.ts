@@ -45,6 +45,14 @@ import downtimeRouter from "./downtime";
 import equipmentAssetsRouter from "./equipmentAssets";
 import warehouseLocationsRouter from "./warehouseLocations";
 import materialLotsRouter from "./materialLots";
+import machineKpiRouter from "./machineKpi";
+import planMonitoringRouter from "./planMonitoring";
+import moldMachineHistoryRouter from "./moldMachineHistory";
+import workerSkillsRouter from "./workerSkills";
+import trainingRecordsRouter from "./trainingRecords";
+import qcInspectionsRouter from "./qcInspections";
+import ngRecordsRouter from "./ngRecords";
+import countermeasuresRouter from "./countermeasures";
 
 const router: IRouter = Router();
 
@@ -94,5 +102,13 @@ router.use("/downtime-records", downtimeRouter);
 router.use("/equipment-assets", equipmentAssetsRouter);
 router.use("/warehouse-locations", warehouseLocationsRouter);
 router.use("/material-lots", materialLotsRouter);
+router.use("/machine-kpi", machineKpiRouter);
+router.use("/plan-monitoring", planMonitoringRouter);
+router.use("/mold-machine-history", moldMachineHistoryRouter);
+router.use("/worker-skills", workerSkillsRouter);
+router.use("/training-records", trainingRecordsRouter);
+router.use("/qc-inspections", qcInspectionsRouter);
+router.use("/ng-records", ngRecordsRouter);
+router.use("/countermeasures", countermeasuresRouter);
 
 export default router;

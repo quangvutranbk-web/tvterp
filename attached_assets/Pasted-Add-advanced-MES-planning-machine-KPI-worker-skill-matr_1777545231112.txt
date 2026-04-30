@@ -1,0 +1,233 @@
+Add advanced MES planning, machine KPI, worker skill matrix, QC line inspection, NG reduction and contingency planning.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild whole system.
+- Only add/extend these modules.
+- Vietnamese UI.
+- Fix all errors after implementation.
+
+1. MACHINE PERFORMANCE KPI
+Add machine efficiency calculation:
+- plannedQty
+- actualOKQty
+- actualNGQty
+- runningTime
+- downtime
+- setupTime
+- moldChangeTime
+- standardCycleTime
+- actualCycleTime
+- OEE
+- availability
+- performance
+- qualityRate
+
+Use this to calculate KPI for:
+- Kỹ thuật ca
+- Tổ trưởng ca
+- Người vận hành
+
+Show:
+- Máy đạt kế hoạch / trễ kế hoạch / vượt kế hoạch
+- % hoàn thành kế hoạch
+- nguyên nhân trễ
+- người phụ trách ca
+
+2. PLAN DELAY / OVER PLAN WARNING
+For each production order:
+- plannedStart
+- plannedEnd
+- actualStart
+- actualEnd
+- plannedQty
+- actualQty
+- remainingQty
+
+Calculate:
+- On schedule
+- Late
+- Ahead of plan
+- Need overtime yes/no
+
+If late, suggest:
+- tăng ca
+- chuyển máy
+- đổi ca
+- chia đơn sang máy khác
+- ưu tiên đơn gấp
+- outsource nếu quá tải
+
+3. BACKUP MACHINE PLANNING
+Add machine backup suggestion.
+
+Rules:
+- Track mold-machine running history.
+- Know which mold has run on which machine.
+- Prefer machines that already ran this mold before.
+- Prefer small machines for small molds.
+- Do not assign small mold to large machine unless no option.
+- Check machine tonnage compatibility.
+- Check current machine availability.
+- Check CAPA before suggesting.
+
+Add table:
+MoldMachineHistory:
+- moldId
+- machineId
+- productId
+- lastRunDate
+- successRate
+- averageCycleTime
+- issueNote
+
+4. WORKER SKILL MATRIX
+Add worker experience matrix.
+
+Track:
+- workerId
+- productId
+- moldId
+- machineId
+- experienceLevel: New / Trained / Independent / Expert
+- totalRuns
+- lastRunDate
+- qcApproved
+- note
+
+Planning rule:
+- Prefer worker who has experience with same product/mold.
+- If worker is first time on product, require training record before independent operation.
+
+5. TRAINING CONFIRMATION BY QC
+When worker runs a product for first time:
+- System creates training record.
+- QC issues training confirmation.
+- Worker signs confirmation.
+- QC checks first production OK.
+- Only after QC approval, worker status becomes Independent for that product.
+
+TrainingRecord fields:
+- workerId
+- productId
+- moldId
+- machineId
+- trainer
+- qcInspector
+- trainingDate
+- workerSignature
+- qcResult: OK / NG
+- status: Pending / Approved / Rejected
+
+6. QC LINE INSPECTION EVERY 2 HOURS
+Add QC Line Inspection module.
+
+Rule:
+- For every running production order, QC must inspect every 2 hours.
+- Auto create inspection schedule.
+- Alert overdue inspection.
+
+Inspection fields:
+- productionOrderNo
+- productId
+- machineId
+- workerId
+- inspectionTime
+- inspector
+- productWeight
+- visualResult
+- dimensionResult
+- colorResult
+- sampleQty
+- okQty
+- ngQty
+- status: OK / NG / Pending
+- note
+
+7. PRODUCT WEIGHT CONTROL
+Compare actual weight with BOM standard weight.
+
+BOM fields:
+- standardWeight
+- weightTolerancePlus
+- weightToleranceMinus
+
+Rule:
+- If productWeight > BOM upper limit → warning: overweight, material loss risk.
+- If productWeight < BOM lower limit → warning: underweight, quality risk.
+- Save weight history.
+- Show weight trend chart by machine/product/shift.
+
+8. NG MANAGEMENT AND REDUCTION
+Extend NG management:
+- NG quantity
+- NG %
+- NG type
+- machineId
+- moldId
+- workerId
+- materialLot
+- shift
+- rootCause
+- correctiveAction
+- preventiveAction
+- responsiblePerson
+- dueDate
+- status
+
+NG types example:
+- thiếu liệu
+- bavia
+- cháy liệu
+- sọc bạc
+- cong vênh
+- sai màu
+- xước
+- lõm
+- gãy chốt
+- dính khuôn
+- lỗi insert
+- lỗi kích thước
+
+9. COUNTERMEASURE KNOWLEDGE BASE
+Add “Đối sách lỗi sản xuất”.
+
+For each NG type:
+- problem
+- rootCause
+- temporaryAction
+- permanentAction
+- recommendedMachineSetting
+- relatedProduct
+- relatedMold
+- relatedMaterial
+- photos placeholder
+- effectiveness result
+
+When same NG occurs again:
+- Show past countermeasures.
+- Suggest previous successful actions.
+
+10. NG REDUCTION DASHBOARD
+Add dashboard:
+- NG % by product
+- NG % by mold
+- NG % by machine
+- NG % by worker
+- NG % by material lot
+- Top 5 NG reasons
+- Trend NG by day/week/month
+- Cost of NG
+- Recycled NG quantity
+- Virgin material loss
+
+11. FINAL REQUIREMENTS
+- Machine KPI calculation must work.
+- Delay/overtime suggestion must work.
+- Backup machine suggestion must work.
+- Worker skill matrix must work.
+- QC 2-hour inspection alert must work.
+- Weight warning against BOM must work.
+- NG countermeasure history must work.
+- Existing modules must not break.
+- Login admin/admin123 still works.

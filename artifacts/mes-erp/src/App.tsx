@@ -54,6 +54,13 @@ import ProductivityManagement from "@/pages/ProductivityManagement";
 import DowntimeManagement from "@/pages/DowntimeManagement";
 import EquipmentAssets from "@/pages/EquipmentAssets";
 import MaterialLotWMS from "@/pages/MaterialLotWMS";
+import MachineKpi from "@/pages/MachineKpi";
+import PlanMonitoring from "@/pages/PlanMonitoring";
+import WorkerSkills from "@/pages/WorkerSkills";
+import QcInspection from "@/pages/QcInspection";
+import NgManagement from "@/pages/NgManagement";
+import NgDashboard from "@/pages/NgDashboard";
+import Countermeasures from "@/pages/Countermeasures";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -122,6 +129,13 @@ function App() {
                   <Route path="/downtime" component={DowntimeManagement} />
                   <Route path="/equipment-assets" component={EquipmentAssets} />
                   <Route path="/material-lot-wms" component={MaterialLotWMS} />
+                  <Route path="/machine-kpi" component={MachineKpi} />
+                  <Route path="/plan-monitoring" component={PlanMonitoring} />
+                  <Route path="/worker-skills" component={WorkerSkills} />
+                  <Route path="/qc-inspection" component={QcInspection} />
+                  <Route path="/ng-management" component={NgManagement} />
+                  <Route path="/ng-dashboard" component={NgDashboard} />
+                  <Route path="/countermeasures" component={Countermeasures} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

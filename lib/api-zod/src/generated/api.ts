@@ -4048,3 +4048,721 @@ export const GetFifoSuggestionResponse = zod.object({
   fifoWarning: zod.boolean(),
   message: zod.string().nullish(),
 });
+
+/**
+ * @summary List machine KPI records
+ */
+export const ListMachineKpiQueryParams = zod.object({
+  machineId: zod.coerce.number().optional(),
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+  period: zod.coerce.string().optional(),
+});
+
+export const ListMachineKpiResponseItem = zod.object({
+  machineId: zod.number(),
+  machineName: zod.string(),
+  period: zod.string().optional(),
+  plannedQty: zod.number(),
+  actualOkQty: zod.number(),
+  actualNgQty: zod.number(),
+  runningTimeMins: zod.number().optional(),
+  downtimeMins: zod.number().optional(),
+  setupTimeMins: zod.number().optional(),
+  moldChangeTimeMins: zod.number().optional(),
+  standardCycleTime: zod.number().optional(),
+  actualCycleTime: zod.number().optional(),
+  oeeScore: zod.number(),
+  availability: zod.number(),
+  performance: zod.number(),
+  qualityRate: zod.number(),
+  planCompletionPct: zod.number().optional(),
+  planStatus: zod.string(),
+  delayReason: zod.string().nullish(),
+  responsibleShift: zod.string().nullish(),
+});
+export const ListMachineKpiResponse = zod.array(ListMachineKpiResponseItem);
+
+/**
+ * @summary List production orders with delay analysis
+ */
+export const ListPlanMonitoringQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+  machineId: zod.coerce.number().optional(),
+});
+
+export const ListPlanMonitoringResponseItem = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string(),
+  productName: zod.string().nullish(),
+  machineName: zod.string().nullish(),
+  plannedStart: zod.coerce.date().nullish(),
+  plannedEnd: zod.coerce.date().nullish(),
+  actualStart: zod.coerce.date().nullish(),
+  actualEnd: zod.coerce.date().nullish(),
+  plannedQty: zod.number(),
+  actualQty: zod.number(),
+  remainingQty: zod.number(),
+  completionPct: zod.number(),
+  planStatus: zod.string(),
+  needsOvertime: zod.boolean(),
+  suggestions: zod.array(zod.string()),
+});
+export const ListPlanMonitoringResponse = zod.array(
+  ListPlanMonitoringResponseItem,
+);
+
+/**
+ * @summary List mold-machine run history
+ */
+export const ListMoldMachineHistoryQueryParams = zod.object({
+  moldId: zod.coerce.number().optional(),
+  machineId: zod.coerce.number().optional(),
+});
+
+export const ListMoldMachineHistoryResponseItem = zod.object({
+  id: zod.number(),
+  moldId: zod.number(),
+  machineId: zod.number(),
+  productId: zod.number().nullish(),
+  lastRunDate: zod.string().nullish(),
+  totalRuns: zod.number(),
+  successRate: zod.number().nullish(),
+  averageCycleTime: zod.number().nullish(),
+  issueNote: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+export const ListMoldMachineHistoryResponse = zod.array(
+  ListMoldMachineHistoryResponseItem,
+);
+
+/**
+ * @summary Create mold-machine history record
+ */
+export const CreateMoldMachineHistoryBody = zod.object({
+  moldId: zod.number(),
+  machineId: zod.number(),
+  productId: zod.number().nullish(),
+  lastRunDate: zod.string().nullish(),
+  totalRuns: zod.number().optional(),
+  successRate: zod.number().nullish(),
+  averageCycleTime: zod.number().nullish(),
+  issueNote: zod.string().nullish(),
+});
+
+/**
+ * @summary Get backup machine suggestions for a mold
+ */
+export const GetBackupMachineSuggestionsBody = zod.object({
+  moldId: zod.number(),
+  requiredTonnage: zod.number().optional(),
+});
+
+export const GetBackupMachineSuggestionsResponse = zod.object({
+  moldId: zod.number(),
+  moldName: zod.string().nullish(),
+  suggestions: zod.array(zod.object({}).passthrough()),
+});
+
+/**
+ * @summary Update mold-machine history
+ */
+export const UpdateMoldMachineHistoryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateMoldMachineHistoryBody = zod.object({
+  moldId: zod.number(),
+  machineId: zod.number(),
+  productId: zod.number().nullish(),
+  lastRunDate: zod.string().nullish(),
+  totalRuns: zod.number().optional(),
+  successRate: zod.number().nullish(),
+  averageCycleTime: zod.number().nullish(),
+  issueNote: zod.string().nullish(),
+});
+
+export const UpdateMoldMachineHistoryResponse = zod.object({
+  id: zod.number(),
+  moldId: zod.number(),
+  machineId: zod.number(),
+  productId: zod.number().nullish(),
+  lastRunDate: zod.string().nullish(),
+  totalRuns: zod.number(),
+  successRate: zod.number().nullish(),
+  averageCycleTime: zod.number().nullish(),
+  issueNote: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Delete mold-machine history record
+ */
+export const DeleteMoldMachineHistoryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List worker skill matrix
+ */
+export const ListWorkerSkillsQueryParams = zod.object({
+  workerId: zod.coerce.number().optional(),
+  productId: zod.coerce.number().optional(),
+  experienceLevel: zod.coerce.string().optional(),
+});
+
+export const ListWorkerSkillsResponseItem = zod.object({
+  id: zod.number(),
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  experienceLevel: zod.string(),
+  totalRuns: zod.number(),
+  lastRunDate: zod.string().nullish(),
+  qcApproved: zod.boolean(),
+  note: zod.string().nullish(),
+  workerName: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+export const ListWorkerSkillsResponse = zod.array(ListWorkerSkillsResponseItem);
+
+/**
+ * @summary Create worker skill record
+ */
+export const CreateWorkerSkillBody = zod.object({
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  experienceLevel: zod.string(),
+  totalRuns: zod.number().optional(),
+  lastRunDate: zod.string().nullish(),
+  qcApproved: zod.boolean().optional(),
+  note: zod.string().nullish(),
+});
+
+/**
+ * @summary Update worker skill record
+ */
+export const UpdateWorkerSkillParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateWorkerSkillBody = zod.object({
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  experienceLevel: zod.string(),
+  totalRuns: zod.number().optional(),
+  lastRunDate: zod.string().nullish(),
+  qcApproved: zod.boolean().optional(),
+  note: zod.string().nullish(),
+});
+
+export const UpdateWorkerSkillResponse = zod.object({
+  id: zod.number(),
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  experienceLevel: zod.string(),
+  totalRuns: zod.number(),
+  lastRunDate: zod.string().nullish(),
+  qcApproved: zod.boolean(),
+  note: zod.string().nullish(),
+  workerName: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Delete worker skill record
+ */
+export const DeleteWorkerSkillParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List training records
+ */
+export const ListTrainingRecordsQueryParams = zod.object({
+  workerId: zod.coerce.number().optional(),
+  productId: zod.coerce.number().optional(),
+  status: zod.coerce.string().optional(),
+});
+
+export const ListTrainingRecordsResponseItem = zod.object({
+  id: zod.number(),
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  trainer: zod.string().nullish(),
+  qcInspector: zod.string().nullish(),
+  trainingDate: zod.string().nullish(),
+  workerSignature: zod.string().nullish(),
+  qcResult: zod.string(),
+  status: zod.string(),
+  note: zod.string().nullish(),
+  workerName: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+export const ListTrainingRecordsResponse = zod.array(
+  ListTrainingRecordsResponseItem,
+);
+
+/**
+ * @summary Create training record
+ */
+export const CreateTrainingRecordBody = zod.object({
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  trainer: zod.string().nullish(),
+  qcInspector: zod.string().nullish(),
+  trainingDate: zod.string().nullish(),
+  workerSignature: zod.string().nullish(),
+  qcResult: zod.string().optional(),
+  status: zod.string().optional(),
+  note: zod.string().nullish(),
+});
+
+/**
+ * @summary Get training record
+ */
+export const GetTrainingRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetTrainingRecordResponse = zod.object({
+  id: zod.number(),
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  trainer: zod.string().nullish(),
+  qcInspector: zod.string().nullish(),
+  trainingDate: zod.string().nullish(),
+  workerSignature: zod.string().nullish(),
+  qcResult: zod.string(),
+  status: zod.string(),
+  note: zod.string().nullish(),
+  workerName: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Update training record (QC approval)
+ */
+export const UpdateTrainingRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTrainingRecordBody = zod.object({
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  trainer: zod.string().nullish(),
+  qcInspector: zod.string().nullish(),
+  trainingDate: zod.string().nullish(),
+  workerSignature: zod.string().nullish(),
+  qcResult: zod.string().optional(),
+  status: zod.string().optional(),
+  note: zod.string().nullish(),
+});
+
+export const UpdateTrainingRecordResponse = zod.object({
+  id: zod.number(),
+  workerId: zod.number(),
+  productId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  trainer: zod.string().nullish(),
+  qcInspector: zod.string().nullish(),
+  trainingDate: zod.string().nullish(),
+  workerSignature: zod.string().nullish(),
+  qcResult: zod.string(),
+  status: zod.string(),
+  note: zod.string().nullish(),
+  workerName: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary List QC line inspections
+ */
+export const ListQcInspectionsQueryParams = zod.object({
+  machineId: zod.coerce.number().optional(),
+  productionOrderNo: zod.coerce.string().optional(),
+  status: zod.coerce.string().optional(),
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+});
+
+export const ListQcInspectionsResponseItem = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  scheduledTime: zod.coerce.date().nullish(),
+  inspectionTime: zod.coerce.date().nullish(),
+  inspector: zod.string().nullish(),
+  productWeightG: zod.number().nullish(),
+  visualResult: zod.string(),
+  dimensionResult: zod.string(),
+  colorResult: zod.string(),
+  sampleQty: zod.number(),
+  okQty: zod.number(),
+  ngQty: zod.number(),
+  weightStatus: zod.string().nullish(),
+  status: zod.string(),
+  note: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  machineName: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+export const ListQcInspectionsResponse = zod.array(
+  ListQcInspectionsResponseItem,
+);
+
+/**
+ * @summary Create QC inspection record
+ */
+export const CreateQcInspectionBody = zod.object({
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  scheduledTime: zod.string().nullish(),
+  inspectionTime: zod.string().nullish(),
+  inspector: zod.string().nullish(),
+  productWeightG: zod.number().nullish(),
+  visualResult: zod.string().optional(),
+  dimensionResult: zod.string().optional(),
+  colorResult: zod.string().optional(),
+  sampleQty: zod.number(),
+  okQty: zod.number(),
+  ngQty: zod.number(),
+  status: zod.string().optional(),
+  note: zod.string().nullish(),
+});
+
+/**
+ * @summary Update QC inspection record
+ */
+export const UpdateQcInspectionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateQcInspectionBody = zod.object({
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  scheduledTime: zod.string().nullish(),
+  inspectionTime: zod.string().nullish(),
+  inspector: zod.string().nullish(),
+  productWeightG: zod.number().nullish(),
+  visualResult: zod.string().optional(),
+  dimensionResult: zod.string().optional(),
+  colorResult: zod.string().optional(),
+  sampleQty: zod.number(),
+  okQty: zod.number(),
+  ngQty: zod.number(),
+  status: zod.string().optional(),
+  note: zod.string().nullish(),
+});
+
+export const UpdateQcInspectionResponse = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  scheduledTime: zod.coerce.date().nullish(),
+  inspectionTime: zod.coerce.date().nullish(),
+  inspector: zod.string().nullish(),
+  productWeightG: zod.number().nullish(),
+  visualResult: zod.string(),
+  dimensionResult: zod.string(),
+  colorResult: zod.string(),
+  sampleQty: zod.number(),
+  okQty: zod.number(),
+  ngQty: zod.number(),
+  weightStatus: zod.string().nullish(),
+  status: zod.string(),
+  note: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  machineName: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary List NG records
+ */
+export const ListNgRecordsQueryParams = zod.object({
+  machineId: zod.coerce.number().optional(),
+  productId: zod.coerce.number().optional(),
+  ngType: zod.coerce.string().optional(),
+  status: zod.coerce.string().optional(),
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+});
+
+export const ListNgRecordsResponseItem = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  materialLot: zod.string().nullish(),
+  shift: zod.string().nullish(),
+  recordDate: zod.string().nullish(),
+  ngQty: zod.number(),
+  ngPercent: zod.number().nullish(),
+  ngType: zod.string(),
+  rootCause: zod.string().nullish(),
+  correctiveAction: zod.string().nullish(),
+  preventiveAction: zod.string().nullish(),
+  responsiblePerson: zod.string().nullish(),
+  dueDate: zod.string().nullish(),
+  status: zod.string(),
+  costEstimate: zod.number().nullish(),
+  note: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  machineName: zod.string().nullish(),
+  countermeasureId: zod.number().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+export const ListNgRecordsResponse = zod.array(ListNgRecordsResponseItem);
+
+/**
+ * @summary Create NG record
+ */
+export const CreateNgRecordBody = zod.object({
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  materialLot: zod.string().nullish(),
+  shift: zod.string().nullish(),
+  recordDate: zod.string().nullish(),
+  ngQty: zod.number(),
+  ngPercent: zod.number().nullish(),
+  ngType: zod.string(),
+  rootCause: zod.string().nullish(),
+  correctiveAction: zod.string().nullish(),
+  preventiveAction: zod.string().nullish(),
+  responsiblePerson: zod.string().nullish(),
+  dueDate: zod.string().nullish(),
+  status: zod.string().optional(),
+  costEstimate: zod.number().nullish(),
+  note: zod.string().nullish(),
+});
+
+/**
+ * @summary Get NG reduction dashboard data
+ */
+export const GetNgDashboardQueryParams = zod.object({
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+});
+
+export const GetNgDashboardResponse = zod.object({
+  totalNgQty: zod.number(),
+  totalNgPercent: zod.number(),
+  openIssues: zod.number(),
+  byProduct: zod.array(zod.object({}).passthrough()).optional(),
+  byMachine: zod.array(zod.object({}).passthrough()).optional(),
+  byMold: zod.array(zod.object({}).passthrough()).optional(),
+  byWorker: zod.array(zod.object({}).passthrough()).optional(),
+  byNgType: zod.array(zod.object({}).passthrough()),
+  trend: zod.array(zod.object({}).passthrough()),
+});
+
+/**
+ * @summary Suggest countermeasures for a NG type
+ */
+export const SuggestCountermeasuresQueryParams = zod.object({
+  ngType: zod.coerce.string(),
+});
+
+export const SuggestCountermeasuresResponseItem = zod.object({
+  id: zod.number(),
+  ngType: zod.string(),
+  problem: zod.string(),
+  rootCause: zod.string().nullish(),
+  temporaryAction: zod.string().nullish(),
+  permanentAction: zod.string().nullish(),
+  recommendedMachineSetting: zod.string().nullish(),
+  relatedProductId: zod.number().nullish(),
+  relatedMoldId: zod.number().nullish(),
+  relatedMaterial: zod.string().nullish(),
+  effectivenessResult: zod.string().nullish(),
+  usageCount: zod.number(),
+  successCount: zod.number(),
+  status: zod.string(),
+  createdAt: zod.coerce.date().optional(),
+});
+export const SuggestCountermeasuresResponse = zod.array(
+  SuggestCountermeasuresResponseItem,
+);
+
+/**
+ * @summary Update NG record
+ */
+export const UpdateNgRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateNgRecordBody = zod.object({
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  materialLot: zod.string().nullish(),
+  shift: zod.string().nullish(),
+  recordDate: zod.string().nullish(),
+  ngQty: zod.number(),
+  ngPercent: zod.number().nullish(),
+  ngType: zod.string(),
+  rootCause: zod.string().nullish(),
+  correctiveAction: zod.string().nullish(),
+  preventiveAction: zod.string().nullish(),
+  responsiblePerson: zod.string().nullish(),
+  dueDate: zod.string().nullish(),
+  status: zod.string().optional(),
+  costEstimate: zod.number().nullish(),
+  note: zod.string().nullish(),
+});
+
+export const UpdateNgRecordResponse = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  materialLot: zod.string().nullish(),
+  shift: zod.string().nullish(),
+  recordDate: zod.string().nullish(),
+  ngQty: zod.number(),
+  ngPercent: zod.number().nullish(),
+  ngType: zod.string(),
+  rootCause: zod.string().nullish(),
+  correctiveAction: zod.string().nullish(),
+  preventiveAction: zod.string().nullish(),
+  responsiblePerson: zod.string().nullish(),
+  dueDate: zod.string().nullish(),
+  status: zod.string(),
+  costEstimate: zod.number().nullish(),
+  note: zod.string().nullish(),
+  productName: zod.string().nullish(),
+  machineName: zod.string().nullish(),
+  countermeasureId: zod.number().nullish(),
+  createdAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary List countermeasures
+ */
+export const ListCountermeasuresQueryParams = zod.object({
+  ngType: zod.coerce.string().optional(),
+  status: zod.coerce.string().optional(),
+});
+
+export const ListCountermeasuresResponseItem = zod.object({
+  id: zod.number(),
+  ngType: zod.string(),
+  problem: zod.string(),
+  rootCause: zod.string().nullish(),
+  temporaryAction: zod.string().nullish(),
+  permanentAction: zod.string().nullish(),
+  recommendedMachineSetting: zod.string().nullish(),
+  relatedProductId: zod.number().nullish(),
+  relatedMoldId: zod.number().nullish(),
+  relatedMaterial: zod.string().nullish(),
+  effectivenessResult: zod.string().nullish(),
+  usageCount: zod.number(),
+  successCount: zod.number(),
+  status: zod.string(),
+  createdAt: zod.coerce.date().optional(),
+});
+export const ListCountermeasuresResponse = zod.array(
+  ListCountermeasuresResponseItem,
+);
+
+/**
+ * @summary Create countermeasure
+ */
+export const CreateCountermeasureBody = zod.object({
+  ngType: zod.string(),
+  problem: zod.string(),
+  rootCause: zod.string().nullish(),
+  temporaryAction: zod.string().nullish(),
+  permanentAction: zod.string().nullish(),
+  recommendedMachineSetting: zod.string().nullish(),
+  relatedProductId: zod.number().nullish(),
+  relatedMoldId: zod.number().nullish(),
+  relatedMaterial: zod.string().nullish(),
+  effectivenessResult: zod.string().nullish(),
+  status: zod.string().optional(),
+});
+
+/**
+ * @summary Update countermeasure
+ */
+export const UpdateCountermeasureParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateCountermeasureBody = zod.object({
+  ngType: zod.string(),
+  problem: zod.string(),
+  rootCause: zod.string().nullish(),
+  temporaryAction: zod.string().nullish(),
+  permanentAction: zod.string().nullish(),
+  recommendedMachineSetting: zod.string().nullish(),
+  relatedProductId: zod.number().nullish(),
+  relatedMoldId: zod.number().nullish(),
+  relatedMaterial: zod.string().nullish(),
+  effectivenessResult: zod.string().nullish(),
+  status: zod.string().optional(),
+});
+
+export const UpdateCountermeasureResponse = zod.object({
+  id: zod.number(),
+  ngType: zod.string(),
+  problem: zod.string(),
+  rootCause: zod.string().nullish(),
+  temporaryAction: zod.string().nullish(),
+  permanentAction: zod.string().nullish(),
+  recommendedMachineSetting: zod.string().nullish(),
+  relatedProductId: zod.number().nullish(),
+  relatedMoldId: zod.number().nullish(),
+  relatedMaterial: zod.string().nullish(),
+  effectivenessResult: zod.string().nullish(),
+  usageCount: zod.number(),
+  successCount: zod.number(),
+  status: zod.string(),
+  createdAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Delete countermeasure
+ */
+export const DeleteCountermeasureParams = zod.object({
+  id: zod.coerce.number(),
+});

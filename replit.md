@@ -1,196 +1,65 @@
-# Workspace
+# Replit Project Summary
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+This project is a pnpm workspace monorepo designed to develop a comprehensive Vietnamese-language Manufacturing Execution System (MES) and Enterprise Resource Planning (ERP) application. It targets plastic injection molding factories, providing functionalities across CRM, Sales, Purchasing, Inventory, Production, Quality Control, Maintenance, Logistics, Finance, HR, and System Administration. The application aims to streamline factory operations, improve efficiency, and provide deep insights into production processes and business performance through real-time monitoring, detailed reporting, and cost analysis.
 
-## Stack
+Key capabilities include:
+- Full customer order and purchase order management.
+- Detailed material and product inventory with dual-code support.
+- Real-time machine monitoring, production planning (Kanban, Gantt), and execution management.
+- Advanced quality control with defect logging.
+- Comprehensive HR and employee management.
+- Robust system administration with user roles, permissions, and audit logging.
+- Financial tracking, cost analysis, and profit & loss reporting.
+- ISO form management with version control and QR validation.
+- Smart label printing with QR codes and customizable templates.
+- Material Requirements Planning (MRP) for shortage prediction.
+- Waste and recycling management.
+- Equipment asset tracking with QR codes and maintenance scheduling.
+- Material Lot tracking with FIFO-based Warehouse Management System (WMS).
+- **Advanced MES Modules**: Machine KPI/OEE dashboard, Production Plan Delay Monitoring with overtime alerts, Worker Skill Matrix with QC training records, QC Line Inspection (2-hour schedule), NG Management with countermeasure suggestions, NG Reduction Dashboard (Recharts charts), and Countermeasure Knowledge Base.
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+## User Preferences
 
-## Key Commands
+I prefer iterative development, where I can provide feedback on small, working increments. I appreciate clear explanations of the code and design choices. Please ask before making any major architectural changes or decisions that might impact the overall structure or user experience significantly. I expect detailed explanations for complex features or logic.
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+## System Architecture
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+The project is built as a pnpm workspace monorepo using Node.js 24 and TypeScript 5.9. The frontend (`artifacts/mes-erp`) is a React 19 application utilizing Vite, Tailwind v4, and shadcn/ui for a modern and responsive user interface. Key UI/UX decisions include a grouped sidebar navigation for modules, color-coded status indicators (e.g., utilization, alerts), and interactive elements like Kanban boards and Gantt charts.
 
-## MES/ERP App (`artifacts/mes-erp`)
+The backend (`artifacts/api-server`) is an Express 5 application, using PostgreSQL as the database with Drizzle ORM for schema management and querying. Zod is used for data validation, and Orval generates API hooks and Zod schemas from an OpenAPI specification (`lib/api-spec/openapi.yaml`), ensuring strong type consistency between frontend and backend. Authentication is managed via `scrypt` for password hashing and cookie sessions.
 
-Vietnamese-language MES/ERP for a plastic injection molding factory.
+Core technical implementations and features include:
+- **Real-time Machine Simulation**: `/machines/realtime` endpoint provides polled updates for machine status, cycle times, and OEE.
+- **Cost & P&L Calculation Logic**: Sophisticated formulas integrate machine hours, material, labor, machine, depreciation, financing, and overhead costs to derive profit, providing per-production-order detail.
+- **Label Printing System**: Supports customizable XLSX templates, variable mapping, QR code generation (unique UUID-based), and database storage for label records. QR content is JSON for structured data.
+- **Dual Code System**: Products and Materials can have internal SKUs and customer-specific part numbers, managed via a `customer_item_mappings` table.
+- **Excel Import/Export**: Extensive support for importing and exporting data (Products, Materials, Orders, Inventory, etc.) using `xlsx` package, facilitating data management.
+- **Audit Logging**: A centralized `writeAuditLog` helper captures user actions across all mutating API routes, enhancing system traceability.
+- **ISO Forms**: Managed with version control, approval workflows, QR code generation, and a public validation endpoint.
+- **MRP Planning**: Server-side calculation considering open orders, BOMs, scrap rates, and stock levels to identify material shortages.
+- **Mixing Optimization**: An engine (POST `/api/mixing/recycle-optimize`) optimizes material mixing, enforcing `maxRecyclePercent` from BOMs.
+- **FIFO WMS**: Material lot tracking with a FIFO suggestion engine for allocating materials from warehouse locations.
+- **Role-Based Access Control**: Granular permissions defined by a matrix (module × action) are assigned to roles and then to users.
+- **Depreciation Calculation**: Machines include fields for purchase price, date, useful life, and depreciation method to calculate monthly depreciation and `costPerHour`.
 
-### Stack
-- React 19 + Vite + Tailwind v4 + shadcn/ui
-- TanStack Query, wouter, recharts, lucide-react, qrcode, date-fns
+The application leverages `TanStack Query` for data fetching, `wouter` for routing, `recharts` for charting, and `lucide-react` for icons on the frontend. Building is handled by `esbuild` to produce CJS bundles.
 
-### Backend
-- `artifacts/api-server` — Express 5 + Drizzle (PostgreSQL)
-- Auth: scrypt + cookie session (admin / admin123)
-- OpenAPI spec at `lib/api-spec/openapi.yaml`; client hooks generated by Orval
-- Realtime machine simulation: machineRuntime is updated for running machines on each `/machines/realtime` poll
+## External Dependencies
 
-### Modules (grouped sidebar nav)
-**CRM & Bán hàng**
-1. Dashboard — KPIs + production by machine + recent activity; material shortage warning panel (from MRP); confirmed vs forecast order counts
-2. Customer Orders — Full PO module with 4-tab dialog (Thông tin PO / Mặt hàng / Lịch giao hàng / Tài chính); extended header: customerOrderNo, customerCode, supplierCode, model, address/phone/contact for both sides, customerPO, deliveryPlace, paymentTerm, currency, taxRate; line items with internalProductCode/customerProductCode, productName, specification, unit, expectedDeliveryDate, note, expandable production planning per item (productionOrderNo, machineId, moldId, standardCycleTime, materialType, scrapRate, qcStandard, lotNo, qrTrackingCode), delivery schedule per item; **Excel import** + **Excel export**; status: draft/confirmed/in_production/partially_delivered/completed/cancelled; SUNTONE sample PO seeded
-2b. Customer Item Mappings — maps factory internal codes to customer part numbers per customer
-
-**Mua hàng**
-3. Suppliers (NCC) — CRUD for vendor master data, credit limit, payment terms
-4. Purchase Orders (PO) — CRUD with multi-line items, supplier link, status workflow
-
-**Kho & Vật tư**
-5. Materials — full CRUD dialog, low-stock alert banner; **dual code** (Mã NB + Mã KH), search by both codes, **Excel import/export**
-6. Inventory — raw + finished tabs, manual adjust; **Excel export**
-7. Barcode/QR — custom, per-product, per-LSX, batch print sheet
-
-**Sản xuất & MES**
-8. Products + BOM — products CRUD; **materialType** (self/customer); BOM editor with **scrapRate** per item; **dual code** (SKU + Mã KH), search by both codes, **Excel import/export**
-9. Machines — full CRUD dialog; **depreciation fields**: purchasePrice, purchaseDate, usefulLifeYears, depreciationMethod (straight_line), costPerHour; shows monthly depreciation in table
-10. Molds — full CRUD dialog with shot-count progress bar
-11. Production Orders — CRUD, status workflow (planned → running → completed), updates machine status; **Excel export**
-12. Planning (Kanban) — drag-style status columns with arrows
-13. Gantt — machine schedule, 3-week window
-14. Realtime Machines — polled every 5s, live OK/NG/cycle/OEE, progress bar for running machines
-14b. Cycle Time Master (`/cycle-time-master`) — CRUD for CT master records; version control (draft → effective); approval promotes draft and marks old effective as obsolete; filter by status/machineTon; 3 machine tonnages (160T/260T/450T); null-safe `isNull()` for obsolete logic
-14c. CAPA Planning (`/capa-planning`) — Machine capacity calculator; groups by machineTon; color-coded utilization (green≤85%, yellow 85-100%, red>100%); requires CT master records
-14d. Chỉ thị sản xuất (`/production-instructions`) — Production instruction CRUD with BOM snapshot locking on release; materialType (self/customer); shift/operator tracking; status: draft → released → running → completed; draft instructions editable, released are locked
-14e. Chỉ thị trộn liệu (`/mixing-instructions`) — Mixing instruction CRUD linked to production instructions; recycle optimization engine (POST /api/mixing/recycle-optimize); enforces maxRecyclePercent from BOM; warns if actual % exceeds allowed; lot traceability; status: draft → released → mixed → used
-14f. Phế liệu & Tái chế (`/scrap-materials`) — Scrap/runner/NG tracking with sourceType (runner/ng_product/scrap/regrind); recycleStatus workflow (waiting→ground→mixed→used→disposed); available scrap feeds mixing optimizer
-14g. Năng suất sản xuất (`/productivity`) — Shift productivity records (okQty, ngQty, plannedQty, cycleTimeSec); KPI cards (total OK, total NG, avg efficiency %, avg output/h); efficiency badge (Xuất sắc/Tốt/Trung bình/Kém); dashboard endpoint aggregates per machine; CRUD dialog
-14h. Dừng máy & sự cố (`/downtime`) — Downtime event records (machineId, downtimeType, startTime, endTime, durationMin, status open/resolved, rootCause); KPI cards; table with red-highlight for open events; top-5 root-cause breakdown; CRUD dialog
-14i. Quản lý thiết bị QR (`/equipment-assets`) — Equipment asset master with QR code generation per asset; fields: assetCode, name, assetType, location, status (active/maintenance/inactive/decommissioned), manufacturer, model, serialNo, purchaseDate, warrantyExpiry, maintenanceIntervalDays, lastMaintenanceDate, nextMaintenanceDate; scan log on QR view; CRUD dialog
-14j. Tem QR vật liệu & WMS (`/material-lot-wms`) — Material lot tracking with FIFO WMS; fields: lotNo, materialCode, materialName, supplier, receiveDate, expiryDate, receivedQty, remainingQty, unitCost, warehouseLocation, status (available/partial/used/expired); QR code per lot; FIFO suggestion engine (GET /api/material-lots/fifo-suggest?materialCode=&requiredQty=) allocates oldest lots first; warehouse locations table
-
-**Chất lượng (QC)**
-15. Quality Control — inspection CRUD with defect logging (type, severity, action taken), pass-rate KPIs
-
-**Bảo trì**
-16. Maintenance — work orders CRUD for machines and molds, downtime tracking, open/completed status
-
-**Logistics**
-17. Deliveries — CRUD with carrier/tracking, status workflow; **Excel export**
-
-**Tài chính**
-18. Receivables — invoice CRUD with payment recording, totals; **Excel export**
-
-**Nhân sự (HRM)**
-19. Workers — full CRUD dialog
-33. Phòng ban (`/hr/departments`) — CRUD for departments with manager link
-34. Chức vụ (`/hr/positions`) — CRUD for positions with department + level
-35. Nhân viên (`/hr/employees`) — CRUD for employees with department/position link, status badges (active/inactive), search + filter by dept
-36. Phân công công việc (`/hr/task-assignments`) — CRUD for task assignments per employee with status workflow (pending/in_progress/done/cancelled)
-
-**Quản lý hệ thống**
-37. Người dùng (`/users`) — CRUD for system users: lock/unlock, reset password, role/dept/position assignment
-38. Phân quyền (`/roles`) — CRUD for roles + permissions matrix (module × action checkboxes: canView/canCreate/canUpdate/canDelete/canExport)
-39. Nhật ký hệ thống (`/audit-log`) — Audit log viewer with filters (action, module, date range); records login/logout/create/update/delete/reset-password events
-
-**ISO & Biểu mẫu**
-20. ISO Forms (Quản lý biểu mẫu) — CRUD for ISO-controlled forms with version control, approval status, QR code generation, revision history, usage scan logs
-21. ISO Validate Search — Search form by code and check validity, records scan log
-22. ISO Form Validation (public) — QR scan landing page at `/iso-validate/:id`, accessible without login, shows Valid/Expired/Obsolete verdict, records usage log
-
-**QC & Tem nhãn**
-24. In tem QC PASS (`/label-printing`) — select product/order, total qty + qty/box, auto-calc box/remainder count, preview HTML labels with live QR codes, download Excel (template-mapped or standard), save label records to DB
-25. Cấu hình mẫu tem (`/label-templates`) — upload xlsx template, define cell→variable mappings (A2=#productCode, B2=#quantity…), save/edit/delete templates, view mapping table, download template file
-26. Quét QR tem (`/label-scan`) — scan or paste QR content, lookup label record from DB, show product/qty/date/LSX/status details
-
-**Vật tư & MRP**
-27. Nhập nguyên liệu (`/material-receiving`) — CRUD for material receiving records with source, lot, qty; stats for this-month totals
-28. Kế hoạch MRP (`/mrp-planning`) — server-side MRP calculation from open orders × BOM × scrapRate vs stockQty; color-coded shortage table; filter by material type/status; shortage warning panel
-29. Tái chế nhựa (`/recycling`) — CRUD for recycling records (runner/defect/edge); tracks qty, recycledQty, reuseRatio; stats panel
-
-**Tài chính & Chi phí**
-30. Doanh thu & Lãi lỗ (`/profit-loss`) — full P&L dashboard: summary KPIs, line charts by month, cost breakdown pie, profit by product, cost by machine, per-production-order detail table; period filter
-31. Trả góp máy (`/machine-loans`) — CRUD for machine loan/installment records (totalLoan, monthlyPayment, interestRate, remainingBalance); aggregate stats
-32. Cấu hình chi phí (`/cost-config`) — admin settings for laborCostPerHour, overheadPercent, workingHoursPerMonth; live preview of monthly estimates
-
-**Reports**
-23. Reports & Statistics — charts: machine OK/NG, production status (pie), order status, low-stock alert, delivery summary
-
-### Cost & P&L Calculation Logic
-- **machineHours** per production order = (okQty / cavities) × cycleTimeSec / 3600
-- **materialCost** = Σ (okQty × bomQty × (1 + scrapRate/100) × material.unitPrice)
-- **laborCost** = machineHours × costConfig.laborCostPerHour
-- **machineCost** = machineHours × machine.costPerHour
-- **depreciationCost** = machineHours × (machine.purchasePrice / usefulLifeYears / 12 / workingHoursPerMonth)
-- **financingCost** = machineHours × Σ(loan.monthlyPayment / workingHoursPerMonth)
-- **overheadCost** = (materialCost + laborCost + machineCost) × overheadPercent / 100
-- **revenue** = matched from customerOrder.items[productId].unitPrice × okQty
-- **profit** = revenue − totalCost
-
-### Cost DB Tables
-- `cost_configs`: single-row config (laborCostPerHour, overheadPercent, workingHoursPerMonth)
-- `machine_loans`: machineId, totalLoan, monthlyPayment, interestRate, remainingBalance, startDate
-- machines extended: purchasePrice, purchaseDate, usefulLifeYears, depreciationMethod, costPerHour
-
-### Label Printing System
-- `label_templates` table: name, fileData (base64 xlsx), mappingJson (JSON array of {cell, variable} pairs)
-- `label_records` table: productCode, productName, quantity, boxNumber, totalBoxes, productionOrder, lotNumber, customerName, qrCode (unique UUID-based)
-- Variables: #productCode, #internalCode, #productName, #quantity, #boxNumber, #totalBoxes, #date, #productionOrder, #lotNumber, #customerName, #qrCode
-- API: GET/POST /label-templates, GET/PUT/DELETE /label-templates/:id
-- API: GET/POST /label-records, POST /label-records/batch, GET /label-records/:qrCode
-- QR code content: JSON with {id, code, order, qty, box, date}
-
-### Dual Code System
-- Products: `sku` (internal code) + `customerCode` (optional, customer's part number)
-- Materials: `code` (internal code) + `customerCode` (optional)
-- `customer_item_mappings` table: maps `customerId + internalCode` → `customerCode` with description
-- API: `GET /api/customer-item-mappings?customerId=X`, `POST`, `PUT /:id`, `DELETE /:id`
-
-### Excel Import/Export
-- **Products**: `GET /api/products/export` (xlsx download), `POST /api/products/import` (upsert on SKU)
-- **Materials**: `GET /api/materials/export`, `POST /api/materials/import` (upsert on code)
-- **Customer Orders**: `GET /api/customer-orders/export`
-- **Production Orders**: `GET /api/production-orders/export`
-- **Inventory**: `GET /api/inventory/export`
-- **Deliveries**: `GET /api/deliveries/export`
-- **Receivables**: `GET /api/receivables/export`
-- xlsx package: `dependencies` in api-server, `devDependencies` in mes-erp (client-side parse)
-
-### SelectItem Convention
-Radix UI `<SelectItem>` does not allow empty string values. Use sentinel values:
-- `"__none__"` for optional form fields (converts to `null` in payload)
-- `"__all__"` for filter dropdowns (means no filter applied)
-
-### New DB Tables (HRM & System)
-- `roles`: id, name, description
-- `role_permissions`: id, roleId, moduleName, canView/canCreate/canUpdate/canDelete/canExport
-- `departments`: id, code, name, managerId, description
-- `positions`: id, code, title, departmentId, level, description
-- `employees`: id, employeeCode, fullName, departmentId, positionId, jobTitle, phone, email, startDate, status
-- `task_assignments`: id, employeeId, taskName, moduleRelated, responsibility, startDate, dueDate, status
-- `audit_logs`: id, userId, username, action, moduleName, recordId, oldValue, newValue, ipAddress, userAgent, createdAt
-- `users` extended: email, phone, status, lastLoginAt, employeeId, departmentId, positionId, roleId
-
-### Audit Logger
-`artifacts/api-server/src/lib/auditLogger.ts` — `writeAuditLog(db, entry)` helper used in all mutating routes; swallows errors silently.
-
-### New DB Tables (Productivity, Downtime, Equipment, WMS)
-- `productivity_records`: id, machineId, productionOrderNo, shiftType, startTime, endTime, okQty, ngQty, plannedQty, cycleTimeSec, operatorId, notes
-- `downtime_records`: id, machineId, productionOrderNo, downtimeType, startTime, endTime, durationMin, description, rootCause, actionTaken, status (open/resolved), reportedBy, resolvedBy
-- `equipment_assets`: id, assetCode, name, assetType, location, status (active/maintenance/inactive/decommissioned), manufacturer, model, serialNo, purchaseDate, warrantyExpiry, maintenanceIntervalDays, lastMaintenanceDate, nextMaintenanceDate, notes
-- `asset_scan_logs`: id, assetId, scannedBy, scannedAt, location, notes
-- `warehouse_locations`: id, code, name, zone, aisle, shelf, capacity, currentOccupancy, notes
-- `material_lots`: id, lotNo, materialCode, materialName, supplier, receiveDate, expiryDate, receivedQty, remainingQty, unit, unitCost, warehouseLocation, status (available/partial/used/expired), qcStatus, notes
-
-### Sample data
-Seeded on first start by `artifacts/api-server/src/seed.ts` if no users present.
-HRM seed data: 5 departments, 10 positions, 10 employees (NV001-NV010; NV010 is inactive), 5 roles, 5 task assignments.
-Productivity/Downtime/Equipment/WMS seed data: 10 productivity records, 8 downtime records, 7 equipment assets (ASSET-M001 through ASSET-CT001), 5 material lots (LOT-PP-2026-001/002, LOT-ABS-2026-001, LOT-MB-2026-001, LOT-CUS-2026-001), 3 warehouse locations (A01, A02, B01).
-
-### Demo credentials
-- Username: `admin`
-- Password: `admin123`
+- **Database**: PostgreSQL
+- **ORM**: Drizzle ORM
+- **API Framework**: Express 5
+- **Frontend Framework**: React 19
+- **Build Tool**: Vite (for frontend), esbuild (for backend)
+- **Styling**: Tailwind CSS v4, shadcn/ui
+- **State Management/Data Fetching**: TanStack Query
+- **Routing**: wouter
+- **Charting**: recharts
+- **Icons**: lucide-react
+- **QR Code Generation**: qrcode (library)
+- **Date Utilities**: date-fns
+- **Validation**: Zod (with drizzle-zod)
+- **API Code Generation**: Orval (from OpenAPI spec)
+- **Spreadsheet Processing**: `xlsx` package (for Excel import/export)
