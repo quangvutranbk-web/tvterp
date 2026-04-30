@@ -240,6 +240,44 @@ export interface Machine {
   depreciationMethod: string;
   costPerHour: number;
   createdAt: string;
+  /** @nullable */
+  machineStatus?: string | null;
+  /** @nullable */
+  qrCode?: string | null;
+  /** @nullable */
+  cycleTimeStandard?: number | null;
+  /** @nullable */
+  cycleTimeActual?: number | null;
+  /** @nullable */
+  cavity?: number | null;
+  /** @nullable */
+  lastMaintenanceDate?: string | null;
+  /** @nullable */
+  nextMaintenanceDate?: string | null;
+  /** @nullable */
+  maintenanceCycleDays?: number | null;
+  /** @nullable */
+  downtimeHours?: number | null;
+  /** @nullable */
+  breakdownCount?: number | null;
+  /** @nullable */
+  depreciationPerHour?: number | null;
+  /** @nullable */
+  monthlyDepreciation?: number | null;
+  /** @nullable */
+  loanAmount?: number | null;
+  /** @nullable */
+  monthlyPayment?: number | null;
+  /** @nullable */
+  remainingLoan?: number | null;
+  /** @nullable */
+  oee?: number | null;
+  /** @nullable */
+  availability?: number | null;
+  /** @nullable */
+  performance?: number | null;
+  /** @nullable */
+  qualityRate?: number | null;
 }
 
 export interface MachineInput {
@@ -255,6 +293,44 @@ export interface MachineInput {
   usefulLifeYears?: number;
   depreciationMethod?: string;
   costPerHour?: number;
+  /** @nullable */
+  machineStatus?: string | null;
+  /** @nullable */
+  qrCode?: string | null;
+  /** @nullable */
+  cycleTimeStandard?: number | null;
+  /** @nullable */
+  cycleTimeActual?: number | null;
+  /** @nullable */
+  cavity?: number | null;
+  /** @nullable */
+  lastMaintenanceDate?: string | null;
+  /** @nullable */
+  nextMaintenanceDate?: string | null;
+  /** @nullable */
+  maintenanceCycleDays?: number | null;
+  /** @nullable */
+  downtimeHours?: number | null;
+  /** @nullable */
+  breakdownCount?: number | null;
+  /** @nullable */
+  depreciationPerHour?: number | null;
+  /** @nullable */
+  monthlyDepreciation?: number | null;
+  /** @nullable */
+  loanAmount?: number | null;
+  /** @nullable */
+  monthlyPayment?: number | null;
+  /** @nullable */
+  remainingLoan?: number | null;
+  /** @nullable */
+  oee?: number | null;
+  /** @nullable */
+  availability?: number | null;
+  /** @nullable */
+  performance?: number | null;
+  /** @nullable */
+  qualityRate?: number | null;
 }
 
 export interface MachineRealtime {

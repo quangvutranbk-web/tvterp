@@ -19,16 +19,56 @@ import {
 
 const router: IRouter = Router();
 
+// Drizzle returns `numeric` pg columns as strings — coerce them for Zod
+function coerceMachine(row: typeof machinesTable.$inferSelect) {
+  return {
+    ...row,
+    purchasePrice: Number(row.purchasePrice ?? 0),
+    costPerHour: Number(row.costPerHour ?? 0),
+    downtimeHours: row.downtimeHours != null ? Number(row.downtimeHours) : null,
+    depreciationPerHour: row.depreciationPerHour != null ? Number(row.depreciationPerHour) : null,
+    monthlyDepreciation: row.monthlyDepreciation != null ? Number(row.monthlyDepreciation) : null,
+    loanAmount: row.loanAmount != null ? Number(row.loanAmount) : null,
+    monthlyPayment: row.monthlyPayment != null ? Number(row.monthlyPayment) : null,
+    remainingLoan: row.remainingLoan != null ? Number(row.remainingLoan) : null,
+    oee: row.oee != null ? Number(row.oee) : null,
+    availability: row.availability != null ? Number(row.availability) : null,
+    performance: row.performance != null ? Number(row.performance) : null,
+    qualityRate: row.qualityRate != null ? Number(row.qualityRate) : null,
+  };
+}
+
 router.get("/machines", async (_req, res): Promise<void> => {
   const rows = await db.select().from(machinesTable).orderBy(machinesTable.id);
-  res.json(ListMachinesResponse.parse(rows));
+  res.json(ListMachinesResponse.parse(rows.map(coerceMachine)));
 });
 
-function toMachineRow(data: { code?: string; name?: string; tonnage?: number; status?: string; location?: string | null; purchasePrice?: number; purchaseDate?: Date | string | null; usefulLifeYears?: number; depreciationMethod?: string; costPerHour?: number }) {
+function toNum(v: number | null | undefined): string | undefined | null {
+  if (v === undefined) return undefined;
+  if (v === null) return null;
+  return String(v);
+}
+
+function toMachineRow(data: Record<string, unknown>) {
+  const {
+    purchasePrice, costPerHour, downtimeHours, depreciationPerHour, monthlyDepreciation,
+    loanAmount, monthlyPayment, remainingLoan, oee, availability, performance, qualityRate,
+    ...rest
+  } = data;
   return {
-    ...data,
-    purchasePrice: data.purchasePrice !== undefined ? String(data.purchasePrice) : undefined,
-    costPerHour: data.costPerHour !== undefined ? String(data.costPerHour) : undefined,
+    ...rest,
+    purchasePrice: toNum(purchasePrice as number | null | undefined),
+    costPerHour: toNum(costPerHour as number | null | undefined),
+    downtimeHours: toNum(downtimeHours as number | null | undefined),
+    depreciationPerHour: toNum(depreciationPerHour as number | null | undefined),
+    monthlyDepreciation: toNum(monthlyDepreciation as number | null | undefined),
+    loanAmount: toNum(loanAmount as number | null | undefined),
+    monthlyPayment: toNum(monthlyPayment as number | null | undefined),
+    remainingLoan: toNum(remainingLoan as number | null | undefined),
+    oee: toNum(oee as number | null | undefined),
+    availability: toNum(availability as number | null | undefined),
+    performance: toNum(performance as number | null | undefined),
+    qualityRate: toNum(qualityRate as number | null | undefined),
   };
 }
 
@@ -43,7 +83,7 @@ router.post("/machines", async (req, res): Promise<void> => {
     .insert(machineRuntimeTable)
     .values({ machineId: row.id, status: row.status })
     .onConflictDoNothing();
-  res.status(201).json(ListMachinesResponseItem.parse(row));
+  res.status(201).json(ListMachinesResponseItem.parse(coerceMachine(row)));
 });
 
 router.patch("/machines/:id", async (req, res): Promise<void> => {
@@ -66,7 +106,7 @@ router.patch("/machines/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Không tìm thấy máy" });
     return;
   }
-  res.json(ListMachinesResponseItem.parse(row));
+  res.json(ListMachinesResponseItem.parse(coerceMachine(row)));
 });
 
 router.delete("/machines/:id", async (req, res): Promise<void> => {

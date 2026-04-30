@@ -3745,6 +3745,25 @@ components:
         depreciationMethod: { type: string }
         costPerHour: { type: number }
         createdAt: { type: string, format: date-time }
+        machineStatus: { type: ["string", "null"] }
+        qrCode: { type: ["string", "null"] }
+        cycleTimeStandard: { type: ["integer", "null"] }
+        cycleTimeActual: { type: ["integer", "null"] }
+        cavity: { type: ["integer", "null"] }
+        lastMaintenanceDate: { type: ["string", "null"] }
+        nextMaintenanceDate: { type: ["string", "null"] }
+        maintenanceCycleDays: { type: ["integer", "null"] }
+        downtimeHours: { type: ["number", "null"] }
+        breakdownCount: { type: ["integer", "null"] }
+        depreciationPerHour: { type: ["number", "null"] }
+        monthlyDepreciation: { type: ["number", "null"] }
+        loanAmount: { type: ["number", "null"] }
+        monthlyPayment: { type: ["number", "null"] }
+        remainingLoan: { type: ["number", "null"] }
+        oee: { type: ["number", "null"] }
+        availability: { type: ["number", "null"] }
+        performance: { type: ["number", "null"] }
+        qualityRate: { type: ["number", "null"] }
       required: [id, code, name, tonnage, status, purchasePrice, usefulLifeYears, depreciationMethod, costPerHour, createdAt]
     MachineInput:
       type: object
@@ -3759,6 +3778,25 @@ components:
         usefulLifeYears: { type: integer }
         depreciationMethod: { type: string }
         costPerHour: { type: number }
+        machineStatus: { type: ["string", "null"] }
+        qrCode: { type: ["string", "null"] }
+        cycleTimeStandard: { type: ["integer", "null"] }
+        cycleTimeActual: { type: ["integer", "null"] }
+        cavity: { type: ["integer", "null"] }
+        lastMaintenanceDate: { type: ["string", "null"] }
+        nextMaintenanceDate: { type: ["string", "null"] }
+        maintenanceCycleDays: { type: ["integer", "null"] }
+        downtimeHours: { type: ["number", "null"] }
+        breakdownCount: { type: ["integer", "null"] }
+        depreciationPerHour: { type: ["number", "null"] }
+        monthlyDepreciation: { type: ["number", "null"] }
+        loanAmount: { type: ["number", "null"] }
+        monthlyPayment: { type: ["number", "null"] }
+        remainingLoan: { type: ["number", "null"] }
+        oee: { type: ["number", "null"] }
+        availability: { type: ["number", "null"] }
+        performance: { type: ["number", "null"] }
+        qualityRate: { type: ["number", "null"] }
       required: [code, name, tonnage, status]
     MachineRealtime:
       type: object
