@@ -814,6 +814,56 @@ export interface ISOFormScanInput {
   note?: string | null;
 }
 
+export interface LabelTemplate {
+  id: number;
+  name: string;
+  fileData: string;
+  mappingJson: string;
+  createdAt: string;
+}
+
+export interface LabelTemplateInput {
+  name: string;
+  fileData: string;
+  mappingJson: string;
+}
+
+export interface LabelRecord {
+  id: number;
+  productCode: string;
+  productName: string;
+  quantity: number;
+  boxNumber: number;
+  totalBoxes: number;
+  /** @nullable */
+  productionOrder?: string | null;
+  /** @nullable */
+  lotNumber?: string | null;
+  /** @nullable */
+  customerName?: string | null;
+  qrCode: string;
+  createdAt: string;
+}
+
+export interface LabelRecordInput {
+  productCode: string;
+  productName: string;
+  quantity: number;
+  boxNumber: number;
+  totalBoxes: number;
+  /** @nullable */
+  productionOrder?: string | null;
+  /** @nullable */
+  lotNumber?: string | null;
+  /** @nullable */
+  customerName?: string | null;
+  qrCode: string;
+}
+
+export interface LabelRecordBatchInput {
+  records: LabelRecordInput[];
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -845,4 +895,9 @@ export type ListReceivablesParams = {
   status?: string;
   from?: string;
   to?: string;
+};
+
+export type ListLabelRecordsParams = {
+  qrCode?: string;
+  productCode?: string;
 };

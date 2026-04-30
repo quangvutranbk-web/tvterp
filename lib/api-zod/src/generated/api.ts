@@ -1721,3 +1721,120 @@ export const ValidateISOFormByCodeResponse = zod.object({
     }),
   ),
 });
+
+export const ListLabelTemplatesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  fileData: zod.string(),
+  mappingJson: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListLabelTemplatesResponse = zod.array(
+  ListLabelTemplatesResponseItem,
+);
+
+export const CreateLabelTemplateBody = zod.object({
+  name: zod.string(),
+  fileData: zod.string(),
+  mappingJson: zod.string(),
+});
+
+export const GetLabelTemplateParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetLabelTemplateResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  fileData: zod.string(),
+  mappingJson: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UpdateLabelTemplateParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateLabelTemplateBody = zod.object({
+  name: zod.string(),
+  fileData: zod.string(),
+  mappingJson: zod.string(),
+});
+
+export const UpdateLabelTemplateResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  fileData: zod.string(),
+  mappingJson: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteLabelTemplateParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListLabelRecordsQueryParams = zod.object({
+  qrCode: zod.coerce.string().optional(),
+  productCode: zod.coerce.string().optional(),
+});
+
+export const ListLabelRecordsResponseItem = zod.object({
+  id: zod.number(),
+  productCode: zod.string(),
+  productName: zod.string(),
+  quantity: zod.number(),
+  boxNumber: zod.number(),
+  totalBoxes: zod.number(),
+  productionOrder: zod.string().nullish(),
+  lotNumber: zod.string().nullish(),
+  customerName: zod.string().nullish(),
+  qrCode: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListLabelRecordsResponse = zod.array(ListLabelRecordsResponseItem);
+
+export const CreateLabelRecordBody = zod.object({
+  productCode: zod.string(),
+  productName: zod.string(),
+  quantity: zod.number(),
+  boxNumber: zod.number(),
+  totalBoxes: zod.number(),
+  productionOrder: zod.string().nullish(),
+  lotNumber: zod.string().nullish(),
+  customerName: zod.string().nullish(),
+  qrCode: zod.string(),
+});
+
+export const CreateLabelRecordBatchBody = zod.object({
+  records: zod.array(
+    zod.object({
+      productCode: zod.string(),
+      productName: zod.string(),
+      quantity: zod.number(),
+      boxNumber: zod.number(),
+      totalBoxes: zod.number(),
+      productionOrder: zod.string().nullish(),
+      lotNumber: zod.string().nullish(),
+      customerName: zod.string().nullish(),
+      qrCode: zod.string(),
+    }),
+  ),
+});
+
+export const GetLabelRecordParams = zod.object({
+  qrCode: zod.coerce.string(),
+});
+
+export const GetLabelRecordResponse = zod.object({
+  id: zod.number(),
+  productCode: zod.string(),
+  productName: zod.string(),
+  quantity: zod.number(),
+  boxNumber: zod.number(),
+  totalBoxes: zod.number(),
+  productionOrder: zod.string().nullish(),
+  lotNumber: zod.string().nullish(),
+  customerName: zod.string().nullish(),
+  qrCode: zod.string(),
+  createdAt: zod.coerce.date(),
+});

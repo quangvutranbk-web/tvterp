@@ -1,6 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
-import { seedIfEmpty } from "./seed";
+import { seedIfEmpty, seedLabelTemplates } from "./seed";
 
 const rawPort = process.env["PORT"];
 
@@ -19,6 +19,7 @@ if (Number.isNaN(port) || port <= 0) {
 async function start() {
   try {
     await seedIfEmpty();
+    await seedLabelTemplates();
     logger.info("Seed check completed");
   } catch (err) {
     logger.error({ err }, "Failed to seed database");

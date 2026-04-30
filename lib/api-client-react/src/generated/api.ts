@@ -38,9 +38,15 @@ import type {
   ISOFormValidateResponse,
   ImportResult,
   InventoryAdjustInput,
+  LabelRecord,
+  LabelRecordBatchInput,
+  LabelRecordInput,
+  LabelTemplate,
+  LabelTemplateInput,
   ListCustomerItemMappingsParams,
   ListCustomerOrdersParams,
   ListDeliveriesParams,
+  ListLabelRecordsParams,
   ListProductionOrdersParams,
   ListReceivablesParams,
   LoginCredentials,
@@ -6988,6 +6994,724 @@ export function useValidateISOFormByCode<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getValidateISOFormByCodeQueryOptions(formCode, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getListLabelTemplatesUrl = () => {
+  return `/api/label-templates`;
+};
+
+export const listLabelTemplates = async (
+  options?: RequestInit,
+): Promise<LabelTemplate[]> => {
+  return customFetch<LabelTemplate[]>(getListLabelTemplatesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListLabelTemplatesQueryKey = () => {
+  return [`/api/label-templates`] as const;
+};
+
+export const getListLabelTemplatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listLabelTemplates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listLabelTemplates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListLabelTemplatesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listLabelTemplates>>
+  > = ({ signal }) => listLabelTemplates({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listLabelTemplates>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListLabelTemplatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listLabelTemplates>>
+>;
+export type ListLabelTemplatesQueryError = ErrorType<unknown>;
+
+export function useListLabelTemplates<
+  TData = Awaited<ReturnType<typeof listLabelTemplates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listLabelTemplates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListLabelTemplatesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateLabelTemplateUrl = () => {
+  return `/api/label-templates`;
+};
+
+export const createLabelTemplate = async (
+  labelTemplateInput: LabelTemplateInput,
+  options?: RequestInit,
+): Promise<LabelTemplate> => {
+  return customFetch<LabelTemplate>(getCreateLabelTemplateUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(labelTemplateInput),
+  });
+};
+
+export const getCreateLabelTemplateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLabelTemplate>>,
+    TError,
+    { data: BodyType<LabelTemplateInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createLabelTemplate>>,
+  TError,
+  { data: BodyType<LabelTemplateInput> },
+  TContext
+> => {
+  const mutationKey = ["createLabelTemplate"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createLabelTemplate>>,
+    { data: BodyType<LabelTemplateInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createLabelTemplate(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateLabelTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createLabelTemplate>>
+>;
+export type CreateLabelTemplateMutationBody = BodyType<LabelTemplateInput>;
+export type CreateLabelTemplateMutationError = ErrorType<unknown>;
+
+export const useCreateLabelTemplate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLabelTemplate>>,
+    TError,
+    { data: BodyType<LabelTemplateInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createLabelTemplate>>,
+  TError,
+  { data: BodyType<LabelTemplateInput> },
+  TContext
+> => {
+  return useMutation(getCreateLabelTemplateMutationOptions(options));
+};
+
+export const getGetLabelTemplateUrl = (id: number) => {
+  return `/api/label-templates/${id}`;
+};
+
+export const getLabelTemplate = async (
+  id: number,
+  options?: RequestInit,
+): Promise<LabelTemplate> => {
+  return customFetch<LabelTemplate>(getGetLabelTemplateUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetLabelTemplateQueryKey = (id: number) => {
+  return [`/api/label-templates/${id}`] as const;
+};
+
+export const getGetLabelTemplateQueryOptions = <
+  TData = Awaited<ReturnType<typeof getLabelTemplate>>,
+  TError = ErrorType<Error>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getLabelTemplate>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetLabelTemplateQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getLabelTemplate>>
+  > = ({ signal }) => getLabelTemplate(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getLabelTemplate>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetLabelTemplateQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getLabelTemplate>>
+>;
+export type GetLabelTemplateQueryError = ErrorType<Error>;
+
+export function useGetLabelTemplate<
+  TData = Awaited<ReturnType<typeof getLabelTemplate>>,
+  TError = ErrorType<Error>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getLabelTemplate>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetLabelTemplateQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateLabelTemplateUrl = (id: number) => {
+  return `/api/label-templates/${id}`;
+};
+
+export const updateLabelTemplate = async (
+  id: number,
+  labelTemplateInput: LabelTemplateInput,
+  options?: RequestInit,
+): Promise<LabelTemplate> => {
+  return customFetch<LabelTemplate>(getUpdateLabelTemplateUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(labelTemplateInput),
+  });
+};
+
+export const getUpdateLabelTemplateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateLabelTemplate>>,
+    TError,
+    { id: number; data: BodyType<LabelTemplateInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateLabelTemplate>>,
+  TError,
+  { id: number; data: BodyType<LabelTemplateInput> },
+  TContext
+> => {
+  const mutationKey = ["updateLabelTemplate"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateLabelTemplate>>,
+    { id: number; data: BodyType<LabelTemplateInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateLabelTemplate(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateLabelTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateLabelTemplate>>
+>;
+export type UpdateLabelTemplateMutationBody = BodyType<LabelTemplateInput>;
+export type UpdateLabelTemplateMutationError = ErrorType<unknown>;
+
+export const useUpdateLabelTemplate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateLabelTemplate>>,
+    TError,
+    { id: number; data: BodyType<LabelTemplateInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateLabelTemplate>>,
+  TError,
+  { id: number; data: BodyType<LabelTemplateInput> },
+  TContext
+> => {
+  return useMutation(getUpdateLabelTemplateMutationOptions(options));
+};
+
+export const getDeleteLabelTemplateUrl = (id: number) => {
+  return `/api/label-templates/${id}`;
+};
+
+export const deleteLabelTemplate = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteLabelTemplateUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteLabelTemplateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteLabelTemplate>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteLabelTemplate>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteLabelTemplate"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteLabelTemplate>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteLabelTemplate(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteLabelTemplateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteLabelTemplate>>
+>;
+
+export type DeleteLabelTemplateMutationError = ErrorType<unknown>;
+
+export const useDeleteLabelTemplate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteLabelTemplate>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteLabelTemplate>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteLabelTemplateMutationOptions(options));
+};
+
+export const getListLabelRecordsUrl = (params?: ListLabelRecordsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/label-records?${stringifiedParams}`
+    : `/api/label-records`;
+};
+
+export const listLabelRecords = async (
+  params?: ListLabelRecordsParams,
+  options?: RequestInit,
+): Promise<LabelRecord[]> => {
+  return customFetch<LabelRecord[]>(getListLabelRecordsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListLabelRecordsQueryKey = (
+  params?: ListLabelRecordsParams,
+) => {
+  return [`/api/label-records`, ...(params ? [params] : [])] as const;
+};
+
+export const getListLabelRecordsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listLabelRecords>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListLabelRecordsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listLabelRecords>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListLabelRecordsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listLabelRecords>>
+  > = ({ signal }) => listLabelRecords(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listLabelRecords>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListLabelRecordsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listLabelRecords>>
+>;
+export type ListLabelRecordsQueryError = ErrorType<unknown>;
+
+export function useListLabelRecords<
+  TData = Awaited<ReturnType<typeof listLabelRecords>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListLabelRecordsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listLabelRecords>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListLabelRecordsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateLabelRecordUrl = () => {
+  return `/api/label-records`;
+};
+
+export const createLabelRecord = async (
+  labelRecordInput: LabelRecordInput,
+  options?: RequestInit,
+): Promise<LabelRecord> => {
+  return customFetch<LabelRecord>(getCreateLabelRecordUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(labelRecordInput),
+  });
+};
+
+export const getCreateLabelRecordMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLabelRecord>>,
+    TError,
+    { data: BodyType<LabelRecordInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createLabelRecord>>,
+  TError,
+  { data: BodyType<LabelRecordInput> },
+  TContext
+> => {
+  const mutationKey = ["createLabelRecord"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createLabelRecord>>,
+    { data: BodyType<LabelRecordInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createLabelRecord(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateLabelRecordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createLabelRecord>>
+>;
+export type CreateLabelRecordMutationBody = BodyType<LabelRecordInput>;
+export type CreateLabelRecordMutationError = ErrorType<unknown>;
+
+export const useCreateLabelRecord = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLabelRecord>>,
+    TError,
+    { data: BodyType<LabelRecordInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createLabelRecord>>,
+  TError,
+  { data: BodyType<LabelRecordInput> },
+  TContext
+> => {
+  return useMutation(getCreateLabelRecordMutationOptions(options));
+};
+
+export const getCreateLabelRecordBatchUrl = () => {
+  return `/api/label-records/batch`;
+};
+
+export const createLabelRecordBatch = async (
+  labelRecordBatchInput: LabelRecordBatchInput,
+  options?: RequestInit,
+): Promise<LabelRecord[]> => {
+  return customFetch<LabelRecord[]>(getCreateLabelRecordBatchUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(labelRecordBatchInput),
+  });
+};
+
+export const getCreateLabelRecordBatchMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLabelRecordBatch>>,
+    TError,
+    { data: BodyType<LabelRecordBatchInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createLabelRecordBatch>>,
+  TError,
+  { data: BodyType<LabelRecordBatchInput> },
+  TContext
+> => {
+  const mutationKey = ["createLabelRecordBatch"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createLabelRecordBatch>>,
+    { data: BodyType<LabelRecordBatchInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createLabelRecordBatch(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateLabelRecordBatchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createLabelRecordBatch>>
+>;
+export type CreateLabelRecordBatchMutationBody =
+  BodyType<LabelRecordBatchInput>;
+export type CreateLabelRecordBatchMutationError = ErrorType<unknown>;
+
+export const useCreateLabelRecordBatch = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLabelRecordBatch>>,
+    TError,
+    { data: BodyType<LabelRecordBatchInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createLabelRecordBatch>>,
+  TError,
+  { data: BodyType<LabelRecordBatchInput> },
+  TContext
+> => {
+  return useMutation(getCreateLabelRecordBatchMutationOptions(options));
+};
+
+export const getGetLabelRecordUrl = (qrCode: string) => {
+  return `/api/label-records/${qrCode}`;
+};
+
+export const getLabelRecord = async (
+  qrCode: string,
+  options?: RequestInit,
+): Promise<LabelRecord> => {
+  return customFetch<LabelRecord>(getGetLabelRecordUrl(qrCode), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetLabelRecordQueryKey = (qrCode: string) => {
+  return [`/api/label-records/${qrCode}`] as const;
+};
+
+export const getGetLabelRecordQueryOptions = <
+  TData = Awaited<ReturnType<typeof getLabelRecord>>,
+  TError = ErrorType<Error>,
+>(
+  qrCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getLabelRecord>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetLabelRecordQueryKey(qrCode);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLabelRecord>>> = ({
+    signal,
+  }) => getLabelRecord(qrCode, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!qrCode,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getLabelRecord>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetLabelRecordQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getLabelRecord>>
+>;
+export type GetLabelRecordQueryError = ErrorType<Error>;
+
+export function useGetLabelRecord<
+  TData = Awaited<ReturnType<typeof getLabelRecord>>,
+  TError = ErrorType<Error>,
+>(
+  qrCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getLabelRecord>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetLabelRecordQueryOptions(qrCode, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

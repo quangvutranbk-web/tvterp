@@ -16,3 +16,5 @@ export * from "./qualityControl";
 export * from "./maintenance";
 export * from "./isoForms";
 export * from "./customerItemMappings";
+export * from "./labelTemplates";
+export * from "./labelRecords";

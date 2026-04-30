@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import * as XLSX from "xlsx";
 import {
   db,
   usersTable,
@@ -19,6 +20,8 @@ import {
   qualityInspectionsTable,
   defectsTable,
   maintenanceLogsTable,
+  labelTemplatesTable,
+  labelRecordsTable,
 } from "@workspace/db";
 import { sql } from "drizzle-orm";
 
@@ -520,4 +523,47 @@ export async function seedIfEmpty(): Promise<void> {
       completedDate: null,
     },
   ]);
+}
+
+export async function seedLabelTemplates(): Promise<void> {
+  const existing = await db.select().from(labelTemplatesTable).limit(1);
+  if (existing.length > 0) return;
+
+  const wb = XLSX.utils.book_new();
+  const wsData = [
+    ["Mã SP", "Tên SP", "SL", "Thùng", "Tổng thùng", "Ngày SX", "LSX"],
+    ["#productCode", "#productName", "#quantity", "#boxNumber", "#totalBoxes", "#date", "#productionOrder"],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  ws["!cols"] = [{ wch: 14 }, { wch: 24 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 12 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, ws, "Tem mẫu");
+  const fileData = XLSX.write(wb, { type: "base64", bookType: "xlsx" }) as string;
+
+  const mapping = JSON.stringify([
+    { cell: "A2", variable: "#productCode" },
+    { cell: "B2", variable: "#productName" },
+    { cell: "C2", variable: "#quantity" },
+    { cell: "D2", variable: "#boxNumber" },
+    { cell: "E2", variable: "#totalBoxes" },
+    { cell: "F2", variable: "#date" },
+    { cell: "G2", variable: "#productionOrder" },
+  ]);
+
+  await db.insert(labelTemplatesTable).values({
+    name: "Mẫu tem chuẩn (7 trường)",
+    fileData,
+    mappingJson: mapping,
+  });
+
+  await db.insert(labelRecordsTable).values({
+    productCode: "SP001-DEMO",
+    productName: "Nắp hộp ABS đen (Demo)",
+    quantity: 100,
+    boxNumber: 1,
+    totalBoxes: 10,
+    productionOrder: "LSX-DEMO-001",
+    lotNumber: "LOT-2026-001",
+    customerName: "Toyota Vietnam",
+    qrCode: "DEMO-" + crypto.randomBytes(8).toString("hex"),
+  });
 }

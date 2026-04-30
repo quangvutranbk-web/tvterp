@@ -27,6 +27,8 @@ tags:
   - name: qualityControl
   - name: maintenance
   - name: isoForms
+  - name: labelTemplates
+  - name: labelRecords
 paths:
   /healthz:
     get:
@@ -1186,6 +1188,158 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
 
+  /label-templates:
+    get:
+      operationId: listLabelTemplates
+      tags: [labelTemplates]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LabelTemplate" }
+    post:
+      operationId: createLabelTemplate
+      tags: [labelTemplates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LabelTemplateInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LabelTemplate" }
+
+  /label-templates/{id}:
+    get:
+      operationId: getLabelTemplate
+      tags: [labelTemplates]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LabelTemplate" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    put:
+      operationId: updateLabelTemplate
+      tags: [labelTemplates]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LabelTemplateInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LabelTemplate" }
+    delete:
+      operationId: deleteLabelTemplate
+      tags: [labelTemplates]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Deleted }
+
+  /label-records:
+    get:
+      operationId: listLabelRecords
+      tags: [labelRecords]
+      parameters:
+        - name: qrCode
+          in: query
+          required: false
+          schema: { type: string }
+        - name: productCode
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LabelRecord" }
+    post:
+      operationId: createLabelRecord
+      tags: [labelRecords]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LabelRecordInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LabelRecord" }
+
+  /label-records/batch:
+    post:
+      operationId: createLabelRecordBatch
+      tags: [labelRecords]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LabelRecordBatchInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LabelRecord" }
+
+  /label-records/{qrCode}:
+    get:
+      operationId: getLabelRecord
+      tags: [labelRecords]
+      parameters:
+        - name: qrCode
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LabelRecord" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
 components:
   schemas:
     HealthStatus:
@@ -2019,3 +2173,59 @@ components:
         scannedBy: { type: ["string", "null"] }
         note: { type: ["string", "null"] }
       required: []
+
+    LabelTemplate:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        fileData: { type: string }
+        mappingJson: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, fileData, mappingJson, createdAt]
+
+    LabelTemplateInput:
+      type: object
+      properties:
+        name: { type: string }
+        fileData: { type: string }
+        mappingJson: { type: string }
+      required: [name, fileData, mappingJson]
+
+    LabelRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        productCode: { type: string }
+        productName: { type: string }
+        quantity: { type: integer }
+        boxNumber: { type: integer }
+        totalBoxes: { type: integer }
+        productionOrder: { type: ["string", "null"] }
+        lotNumber: { type: ["string", "null"] }
+        customerName: { type: ["string", "null"] }
+        qrCode: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, productCode, productName, quantity, boxNumber, totalBoxes, qrCode, createdAt]
+
+    LabelRecordInput:
+      type: object
+      properties:
+        productCode: { type: string }
+        productName: { type: string }
+        quantity: { type: integer }
+        boxNumber: { type: integer }
+        totalBoxes: { type: integer }
+        productionOrder: { type: ["string", "null"] }
+        lotNumber: { type: ["string", "null"] }
+        customerName: { type: ["string", "null"] }
+        qrCode: { type: string }
+      required: [productCode, productName, quantity, boxNumber, totalBoxes, qrCode]
+
+    LabelRecordBatchInput:
+      type: object
+      properties:
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/LabelRecordInput" }
+      required: [records]

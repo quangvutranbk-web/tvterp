@@ -19,6 +19,8 @@ import qualityControlRouter from "./qualityControl";
 import maintenanceRouter from "./maintenance";
 import isoFormsRouter from "./isoForms";
 import customerItemMappingsRouter from "./customerItemMappings";
+import labelTemplatesRouter from "./labelTemplates";
+import labelRecordsRouter from "./labelRecords";
 
 const router: IRouter = Router();
 
@@ -42,5 +44,7 @@ router.use(qualityControlRouter);
 router.use(maintenanceRouter);
 router.use(isoFormsRouter);
 router.use(customerItemMappingsRouter);
+router.use(labelTemplatesRouter);
+router.use(labelRecordsRouter);
 
 export default router;

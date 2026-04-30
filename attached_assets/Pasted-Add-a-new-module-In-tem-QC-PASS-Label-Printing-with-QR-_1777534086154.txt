@@ -1,0 +1,182 @@
+Add a new module: “In tem QC PASS / Label Printing with QR and Excel Template Mapping”.
+
+IMPORTANT:
+- Keep all existing features
+- Do not break current system
+- Vietnamese UI
+- Must run without errors
+
+==================================================
+1. MODULE: IN TEM QC PASS
+==================================================
+
+Add sidebar:
+“QC & Tem nhãn”
+- In tem QC PASS
+- Cấu hình mẫu tem
+
+Main screen:
+“In tem QC PASS”
+
+User can:
+- Chọn sản phẩm
+- Chọn đơn hàng / lệnh sản xuất
+- Nhập:
+  + Số lượng đơn hàng
+  + Số lượng đóng gói (qty per box)
+- Hệ thống tự tính:
+  + Số tem thùng
+  + Tem lẻ (nếu dư)
+
+Example:
+Order: 1050 pcs
+Packing: 100 pcs/box
+→ 10 tem thùng + 1 tem lẻ (50 pcs)
+
+==================================================
+2. NỘI DUNG TEM
+==================================================
+
+Each label must include:
+- Mã sản phẩm (ưu tiên mã khách)
+- Tên sản phẩm
+- Số lượng
+- Số thùng (Box 1/10, 2/10…)
+- Ngày sản xuất
+- Mã lệnh sản xuất
+- QC PASS
+- QR code
+
+QR content:
+- productCode
+- lot/productionOrder
+- quantity
+- date
+- unique label id
+
+==================================================
+3. EXCEL TEMPLATE MAPPING (QUAN TRỌNG NHẤT)
+==================================================
+
+Add screen:
+“Cấu hình mẫu tem”
+
+User can:
+- Upload Excel template (.xlsx)
+- Define mapping between Excel cells and system data
+
+Example mapping:
+A2 = #productCode
+A3 = #productName
+B2 = #quantity
+B3 = #boxNumber
+B4 = #totalBoxes
+C2 = #date
+D2 = #productionOrder
+E2 = #qrCode
+
+Allow user to configure:
+- Cell address
+- Data source variable
+
+Supported variables:
+#productCode
+#internalCode
+#productName
+#quantity
+#boxNumber
+#totalBoxes
+#date
+#productionOrder
+#customerName
+#lotNumber
+#qrCode
+
+Store template config in database:
+LabelTemplates:
+- id
+- name
+- fileUrl
+- mappingJson
+
+==================================================
+4. IN TEM
+==================================================
+
+When user clicks “In tem”:
+
+System:
+- Load template Excel
+- Fill data into mapped cells
+- Generate multiple labels:
+  + 1 file per label OR
+  + batch sheet
+
+Support:
+- Download Excel file
+- Print directly (browser print)
+
+==================================================
+5. QR CODE
+==================================================
+
+Generate QR for each label:
+- Unique per label
+- Stored in database:
+LabelRecords:
+- id
+- productCode
+- quantity
+- productionOrder
+- createdAt
+- qrCode
+
+Add screen:
+“Quét QR tem”
+
+When scanning:
+Show:
+- Sản phẩm
+- Số lượng
+- Ngày in
+- Lệnh sản xuất
+- Trạng thái
+
+==================================================
+6. UI
+==================================================
+
+“In tem QC PASS” screen:
+- Product dropdown
+- Order dropdown
+- Input qty
+- Input packing qty
+- Preview label count
+- Button:
+  + Xem trước
+  + In tem
+
+“Cấu hình mẫu tem” screen:
+- Upload Excel
+- Mapping table (cell → variable)
+- Save template
+
+==================================================
+7. SAMPLE DATA
+==================================================
+
+Create:
+- 1 template mẫu
+- 2 sản phẩm
+- 1 production order
+- Demo label output
+
+==================================================
+8. FINAL REQUIREMENT
+==================================================
+
+- Excel template mapping must work
+- QR must generate correctly
+- Label count calculation must be correct
+- System must not crash
+- Keep all existing ERP modules

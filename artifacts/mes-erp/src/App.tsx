@@ -29,6 +29,9 @@ import { Reports } from "@/pages/Reports";
 import { ISOForms } from "@/pages/ISOForms";
 import { ISOFormValidation } from "@/pages/ISOFormValidation";
 import { ISOValidateSearch } from "@/pages/ISOValidateSearch";
+import { LabelPrinting } from "@/pages/LabelPrinting";
+import { LabelTemplates } from "@/pages/LabelTemplates";
+import { LabelScan } from "@/pages/LabelScan";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -71,6 +74,9 @@ function App() {
                   <Route path="/barcode" component={Barcode} />
                   <Route path="/iso-forms" component={ISOForms} />
                   <Route path="/iso-validate-search" component={ISOValidateSearch} />
+                  <Route path="/label-printing" component={LabelPrinting} />
+                  <Route path="/label-templates" component={LabelTemplates} />
+                  <Route path="/label-scan" component={LabelScan} />
                   <Route path="/reports" component={Reports} />
                   <Route component={NotFound} />
                 </Switch>

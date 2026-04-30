@@ -84,8 +84,21 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 21. ISO Validate Search — Search form by code and check validity, records scan log
 22. ISO Form Validation (public) — QR scan landing page at `/iso-validate/:id`, accessible without login, shows Valid/Expired/Obsolete verdict, records usage log
 
+**QC & Tem nhãn**
+24. In tem QC PASS (`/label-printing`) — select product/order, total qty + qty/box, auto-calc box/remainder count, preview HTML labels with live QR codes, download Excel (template-mapped or standard), save label records to DB
+25. Cấu hình mẫu tem (`/label-templates`) — upload xlsx template, define cell→variable mappings (A2=#productCode, B2=#quantity…), save/edit/delete templates, view mapping table, download template file
+26. Quét QR tem (`/label-scan`) — scan or paste QR content, lookup label record from DB, show product/qty/date/LSX/status details
+
 **Reports**
 23. Reports & Statistics — charts: machine OK/NG, production status (pie), order status, low-stock alert, delivery summary
+
+### Label Printing System
+- `label_templates` table: name, fileData (base64 xlsx), mappingJson (JSON array of {cell, variable} pairs)
+- `label_records` table: productCode, productName, quantity, boxNumber, totalBoxes, productionOrder, lotNumber, customerName, qrCode (unique UUID-based)
+- Variables: #productCode, #internalCode, #productName, #quantity, #boxNumber, #totalBoxes, #date, #productionOrder, #lotNumber, #customerName, #qrCode
+- API: GET/POST /label-templates, GET/PUT/DELETE /label-templates/:id
+- API: GET/POST /label-records, POST /label-records/batch, GET /label-records/:qrCode
+- QR code content: JSON with {id, code, order, qty, box, date}
 
 ### Dual Code System
 - Products: `sku` (internal code) + `customerCode` (optional, customer's part number)
