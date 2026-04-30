@@ -13,4 +13,6 @@ export interface MaterialInput {
   stockQty: number;
   unitPrice: number;
   reorderLevel: number;
+  /** @nullable */
+  customerCode?: string | null;
 }

@@ -14,5 +14,7 @@ export interface Material {
   stockQty: number;
   unitPrice: number;
   reorderLevel: number;
+  /** @nullable */
+  customerCode?: string | null;
   createdAt: Date;
 }

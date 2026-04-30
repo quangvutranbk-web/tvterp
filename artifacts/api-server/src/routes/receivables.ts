@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lte, type SQL } from "drizzle-orm";
 import { db, receivablesTable, customersTable } from "@workspace/db";
+import * as XLSX from "xlsx";
 import {
   CreateReceivableBody,
   UpdateReceivableParams,
@@ -171,6 +172,39 @@ router.delete("/receivables/:id", async (req, res): Promise<void> => {
   }
   await db.delete(receivablesTable).where(eq(receivablesTable.id, p.data.id));
   res.sendStatus(204);
+});
+
+router.get("/receivables/export", async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      invoiceNumber: receivablesTable.invoiceNumber,
+      customerName: customersTable.name,
+      issueDate: receivablesTable.issueDate,
+      dueDate: receivablesTable.dueDate,
+      amount: receivablesTable.amount,
+      paidAmount: receivablesTable.paidAmount,
+      status: receivablesTable.status,
+    })
+    .from(receivablesTable)
+    .leftJoin(customersTable, eq(receivablesTable.customerId, customersTable.id))
+    .orderBy(receivablesTable.id);
+  const data = rows.map((r) => ({
+    "Số hóa đơn": r.invoiceNumber,
+    "Khách hàng": r.customerName ?? "",
+    "Ngày HĐ": r.issueDate ? new Date(r.issueDate).toLocaleDateString("vi-VN") : "",
+    "Hạn thanh toán": r.dueDate ? new Date(r.dueDate).toLocaleDateString("vi-VN") : "",
+    "Tổng tiền": Number(r.amount),
+    "Đã thanh toán": Number(r.paidAmount ?? 0),
+    "Còn lại": Number(r.amount) - Number(r.paidAmount ?? 0),
+    "Trạng thái": r.status,
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Công nợ");
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="cong-no.xlsx"');
+  res.send(buf);
 });
 
 export default router;

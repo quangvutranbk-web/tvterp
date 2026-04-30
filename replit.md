@@ -43,22 +43,23 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 ### Modules (grouped sidebar nav)
 **CRM & Bán hàng**
 1. Dashboard — KPIs + production by machine + recent activity
-2. Customer Orders — CRUD with line items + status filter
+2. Customer Orders — CRUD with line items + status filter; **Excel export**
+2b. Customer Item Mappings — maps factory internal codes to customer part numbers per customer
 
 **Mua hàng**
 3. Suppliers (NCC) — CRUD for vendor master data, credit limit, payment terms
 4. Purchase Orders (PO) — CRUD with multi-line items, supplier link, status workflow
 
 **Kho & Vật tư**
-5. Materials — full CRUD dialog, low-stock alert banner
-6. Inventory — raw + finished tabs, manual adjust
+5. Materials — full CRUD dialog, low-stock alert banner; **dual code** (Mã NB + Mã KH), search by both codes, **Excel import/export**
+6. Inventory — raw + finished tabs, manual adjust; **Excel export**
 7. Barcode/QR — custom, per-product, per-LSX, batch print sheet
 
 **Sản xuất & MES**
-8. Products + BOM — products CRUD; BOM editor per product
+8. Products + BOM — products CRUD; BOM editor per product; **dual code** (SKU + Mã KH), search by both codes, **Excel import/export**
 9. Machines — full CRUD dialog (160T / 260T + custom tonnage)
 10. Molds — full CRUD dialog with shot-count progress bar
-11. Production Orders — CRUD, status workflow (planned → running → completed), updates machine status
+11. Production Orders — CRUD, status workflow (planned → running → completed), updates machine status; **Excel export**
 12. Planning (Kanban) — drag-style status columns with arrows
 13. Gantt — machine schedule, 3-week window
 14. Realtime Machines — polled every 5s, live OK/NG/cycle/OEE, progress bar for running machines
@@ -70,10 +71,10 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 16. Maintenance — work orders CRUD for machines and molds, downtime tracking, open/completed status
 
 **Logistics**
-17. Deliveries — CRUD with carrier/tracking, status workflow
+17. Deliveries — CRUD with carrier/tracking, status workflow; **Excel export**
 
 **Tài chính**
-18. Receivables — invoice CRUD with payment recording, totals
+18. Receivables — invoice CRUD with payment recording, totals; **Excel export**
 
 **Nhân sự (HRM)**
 19. Workers — full CRUD dialog
@@ -85,6 +86,22 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 
 **Reports**
 23. Reports & Statistics — charts: machine OK/NG, production status (pie), order status, low-stock alert, delivery summary
+
+### Dual Code System
+- Products: `sku` (internal code) + `customerCode` (optional, customer's part number)
+- Materials: `code` (internal code) + `customerCode` (optional)
+- `customer_item_mappings` table: maps `customerId + internalCode` → `customerCode` with description
+- API: `GET /api/customer-item-mappings?customerId=X`, `POST`, `PUT /:id`, `DELETE /:id`
+
+### Excel Import/Export
+- **Products**: `GET /api/products/export` (xlsx download), `POST /api/products/import` (upsert on SKU)
+- **Materials**: `GET /api/materials/export`, `POST /api/materials/import` (upsert on code)
+- **Customer Orders**: `GET /api/customer-orders/export`
+- **Production Orders**: `GET /api/production-orders/export`
+- **Inventory**: `GET /api/inventory/export`
+- **Deliveries**: `GET /api/deliveries/export`
+- **Receivables**: `GET /api/receivables/export`
+- xlsx package: `dependencies` in api-server, `devDependencies` in mes-erp (client-side parse)
 
 ### Sample data
 Seeded on first start by `artifacts/api-server/src/seed.ts` if no users present.

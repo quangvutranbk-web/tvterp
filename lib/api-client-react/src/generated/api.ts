@@ -22,6 +22,8 @@ import type {
   BomInput,
   Customer,
   CustomerInput,
+  CustomerItemMapping,
+  CustomerItemMappingInput,
   CustomerOrder,
   CustomerOrderInput,
   DashboardSummary,
@@ -34,7 +36,9 @@ import type {
   ISOFormInput,
   ISOFormScanInput,
   ISOFormValidateResponse,
+  ImportResult,
   InventoryAdjustInput,
+  ListCustomerItemMappingsParams,
   ListCustomerOrdersParams,
   ListDeliveriesParams,
   ListProductionOrdersParams,
@@ -47,12 +51,14 @@ import type {
   MaintenanceLog,
   MaintenanceLogInput,
   Material,
+  MaterialImportBody,
   MaterialInput,
   Mold,
   MoldInput,
   Ok,
   Product,
   ProductDetail,
+  ProductImportBody,
   ProductInput,
   ProductionOrder,
   ProductionOrderInput,
@@ -1415,6 +1421,86 @@ export const useSetProductBom = <
   return useMutation(getSetProductBomMutationOptions(options));
 };
 
+export const getImportProductsUrl = () => {
+  return `/api/products/import`;
+};
+
+export const importProducts = async (
+  productImportBody: ProductImportBody,
+  options?: RequestInit,
+): Promise<ImportResult> => {
+  return customFetch<ImportResult>(getImportProductsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(productImportBody),
+  });
+};
+
+export const getImportProductsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importProducts>>,
+    TError,
+    { data: BodyType<ProductImportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof importProducts>>,
+  TError,
+  { data: BodyType<ProductImportBody> },
+  TContext
+> => {
+  const mutationKey = ["importProducts"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof importProducts>>,
+    { data: BodyType<ProductImportBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return importProducts(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ImportProductsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof importProducts>>
+>;
+export type ImportProductsMutationBody = BodyType<ProductImportBody>;
+export type ImportProductsMutationError = ErrorType<unknown>;
+
+export const useImportProducts = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importProducts>>,
+    TError,
+    { data: BodyType<ProductImportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof importProducts>>,
+  TError,
+  { data: BodyType<ProductImportBody> },
+  TContext
+> => {
+  return useMutation(getImportProductsMutationOptions(options));
+};
+
 export const getListMaterialsUrl = () => {
   return `/api/materials`;
 };
@@ -1720,6 +1806,423 @@ export const useDeleteMaterial = <
   TContext
 > => {
   return useMutation(getDeleteMaterialMutationOptions(options));
+};
+
+export const getImportMaterialsUrl = () => {
+  return `/api/materials/import`;
+};
+
+export const importMaterials = async (
+  materialImportBody: MaterialImportBody,
+  options?: RequestInit,
+): Promise<ImportResult> => {
+  return customFetch<ImportResult>(getImportMaterialsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(materialImportBody),
+  });
+};
+
+export const getImportMaterialsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importMaterials>>,
+    TError,
+    { data: BodyType<MaterialImportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof importMaterials>>,
+  TError,
+  { data: BodyType<MaterialImportBody> },
+  TContext
+> => {
+  const mutationKey = ["importMaterials"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof importMaterials>>,
+    { data: BodyType<MaterialImportBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return importMaterials(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ImportMaterialsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof importMaterials>>
+>;
+export type ImportMaterialsMutationBody = BodyType<MaterialImportBody>;
+export type ImportMaterialsMutationError = ErrorType<unknown>;
+
+export const useImportMaterials = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof importMaterials>>,
+    TError,
+    { data: BodyType<MaterialImportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof importMaterials>>,
+  TError,
+  { data: BodyType<MaterialImportBody> },
+  TContext
+> => {
+  return useMutation(getImportMaterialsMutationOptions(options));
+};
+
+export const getListCustomerItemMappingsUrl = (
+  params?: ListCustomerItemMappingsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/customer-item-mappings?${stringifiedParams}`
+    : `/api/customer-item-mappings`;
+};
+
+export const listCustomerItemMappings = async (
+  params?: ListCustomerItemMappingsParams,
+  options?: RequestInit,
+): Promise<CustomerItemMapping[]> => {
+  return customFetch<CustomerItemMapping[]>(
+    getListCustomerItemMappingsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListCustomerItemMappingsQueryKey = (
+  params?: ListCustomerItemMappingsParams,
+) => {
+  return [`/api/customer-item-mappings`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCustomerItemMappingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCustomerItemMappings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCustomerItemMappingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCustomerItemMappings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCustomerItemMappingsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCustomerItemMappings>>
+  > = ({ signal }) =>
+    listCustomerItemMappings(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCustomerItemMappings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCustomerItemMappingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCustomerItemMappings>>
+>;
+export type ListCustomerItemMappingsQueryError = ErrorType<unknown>;
+
+export function useListCustomerItemMappings<
+  TData = Awaited<ReturnType<typeof listCustomerItemMappings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCustomerItemMappingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCustomerItemMappings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCustomerItemMappingsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateCustomerItemMappingUrl = () => {
+  return `/api/customer-item-mappings`;
+};
+
+export const createCustomerItemMapping = async (
+  customerItemMappingInput: CustomerItemMappingInput,
+  options?: RequestInit,
+): Promise<CustomerItemMapping> => {
+  return customFetch<CustomerItemMapping>(getCreateCustomerItemMappingUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(customerItemMappingInput),
+  });
+};
+
+export const getCreateCustomerItemMappingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCustomerItemMapping>>,
+    TError,
+    { data: BodyType<CustomerItemMappingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCustomerItemMapping>>,
+  TError,
+  { data: BodyType<CustomerItemMappingInput> },
+  TContext
+> => {
+  const mutationKey = ["createCustomerItemMapping"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCustomerItemMapping>>,
+    { data: BodyType<CustomerItemMappingInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCustomerItemMapping(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCustomerItemMappingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCustomerItemMapping>>
+>;
+export type CreateCustomerItemMappingMutationBody =
+  BodyType<CustomerItemMappingInput>;
+export type CreateCustomerItemMappingMutationError = ErrorType<unknown>;
+
+export const useCreateCustomerItemMapping = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCustomerItemMapping>>,
+    TError,
+    { data: BodyType<CustomerItemMappingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCustomerItemMapping>>,
+  TError,
+  { data: BodyType<CustomerItemMappingInput> },
+  TContext
+> => {
+  return useMutation(getCreateCustomerItemMappingMutationOptions(options));
+};
+
+export const getUpdateCustomerItemMappingUrl = (id: number) => {
+  return `/api/customer-item-mappings/${id}`;
+};
+
+export const updateCustomerItemMapping = async (
+  id: number,
+  customerItemMappingInput: CustomerItemMappingInput,
+  options?: RequestInit,
+): Promise<CustomerItemMapping> => {
+  return customFetch<CustomerItemMapping>(getUpdateCustomerItemMappingUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(customerItemMappingInput),
+  });
+};
+
+export const getUpdateCustomerItemMappingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCustomerItemMapping>>,
+    TError,
+    { id: number; data: BodyType<CustomerItemMappingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCustomerItemMapping>>,
+  TError,
+  { id: number; data: BodyType<CustomerItemMappingInput> },
+  TContext
+> => {
+  const mutationKey = ["updateCustomerItemMapping"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCustomerItemMapping>>,
+    { id: number; data: BodyType<CustomerItemMappingInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateCustomerItemMapping(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCustomerItemMappingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCustomerItemMapping>>
+>;
+export type UpdateCustomerItemMappingMutationBody =
+  BodyType<CustomerItemMappingInput>;
+export type UpdateCustomerItemMappingMutationError = ErrorType<unknown>;
+
+export const useUpdateCustomerItemMapping = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCustomerItemMapping>>,
+    TError,
+    { id: number; data: BodyType<CustomerItemMappingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCustomerItemMapping>>,
+  TError,
+  { id: number; data: BodyType<CustomerItemMappingInput> },
+  TContext
+> => {
+  return useMutation(getUpdateCustomerItemMappingMutationOptions(options));
+};
+
+export const getDeleteCustomerItemMappingUrl = (id: number) => {
+  return `/api/customer-item-mappings/${id}`;
+};
+
+export const deleteCustomerItemMapping = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCustomerItemMappingUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCustomerItemMappingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCustomerItemMapping>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCustomerItemMapping>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCustomerItemMapping"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCustomerItemMapping>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteCustomerItemMapping(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCustomerItemMappingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCustomerItemMapping>>
+>;
+
+export type DeleteCustomerItemMappingMutationError = ErrorType<unknown>;
+
+export const useDeleteCustomerItemMapping = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCustomerItemMapping>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCustomerItemMapping>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteCustomerItemMappingMutationOptions(options));
 };
 
 export const getListMachinesUrl = () => {

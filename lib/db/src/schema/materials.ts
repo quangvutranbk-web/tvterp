@@ -7,6 +7,7 @@ export const materialsTable = pgTable("materials", {
   unit: text("unit").notNull(),
   stockQty: numeric("stock_qty").notNull().default("0"),
   unitPrice: numeric("unit_price").notNull().default("0"),
+  customerCode: text("customer_code"),
   reorderLevel: numeric("reorder_level").notNull().default("0"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

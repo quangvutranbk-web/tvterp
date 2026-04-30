@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, materialsTable, productsTable } from "@workspace/db";
+import * as XLSX from "xlsx";
 import {
   AdjustInventoryBody,
   AdjustInventoryResponse,
@@ -83,6 +84,36 @@ router.post("/inventory/adjust", async (req, res): Promise<void> => {
   const newQty = row.stockQty + deltaQty;
   await db.update(productsTable).set({ stockQty: newQty }).where(eq(productsTable.id, targetId));
   res.json(AdjustInventoryResponse.parse({ ok: true }));
+});
+
+router.get("/inventory/export", async (_req, res): Promise<void> => {
+  const materials = await db.select().from(materialsTable).orderBy(materialsTable.id);
+  const products = await db.select().from(productsTable).orderBy(productsTable.id);
+  const matData = materials.map((r) => ({
+    "Loại": "Nguyên liệu",
+    "Mã NB": r.code,
+    "Mã KH": r.customerCode ?? "",
+    "Tên": r.name,
+    "Đơn vị": r.unit,
+    "Tồn kho": Number(r.stockQty),
+    "Mức tái đặt": Number(r.reorderLevel),
+  }));
+  const prodData = products.map((r) => ({
+    "Loại": "Thành phẩm",
+    "Mã NB": r.sku,
+    "Mã KH": r.customerCode ?? "",
+    "Tên": r.name,
+    "Đơn vị": r.unit,
+    "Tồn kho": r.stockQty ?? 0,
+    "Mức tái đặt": 0,
+  }));
+  const ws = XLSX.utils.json_to_sheet([...matData, ...prodData]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Tồn kho");
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="ton-kho.xlsx"');
+  res.send(buf);
 });
 
 export default router;

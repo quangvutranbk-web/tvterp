@@ -94,6 +94,8 @@ export interface Product {
   unitPrice: number;
   /** @nullable */
   moldId?: number | null;
+  /** @nullable */
+  customerCode?: string | null;
   createdAt: string;
 }
 
@@ -106,6 +108,8 @@ export interface ProductInput {
   unitPrice: number;
   /** @nullable */
   moldId?: number | null;
+  /** @nullable */
+  customerCode?: string | null;
 }
 
 export interface BomItem {
@@ -127,8 +131,49 @@ export interface ProductDetail {
   unitPrice: number;
   /** @nullable */
   moldId?: number | null;
+  /** @nullable */
+  customerCode?: string | null;
   createdAt: string;
   bom: BomItem[];
+}
+
+export interface ProductImportRow {
+  sku: string;
+  /** @nullable */
+  customerCode?: string | null;
+  name: string;
+  unit: string;
+  unitPrice?: number;
+}
+
+export interface ProductImportBody {
+  rows: ProductImportRow[];
+}
+
+export interface MaterialImportRow {
+  code: string;
+  /** @nullable */
+  customerCode?: string | null;
+  name: string;
+  unit: string;
+  unitPrice?: number;
+  stockQty?: number;
+  reorderLevel?: number;
+}
+
+export interface MaterialImportBody {
+  rows: MaterialImportRow[];
+}
+
+export type ImportResultErrorsItem = {
+  row: number;
+  reason: string;
+};
+
+export interface ImportResult {
+  successCount: number;
+  errorCount: number;
+  errors: ImportResultErrorsItem[];
 }
 
 export interface Material {
@@ -139,6 +184,8 @@ export interface Material {
   stockQty: number;
   unitPrice: number;
   reorderLevel: number;
+  /** @nullable */
+  customerCode?: string | null;
   createdAt: string;
 }
 
@@ -149,6 +196,26 @@ export interface MaterialInput {
   stockQty: number;
   unitPrice: number;
   reorderLevel: number;
+  /** @nullable */
+  customerCode?: string | null;
+}
+
+export interface CustomerItemMapping {
+  id: number;
+  customerId: number;
+  internalCode: string;
+  customerCode: string;
+  /** @nullable */
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface CustomerItemMappingInput {
+  customerId: number;
+  internalCode: string;
+  customerCode: string;
+  /** @nullable */
+  description?: string | null;
 }
 
 export interface Machine {
@@ -746,6 +813,10 @@ export interface ISOFormScanInput {
   /** @nullable */
   note?: string | null;
 }
+
+export type ListCustomerItemMappingsParams = {
+  customerId?: number;
+};
 
 export type ListCustomerOrdersParams = {
   customerId?: number;

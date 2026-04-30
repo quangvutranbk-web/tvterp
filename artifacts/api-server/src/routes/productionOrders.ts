@@ -7,6 +7,7 @@ import {
   machinesTable,
   machineRuntimeTable,
 } from "@workspace/db";
+import * as XLSX from "xlsx";
 import {
   CreateProductionOrderBody,
   GetProductionOrderParams,
@@ -260,6 +261,43 @@ router.delete("/production-orders/:id", async (req, res): Promise<void> => {
   }
   await db.delete(productionOrdersTable).where(eq(productionOrdersTable.id, p.data.id));
   res.sendStatus(204);
+});
+
+router.get("/production-orders/export", async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      orderCode: productionOrdersTable.code,
+      productName: productsTable.name,
+      productSku: productsTable.sku,
+      targetQty: productionOrdersTable.targetQty,
+      okQty: productionOrdersTable.okQty,
+      machineName: machinesTable.name,
+      startDate: productionOrdersTable.startDate,
+      endDate: productionOrdersTable.endDate,
+      status: productionOrdersTable.status,
+    })
+    .from(productionOrdersTable)
+    .leftJoin(productsTable, eq(productionOrdersTable.productId, productsTable.id))
+    .leftJoin(machinesTable, eq(productionOrdersTable.machineId, machinesTable.id))
+    .orderBy(productionOrdersTable.id);
+  const data = rows.map((r) => ({
+    "Mã lệnh SX": r.orderCode,
+    "Sản phẩm": r.productName ?? "",
+    "Mã SKU": r.productSku ?? "",
+    "SL kế hoạch": r.targetQty,
+    "SL OK": r.okQty ?? 0,
+    "Máy": r.machineName ?? "",
+    "Ngày bắt đầu": r.startDate ? new Date(r.startDate).toLocaleDateString("vi-VN") : "",
+    "Ngày kết thúc": r.endDate ? new Date(r.endDate).toLocaleDateString("vi-VN") : "",
+    "Trạng thái": r.status,
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Lệnh SX");
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="lenh-san-xuat.xlsx"');
+  res.send(buf);
 });
 
 export default router;

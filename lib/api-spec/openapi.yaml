@@ -257,6 +257,22 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ProductDetail" }
 
+  /products/import:
+    post:
+      operationId: importProducts
+      tags: [products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductImportBody" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportResult" }
+
   /materials:
     get:
       operationId: listMaterials
@@ -303,6 +319,76 @@ paths:
     delete:
       operationId: deleteMaterial
       tags: [materials]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /materials/import:
+    post:
+      operationId: importMaterials
+      tags: [materials]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialImportBody" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportResult" }
+
+  /customer-item-mappings:
+    get:
+      operationId: listCustomerItemMappings
+      tags: [customerItemMappings]
+      parameters:
+        - { name: customerId, in: query, required: false, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CustomerItemMapping" }
+    post:
+      operationId: createCustomerItemMapping
+      tags: [customerItemMappings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerItemMappingInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerItemMapping" }
+
+  /customer-item-mappings/{id}:
+    put:
+      operationId: updateCustomerItemMapping
+      tags: [customerItemMappings]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerItemMappingInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerItemMapping" }
+    delete:
+      operationId: deleteCustomerItemMapping
+      tags: [customerItemMappings]
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses:
@@ -1208,6 +1294,7 @@ components:
         cavities: { type: integer }
         unitPrice: { type: number }
         moldId: { type: ["integer", "null"] }
+        customerCode: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
       required: [id, sku, name, unit, cycleTimeSec, cavities, unitPrice, createdAt]
     ProductInput:
@@ -1220,6 +1307,7 @@ components:
         cavities: { type: integer }
         unitPrice: { type: number }
         moldId: { type: ["integer", "null"] }
+        customerCode: { type: ["string", "null"] }
       required: [sku, name, unit, cycleTimeSec, cavities, unitPrice]
     BomItem:
       type: object
@@ -1245,11 +1333,49 @@ components:
         cavities: { type: integer }
         unitPrice: { type: number }
         moldId: { type: ["integer", "null"] }
+        customerCode: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
         bom:
           type: array
           items: { $ref: "#/components/schemas/BomItem" }
       required: [id, sku, name, unit, cycleTimeSec, cavities, unitPrice, createdAt, bom]
+    ProductImportRow:
+      type: object
+      properties:
+        sku: { type: string }
+        customerCode: { type: ["string", "null"] }
+        name: { type: string }
+        unit: { type: string }
+        unitPrice: { type: number }
+      required: [sku, name, unit]
+    ProductImportBody:
+      type: object
+      properties:
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/ProductImportRow" }
+      required: [rows]
+    MaterialImportBody:
+      type: object
+      properties:
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/MaterialImportRow" }
+      required: [rows]
+    ImportResult:
+      type: object
+      properties:
+        successCount: { type: integer }
+        errorCount: { type: integer }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              row: { type: integer }
+              reason: { type: string }
+            required: [row, reason]
+      required: [successCount, errorCount, errors]
 
     Material:
       type: object
@@ -1261,6 +1387,7 @@ components:
         stockQty: { type: number }
         unitPrice: { type: number }
         reorderLevel: { type: number }
+        customerCode: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
       required: [id, code, name, unit, stockQty, unitPrice, reorderLevel, createdAt]
     MaterialInput:
@@ -1272,7 +1399,37 @@ components:
         stockQty: { type: number }
         unitPrice: { type: number }
         reorderLevel: { type: number }
+        customerCode: { type: ["string", "null"] }
       required: [code, name, unit, stockQty, unitPrice, reorderLevel]
+    MaterialImportRow:
+      type: object
+      properties:
+        code: { type: string }
+        customerCode: { type: ["string", "null"] }
+        name: { type: string }
+        unit: { type: string }
+        unitPrice: { type: number }
+        stockQty: { type: number }
+        reorderLevel: { type: number }
+      required: [code, name, unit]
+    CustomerItemMapping:
+      type: object
+      properties:
+        id: { type: integer }
+        customerId: { type: integer }
+        internalCode: { type: string }
+        customerCode: { type: string }
+        description: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, customerId, internalCode, customerCode, createdAt]
+    CustomerItemMappingInput:
+      type: object
+      properties:
+        customerId: { type: integer }
+        internalCode: { type: string }
+        customerCode: { type: string }
+        description: { type: ["string", "null"] }
+      required: [customerId, internalCode, customerCode]
 
     Machine:
       type: object

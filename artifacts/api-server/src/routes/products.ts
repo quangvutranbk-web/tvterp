@@ -12,7 +12,9 @@ import {
   ListProductsResponse,
   ListProductsResponseItem,
   GetProductResponse,
+  ImportProductsBody,
 } from "@workspace/api-zod";
+import * as XLSX from "xlsx";
 
 const router: IRouter = Router();
 
@@ -26,6 +28,7 @@ function listSerialize(row: typeof productsTable.$inferSelect) {
     cavities: row.cavities,
     unitPrice: Number(row.unitPrice),
     moldId: row.moldId,
+    customerCode: row.customerCode ?? null,
     createdAt: row.createdAt,
   };
 }
@@ -58,9 +61,73 @@ router.post("/products", async (req, res): Promise<void> => {
       cavities: parsed.data.cavities,
       unitPrice: String(parsed.data.unitPrice),
       moldId: parsed.data.moldId ?? null,
+      customerCode: parsed.data.customerCode ?? null,
     })
     .returning();
   res.status(201).json(ListProductsResponseItem.parse(listSerialize(row)));
+});
+
+router.get("/products/export", async (_req, res): Promise<void> => {
+  const rows = await db.select().from(productsTable).orderBy(productsTable.id);
+  const data = rows.map((r) => ({
+    "Mã NB (SKU)": r.sku,
+    "Mã KH": r.customerCode ?? "",
+    "Tên sản phẩm": r.name,
+    "Đơn vị": r.unit,
+    "Chu kỳ (s)": r.cycleTimeSec,
+    "Số cavity": r.cavities,
+    "Đơn giá": Number(r.unitPrice),
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Sản phẩm");
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="san-pham.xlsx"');
+  res.send(buf);
+});
+
+router.post("/products/import", async (req, res): Promise<void> => {
+  const parsed = ImportProductsBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const errors: { row: number; reason: string }[] = [];
+  let successCount = 0;
+  for (let i = 0; i < parsed.data.rows.length; i++) {
+    const r = parsed.data.rows[i];
+    if (!r.sku || !r.name || !r.unit) {
+      errors.push({ row: i + 2, reason: "Thiếu mã SKU, tên hoặc đơn vị" });
+      continue;
+    }
+    try {
+      await db
+        .insert(productsTable)
+        .values({
+          sku: r.sku,
+          name: r.name,
+          unit: r.unit,
+          cycleTimeSec: 0,
+          cavities: 1,
+          unitPrice: String(r.unitPrice ?? 0),
+          customerCode: r.customerCode ?? null,
+        })
+        .onConflictDoUpdate({
+          target: productsTable.sku,
+          set: {
+            name: r.name,
+            unit: r.unit,
+            unitPrice: String(r.unitPrice ?? 0),
+            customerCode: r.customerCode ?? null,
+          },
+        });
+      successCount++;
+    } catch (e: unknown) {
+      errors.push({ row: i + 2, reason: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  res.json({ successCount, errorCount: errors.length, errors });
 });
 
 router.get("/products/:id", async (req, res): Promise<void> => {
@@ -98,6 +165,7 @@ router.patch("/products/:id", async (req, res): Promise<void> => {
       cavities: body.data.cavities,
       unitPrice: String(body.data.unitPrice),
       moldId: body.data.moldId ?? null,
+      customerCode: body.data.customerCode ?? null,
     })
     .where(eq(productsTable.id, params.data.id))
     .returning();

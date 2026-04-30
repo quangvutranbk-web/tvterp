@@ -15,7 +15,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, AlertTriangle } from "lucide-react";
+import { Plus, AlertTriangle, Download } from "lucide-react";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export function Inventory() {
   const qc = useQueryClient();
@@ -45,7 +47,12 @@ export function Inventory() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold tracking-tight">Quản lý kho</h2>
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <h2 className="text-2xl font-bold tracking-tight">Quản lý kho</h2>
+        <Button variant="outline" onClick={() => { window.location.href = `${BASE}/api/inventory/export`; }}>
+          <Download className="mr-2 h-4 w-4" /> Xuất Excel
+        </Button>
+      </div>
       <Tabs defaultValue="raw">
         <TabsList>
           <TabsTrigger value="raw">Nguyên liệu</TabsTrigger>

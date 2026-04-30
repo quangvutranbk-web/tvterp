@@ -16,5 +16,7 @@ export interface Product {
   unitPrice: number;
   /** @nullable */
   moldId?: number | null;
+  /** @nullable */
+  customerCode?: string | null;
   createdAt: Date;
 }

@@ -1,0 +1,138 @@
+Upgrade the ERP system with Excel Import/Export and Dual Code (Internal Code + Customer Code) management.
+
+IMPORTANT:
+- Keep all existing features
+- Do not break current system
+- Ensure app runs without errors
+- Vietnamese UI
+
+==================================================
+1. DUAL CODE SYSTEM (MÃ NỘI BỘ + MÃ KHÁCH HÀNG)
+==================================================
+
+For all main data:
+- Products
+- Raw materials
+- Finished goods
+- Customers
+- Suppliers
+
+Add fields:
+- internalCode (mã nội bộ)
+- customerCode (mã khách hàng)
+
+Logic:
+- If customerCode exists → use customerCode for display, search, and reports
+- If customerCode is empty → fallback to internalCode
+- Always store both codes
+
+Add:
+- Search by internalCode OR customerCode
+- Show both codes in UI:
+  Example:
+  [KH: ABC-123] [NB: PD-0001]
+
+Add mapping table:
+CustomerItemMapping:
+- id
+- customerId
+- internalCode
+- customerCode
+- description
+
+==================================================
+2. EXCEL IMPORT FUNCTION
+==================================================
+
+Add “Import Excel” button for:
+- Products
+- Materials
+- Customers
+- Sales Orders
+- Inventory
+
+Support:
+- Upload .xlsx file
+- Preview before import
+- Validate data before saving
+
+Expected Excel columns example:
+Product Import:
+- internalCode
+- customerCode
+- productName
+- unit
+- category
+- customerName
+
+Sales Order Import:
+- customerName
+- productCode (customerCode or internalCode)
+- quantity
+- deliveryDate
+
+Logic:
+- If productCode matches customerCode → map to internal product
+- If not → try internalCode
+- If not found → show error
+
+Show:
+- Success rows
+- Error rows
+- Reason of error
+
+==================================================
+3. EXCEL EXPORT FUNCTION
+==================================================
+
+Add Export Excel for:
+- Sales Orders
+- Production Orders
+- Inventory
+- Delivery
+- Receivables
+
+Export format:
+- Include BOTH codes:
+  internalCode
+  customerCode
+
+Display rule:
+- If customerCode exists → show customerCode as main
+- internalCode as secondary column
+
+==================================================
+4. UI IMPROVEMENT
+==================================================
+
+Add buttons:
+- Import Excel
+- Export Excel
+
+Add filter:
+- Search by mã khách / mã nội bộ
+
+Add column display:
+- Mã KH
+- Mã nội bộ
+- Tên sản phẩm
+
+==================================================
+5. SAMPLE DATA
+==================================================
+
+Create sample:
+- Products with both codes
+- Some products ONLY internal code
+- Some products ONLY customer code
+- Some with both
+
+==================================================
+6. FINAL REQUIREMENT
+==================================================
+
+- Import works without crash
+- Export file opens correctly in Excel
+- Mapping logic works correctly
+- Search works for both codes
+- Do not break existing ERP modules

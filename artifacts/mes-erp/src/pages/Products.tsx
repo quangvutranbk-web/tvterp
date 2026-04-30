@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   useListProducts,
   useListMaterials,
@@ -15,9 +15,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, X, FileText } from "lucide-react";
+import { Plus, Trash2, X, FileText, Upload, Download, Search } from "lucide-react";
+import * as XLSX from "xlsx";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+type ImportRow = { sku: string; customerCode?: string | null; name: string; unit: string; unitPrice?: number };
 
 export function Products() {
   const qc = useQueryClient();
@@ -28,13 +34,25 @@ export function Products() {
 
   const [open, setOpen] = useState(false);
   const [sku, setSku] = useState("");
+  const [customerCode, setCustomerCode] = useState("");
   const [name, setName] = useState("");
   const [unit, setUnit] = useState("cái");
   const [unitPrice, setUnitPrice] = useState("");
-  const [description, setDescription] = useState("");
 
+  const [search, setSearch] = useState("");
   const [bomOpen, setBomOpen] = useState(false);
   const [bomProductId, setBomProductId] = useState<number | null>(null);
+
+  const [importOpen, setImportOpen] = useState(false);
+  const [importRows, setImportRows] = useState<ImportRow[]>([]);
+  const [importLoading, setImportLoading] = useState(false);
+  const [importResult, setImportResult] = useState<{ successCount: number; errorCount: number; errors: { row: number; reason: string }[] } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const filtered = (products ?? []).filter((p) => {
+    const q = search.toLowerCase();
+    return !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || (p.customerCode ?? "").toLowerCase().includes(q);
+  });
 
   const handleCreate = async () => {
     if (!sku || !name) return;
@@ -42,11 +60,13 @@ export function Products() {
       data: {
         sku, name, unit,
         unitPrice: unitPrice ? Number(unitPrice) : 0,
-        description: description || null,
+        cycleTimeSec: 0,
+        cavities: 1,
+        customerCode: customerCode || null,
       } as any,
     });
     await qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
-    setSku(""); setName(""); setUnit("cái"); setUnitPrice(""); setDescription("");
+    setSku(""); setCustomerCode(""); setName(""); setUnit("cái"); setUnitPrice("");
     setOpen(false);
   };
 
@@ -56,40 +76,101 @@ export function Products() {
     await qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
   };
 
+  const handleExport = () => {
+    window.location.href = `${BASE}/api/products/export`;
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const data = new Uint8Array(ev.target?.result as ArrayBuffer);
+      const wb = XLSX.read(data, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const json: any[] = XLSX.utils.sheet_to_json(ws);
+      const rows: ImportRow[] = json.map((r) => ({
+        sku: String(r["Mã NB (SKU)"] ?? r["sku"] ?? r["SKU"] ?? "").trim(),
+        customerCode: r["Mã KH"] ?? r["customerCode"] ?? null,
+        name: String(r["Tên sản phẩm"] ?? r["name"] ?? r["Tên"] ?? "").trim(),
+        unit: String(r["Đơn vị"] ?? r["unit"] ?? "cái").trim(),
+        unitPrice: Number(r["Đơn giá"] ?? r["unitPrice"] ?? 0),
+      }));
+      setImportRows(rows);
+      setImportResult(null);
+    };
+    reader.readAsArrayBuffer(file);
+    e.target.value = "";
+  };
+
+  const handleImport = async () => {
+    setImportLoading(true);
+    try {
+      const res = await fetch(`${BASE}/api/products/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows: importRows }),
+      });
+      const result = await res.json();
+      setImportResult(result);
+      await qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
+    } finally {
+      setImportLoading(false);
+    }
+  };
+
   if (isLoading) return <div>Đang tải...</div>;
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <h2 className="text-2xl font-bold tracking-tight">Sản phẩm</h2>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="mr-2 h-4 w-4" /> Thêm sản phẩm</Button></DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Sản phẩm mới</DialogTitle></DialogHeader>
-            <div className="grid gap-4 py-2">
-              <div><Label>Mã SKU</Label><Input value={sku} onChange={(e) => setSku(e.target.value)} placeholder="SP00X" /></div>
-              <div><Label>Tên</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
-              <div className="grid grid-cols-2 gap-4">
-                <div><Label>Đơn vị</Label><Input value={unit} onChange={(e) => setUnit(e.target.value)} /></div>
-                <div><Label>Đơn giá</Label><Input type="number" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} /></div>
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Xuất Excel</Button>
+          <Button variant="outline" onClick={() => { setImportOpen(true); setImportRows([]); setImportResult(null); }}>
+            <Upload className="mr-2 h-4 w-4" /> Nhập Excel
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild><Button><Plus className="mr-2 h-4 w-4" /> Thêm sản phẩm</Button></DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Sản phẩm mới</DialogTitle></DialogHeader>
+              <div className="grid gap-4 py-2">
+                <div className="grid grid-cols-2 gap-4">
+                  <div><Label>Mã SKU (Nội bộ)</Label><Input value={sku} onChange={(e) => setSku(e.target.value)} placeholder="SP00X" /></div>
+                  <div><Label>Mã KH (tùy chọn)</Label><Input value={customerCode} onChange={(e) => setCustomerCode(e.target.value)} placeholder="ABC-001" /></div>
+                </div>
+                <div><Label>Tên sản phẩm</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div><Label>Đơn vị</Label><Input value={unit} onChange={(e) => setUnit(e.target.value)} /></div>
+                  <div><Label>Đơn giá</Label><Input type="number" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} /></div>
+                </div>
               </div>
-              <div><Label>Mô tả</Label><Input value={description} onChange={(e) => setDescription(e.target.value)} /></div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>Hủy</Button>
-              <Button onClick={handleCreate} disabled={createMut.isPending}>Lưu</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setOpen(false)}>Hủy</Button>
+                <Button onClick={handleCreate} disabled={createMut.isPending}>Lưu</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          className="pl-9"
+          placeholder="Tìm theo mã SKU, mã KH hoặc tên..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Danh sách sản phẩm</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Danh sách sản phẩm ({filtered.length})</CardTitle></CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>SKU</TableHead>
+                <TableHead>Mã hàng</TableHead>
                 <TableHead>Tên</TableHead>
                 <TableHead>Đơn vị</TableHead>
                 <TableHead className="text-right">Đơn giá</TableHead>
@@ -97,9 +178,16 @@ export function Products() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {products?.map((p) => (
+              {filtered.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell className="font-mono">{p.sku}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-mono text-sm font-medium">{p.sku}</span>
+                      {p.customerCode && (
+                        <Badge variant="outline" className="w-fit text-xs font-normal">KH: {p.customerCode}</Badge>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell className="font-medium">{p.name}</TableCell>
                   <TableCell>{p.unit}</TableCell>
                   <TableCell className="text-right font-mono">{Number(p.unitPrice).toLocaleString("vi-VN")} ₫</TableCell>
@@ -109,7 +197,7 @@ export function Products() {
                   </TableCell>
                 </TableRow>
               ))}
-              {(!products || products.length === 0) && (
+              {filtered.length === 0 && (
                 <TableRow><TableCell colSpan={5} className="text-center py-6 text-muted-foreground">Không có dữ liệu</TableCell></TableRow>
               )}
             </TableBody>
@@ -120,6 +208,57 @@ export function Products() {
       {bomProductId !== null && (
         <BomDialog open={bomOpen} onOpenChange={setBomOpen} productId={bomProductId} materials={materials ?? []} />
       )}
+
+      <Dialog open={importOpen} onOpenChange={setImportOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader><DialogTitle>Nhập sản phẩm từ Excel</DialogTitle></DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-muted-foreground">
+              File Excel cần có cột: <strong>Mã NB (SKU)</strong>, <strong>Mã KH</strong> (tùy chọn), <strong>Tên sản phẩm</strong>, <strong>Đơn vị</strong>, <strong>Đơn giá</strong>.
+              Nếu mã SKU đã tồn tại, dữ liệu sẽ được cập nhật.
+            </p>
+            <div className="flex gap-2">
+              <input ref={fileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleFileChange} />
+              <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload className="mr-2 h-4 w-4" /> Chọn file Excel</Button>
+              {importRows.length > 0 && <span className="text-sm text-muted-foreground self-center">Đã đọc {importRows.length} dòng</span>}
+            </div>
+            {importRows.length > 0 && !importResult && (
+              <div className="border rounded max-h-48 overflow-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>SKU</TableHead><TableHead>Mã KH</TableHead><TableHead>Tên</TableHead><TableHead>ĐV</TableHead><TableHead>Đơn giá</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {importRows.slice(0, 20).map((r, i) => (
+                      <TableRow key={i}>
+                        <TableCell className="font-mono text-xs">{r.sku}</TableCell>
+                        <TableCell className="text-xs">{r.customerCode ?? ""}</TableCell>
+                        <TableCell className="text-xs">{r.name}</TableCell>
+                        <TableCell className="text-xs">{r.unit}</TableCell>
+                        <TableCell className="text-xs">{r.unitPrice?.toLocaleString("vi-VN")}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+            {importResult && (
+              <div className="rounded p-3 bg-muted text-sm space-y-1">
+                <p className="font-medium">Kết quả: <span className="text-green-600">{importResult.successCount} thành công</span>{importResult.errorCount > 0 && <span className="text-red-500">, {importResult.errorCount} lỗi</span>}</p>
+                {importResult.errors.slice(0, 5).map((e, i) => <p key={i} className="text-red-500 text-xs">Dòng {e.row}: {e.reason}</p>)}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setImportOpen(false)}>Đóng</Button>
+            {importRows.length > 0 && !importResult && (
+              <Button onClick={handleImport} disabled={importLoading}>{importLoading ? "Đang nhập..." : `Nhập ${importRows.length} sản phẩm`}</Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

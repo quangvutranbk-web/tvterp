@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lte, type SQL } from "drizzle-orm";
 import { db, customerOrdersTable, customersTable } from "@workspace/db";
+import * as XLSX from "xlsx";
 import {
   CreateCustomerOrderBody,
   GetCustomerOrderParams,
@@ -187,6 +188,39 @@ router.delete("/customer-orders/:id", async (req, res): Promise<void> => {
   }
   await db.delete(customerOrdersTable).where(eq(customerOrdersTable.id, p.data.id));
   res.sendStatus(204);
+});
+
+router.get("/customer-orders/export", async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      id: customerOrdersTable.id,
+      orderNumber: customerOrdersTable.poNumber,
+      customerName: customersTable.name,
+      orderDate: customerOrdersTable.orderDate,
+      dueDate: customerOrdersTable.dueDate,
+      status: customerOrdersTable.status,
+      totalAmount: customerOrdersTable.totalAmount,
+      notes: customerOrdersTable.notes,
+    })
+    .from(customerOrdersTable)
+    .leftJoin(customersTable, eq(customerOrdersTable.customerId, customersTable.id))
+    .orderBy(customerOrdersTable.id);
+  const data = rows.map((r) => ({
+    "Số đơn hàng": r.orderNumber,
+    "Khách hàng": r.customerName ?? "",
+    "Ngày đặt": r.orderDate ? new Date(r.orderDate).toLocaleDateString("vi-VN") : "",
+    "Hạn giao": r.dueDate ? new Date(r.dueDate).toLocaleDateString("vi-VN") : "",
+    "Trạng thái": r.status,
+    "Tổng tiền": Number(r.totalAmount ?? 0),
+    "Ghi chú": r.notes ?? "",
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Đơn hàng KH");
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="don-hang-khach-hang.xlsx"');
+  res.send(buf);
 });
 
 export default router;

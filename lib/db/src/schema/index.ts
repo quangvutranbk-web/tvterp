@@ -15,3 +15,4 @@ export * from "./purchaseOrders";
 export * from "./qualityControl";
 export * from "./maintenance";
 export * from "./isoForms";
+export * from "./customerItemMappings";

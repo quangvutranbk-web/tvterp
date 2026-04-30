@@ -15,6 +15,7 @@ export const productsTable = pgTable("products", {
   unitPrice: numeric("unit_price").notNull().default("0"),
   moldId: integer("mold_id"),
   bom: jsonb("bom").$type<BomItem[]>().notNull().default([]),
+  customerCode: text("customer_code"),
   stockQty: integer("stock_qty").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

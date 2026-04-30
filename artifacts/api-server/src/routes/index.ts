@@ -18,6 +18,7 @@ import purchaseOrdersRouter from "./purchaseOrders";
 import qualityControlRouter from "./qualityControl";
 import maintenanceRouter from "./maintenance";
 import isoFormsRouter from "./isoForms";
+import customerItemMappingsRouter from "./customerItemMappings";
 
 const router: IRouter = Router();
 
@@ -40,5 +41,6 @@ router.use(purchaseOrdersRouter);
 router.use(qualityControlRouter);
 router.use(maintenanceRouter);
 router.use(isoFormsRouter);
+router.use(customerItemMappingsRouter);
 
 export default router;

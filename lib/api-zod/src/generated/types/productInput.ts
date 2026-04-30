@@ -15,4 +15,6 @@ export interface ProductInput {
   unitPrice: number;
   /** @nullable */
   moldId?: number | null;
+  /** @nullable */
+  customerCode?: string | null;
 }

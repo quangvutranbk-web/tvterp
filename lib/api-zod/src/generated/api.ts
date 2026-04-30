@@ -136,6 +136,7 @@ export const ListProductsResponseItem = zod.object({
   cavities: zod.number(),
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
+  customerCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListProductsResponse = zod.array(ListProductsResponseItem);
@@ -148,6 +149,7 @@ export const CreateProductBody = zod.object({
   cavities: zod.number(),
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
+  customerCode: zod.string().nullish(),
 });
 
 export const GetProductParams = zod.object({
@@ -163,6 +165,7 @@ export const GetProductResponse = zod.object({
   cavities: zod.number(),
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
+  customerCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   bom: zod.array(
     zod.object({
@@ -184,6 +187,7 @@ export const UpdateProductBody = zod.object({
   cavities: zod.number(),
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
+  customerCode: zod.string().nullish(),
 });
 
 export const UpdateProductResponse = zod.object({
@@ -195,6 +199,7 @@ export const UpdateProductResponse = zod.object({
   cavities: zod.number(),
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
+  customerCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -224,11 +229,35 @@ export const SetProductBomResponse = zod.object({
   cavities: zod.number(),
   unitPrice: zod.number(),
   moldId: zod.number().nullish(),
+  customerCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   bom: zod.array(
     zod.object({
       materialId: zod.number(),
       quantity: zod.number(),
+    }),
+  ),
+});
+
+export const ImportProductsBody = zod.object({
+  rows: zod.array(
+    zod.object({
+      sku: zod.string(),
+      customerCode: zod.string().nullish(),
+      name: zod.string(),
+      unit: zod.string(),
+      unitPrice: zod.number().optional(),
+    }),
+  ),
+});
+
+export const ImportProductsResponse = zod.object({
+  successCount: zod.number(),
+  errorCount: zod.number(),
+  errors: zod.array(
+    zod.object({
+      row: zod.number(),
+      reason: zod.string(),
     }),
   ),
 });
@@ -241,6 +270,7 @@ export const ListMaterialsResponseItem = zod.object({
   stockQty: zod.number(),
   unitPrice: zod.number(),
   reorderLevel: zod.number(),
+  customerCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListMaterialsResponse = zod.array(ListMaterialsResponseItem);
@@ -252,6 +282,7 @@ export const CreateMaterialBody = zod.object({
   stockQty: zod.number(),
   unitPrice: zod.number(),
   reorderLevel: zod.number(),
+  customerCode: zod.string().nullish(),
 });
 
 export const UpdateMaterialParams = zod.object({
@@ -265,6 +296,7 @@ export const UpdateMaterialBody = zod.object({
   stockQty: zod.number(),
   unitPrice: zod.number(),
   reorderLevel: zod.number(),
+  customerCode: zod.string().nullish(),
 });
 
 export const UpdateMaterialResponse = zod.object({
@@ -275,10 +307,83 @@ export const UpdateMaterialResponse = zod.object({
   stockQty: zod.number(),
   unitPrice: zod.number(),
   reorderLevel: zod.number(),
+  customerCode: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
 export const DeleteMaterialParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ImportMaterialsBody = zod.object({
+  rows: zod.array(
+    zod.object({
+      code: zod.string(),
+      customerCode: zod.string().nullish(),
+      name: zod.string(),
+      unit: zod.string(),
+      unitPrice: zod.number().optional(),
+      stockQty: zod.number().optional(),
+      reorderLevel: zod.number().optional(),
+    }),
+  ),
+});
+
+export const ImportMaterialsResponse = zod.object({
+  successCount: zod.number(),
+  errorCount: zod.number(),
+  errors: zod.array(
+    zod.object({
+      row: zod.number(),
+      reason: zod.string(),
+    }),
+  ),
+});
+
+export const ListCustomerItemMappingsQueryParams = zod.object({
+  customerId: zod.coerce.number().optional(),
+});
+
+export const ListCustomerItemMappingsResponseItem = zod.object({
+  id: zod.number(),
+  customerId: zod.number(),
+  internalCode: zod.string(),
+  customerCode: zod.string(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListCustomerItemMappingsResponse = zod.array(
+  ListCustomerItemMappingsResponseItem,
+);
+
+export const CreateCustomerItemMappingBody = zod.object({
+  customerId: zod.number(),
+  internalCode: zod.string(),
+  customerCode: zod.string(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateCustomerItemMappingParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateCustomerItemMappingBody = zod.object({
+  customerId: zod.number(),
+  internalCode: zod.string(),
+  customerCode: zod.string(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateCustomerItemMappingResponse = zod.object({
+  id: zod.number(),
+  customerId: zod.number(),
+  internalCode: zod.string(),
+  customerCode: zod.string(),
+  description: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteCustomerItemMappingParams = zod.object({
   id: zod.coerce.number(),
 });
 

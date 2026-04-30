@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, and, gte, lte, type SQL } from "drizzle-orm";
 import { db, deliveriesTable, customersTable, productsTable } from "@workspace/db";
+import * as XLSX from "xlsx";
 import {
   CreateDeliveryBody,
   UpdateDeliveryParams,
@@ -167,6 +168,38 @@ router.delete("/deliveries/:id", async (req, res): Promise<void> => {
   }
   await db.delete(deliveriesTable).where(eq(deliveriesTable.id, p.data.id));
   res.sendStatus(204);
+});
+
+router.get("/deliveries/export", async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      id: deliveriesTable.id,
+      deliveryCode: deliveriesTable.code,
+      customerName: customersTable.name,
+      productName: productsTable.name,
+      quantity: deliveriesTable.quantity,
+      deliveryDate: deliveriesTable.deliveryDate,
+      status: deliveriesTable.status,
+    })
+    .from(deliveriesTable)
+    .leftJoin(customersTable, eq(deliveriesTable.customerId, customersTable.id))
+    .leftJoin(productsTable, eq(deliveriesTable.productId, productsTable.id))
+    .orderBy(deliveriesTable.id);
+  const data = rows.map((r) => ({
+    "Mã phiếu giao": r.deliveryCode,
+    "Khách hàng": r.customerName ?? "",
+    "Sản phẩm": r.productName ?? "",
+    "Số lượng": r.quantity,
+    "Ngày giao": r.deliveryDate ? new Date(r.deliveryDate).toLocaleDateString("vi-VN") : "",
+    "Trạng thái": r.status,
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Giao hàng");
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="giao-hang.xlsx"');
+  res.send(buf);
 });
 
 export default router;
