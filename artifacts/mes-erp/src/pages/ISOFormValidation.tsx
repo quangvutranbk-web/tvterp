@@ -172,7 +172,7 @@ export function ISOFormValidation() {
       {/* Factory Header */}
       <div className="bg-gray-800 text-white px-4 py-2.5 flex items-center gap-2">
         <Factory className="h-4 w-4 text-gray-300" />
-        <span className="text-xs text-gray-300 font-medium tracking-wide uppercase">Xác thực biểu mẫu ISO — MES/ERP Nhà máy</span>
+        <span className="text-xs text-gray-300 font-medium tracking-wide uppercase">Xác thực biểu mẫu ISO — TVT ERP</span>
       </div>
 
       <div className="max-w-sm mx-auto pb-8">

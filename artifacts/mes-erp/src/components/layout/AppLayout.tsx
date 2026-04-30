@@ -49,7 +49,7 @@ const navStructure: NavEntry[] = [
   },
   {
     type: "group", group: {
-      label: "Sản xuất & MES", icon: Factory, items: [
+      label: "Sản xuất", icon: Factory, items: [
         { href: "/products", label: "Sản phẩm & BOM", icon: Package },
         { href: "/machines", label: "Máy ép", icon: Cpu },
         { href: "/molds", label: "Khuôn", icon: Box },
@@ -260,9 +260,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen bg-secondary/30">
       <aside className="w-60 flex-shrink-0 flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-lg z-10">
-        <div className="h-14 flex items-center px-4 font-bold text-base border-b border-sidebar-border/50 text-sidebar-primary-foreground gap-2 shrink-0">
-          <Factory className="h-5 w-5 text-primary shrink-0" />
-          <span className="truncate">MES/ERP Nhà Máy</span>
+        <div className="h-14 flex items-center px-3 font-bold text-base border-b border-sidebar-border/50 text-sidebar-primary-foreground gap-2.5 shrink-0">
+          <img src="/tvt-logo.png" alt="TVT ERP" className="h-8 w-8 object-contain rounded shrink-0" />
+          <span className="truncate tracking-tight">TVT ERP</span>
         </div>
         <div className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5 scrollbar-thin">
           {navStructure.map((entry, i) =>

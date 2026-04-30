@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Factory, Lock, User } from "lucide-react";
+import { Lock, User } from "lucide-react";
 import { useLogin, useGetMe } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,11 +70,11 @@ export function Login() {
           <div className="bg-sidebar p-6 text-center border-b border-sidebar-border relative overflow-hidden">
             <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.05)_50%,transparent_75%)] bg-[length:250%_250%] animate-[shimmer_5s_infinite]" />
             <div className="relative z-10 flex flex-col items-center">
-              <div className="h-16 w-16 bg-primary/20 rounded-xl flex items-center justify-center mb-4 ring-1 ring-primary/50">
-                <Factory className="h-8 w-8 text-primary" />
+              <div className="h-20 w-20 rounded-xl flex items-center justify-center mb-4 overflow-hidden bg-white/10 ring-1 ring-white/20 p-1">
+                <img src="/tvt-logo.png" alt="TVT ERP" className="w-full h-full object-contain" />
               </div>
-              <h1 className="text-2xl font-bold text-sidebar-primary-foreground tracking-tight">MES/ERP SYSTEM</h1>
-              <p className="text-sidebar-foreground/70 text-sm mt-1">Quản lý Nhà Máy Ép Nhựa</p>
+              <h1 className="text-2xl font-bold text-sidebar-primary-foreground tracking-tight">TVT ERP</h1>
+              <p className="text-sidebar-foreground/70 text-sm mt-1">Hệ thống quản lý sản xuất & vận hành</p>
             </div>
           </div>
           
@@ -134,6 +134,9 @@ export function Login() {
             <div className="mt-8 text-center text-xs text-muted-foreground font-mono">
               Demo credentials: <span className="text-foreground">admin</span> / <span className="text-foreground">admin123</span>
             </div>
+          </div>
+          <div className="px-8 py-3 bg-muted/30 border-t border-border text-center text-xs text-muted-foreground">
+            © TVT ERP – Thiên Việt Thanh
           </div>
         </div>
       </div>
