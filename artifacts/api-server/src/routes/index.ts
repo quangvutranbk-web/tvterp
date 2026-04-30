@@ -13,6 +13,10 @@ import productionOrdersRouter from "./productionOrders";
 import inventoryRouter from "./inventory";
 import deliveriesRouter from "./deliveries";
 import receivablesRouter from "./receivables";
+import suppliersRouter from "./suppliers";
+import purchaseOrdersRouter from "./purchaseOrders";
+import qualityControlRouter from "./qualityControl";
+import maintenanceRouter from "./maintenance";
 
 const router: IRouter = Router();
 
@@ -30,5 +34,9 @@ router.use(productionOrdersRouter);
 router.use(inventoryRouter);
 router.use(deliveriesRouter);
 router.use(receivablesRouter);
+router.use(suppliersRouter);
+router.use(purchaseOrdersRouter);
+router.use(qualityControlRouter);
+router.use(maintenanceRouter);
 
 export default router;

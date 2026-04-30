@@ -21,6 +21,11 @@ import { Inventory } from "@/pages/Inventory";
 import { Deliveries } from "@/pages/Deliveries";
 import { Receivables } from "@/pages/Receivables";
 import { Barcode } from "@/pages/Barcode";
+import { Suppliers } from "@/pages/Suppliers";
+import { PurchaseOrders } from "@/pages/PurchaseOrders";
+import { QualityControl } from "@/pages/QualityControl";
+import { Maintenance } from "@/pages/Maintenance";
+import { Reports } from "@/pages/Reports";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,6 +48,8 @@ function App() {
                 <Switch>
                   <Route path="/" component={Dashboard} />
                   <Route path="/customer-orders" component={CustomerOrders} />
+                  <Route path="/suppliers" component={Suppliers} />
+                  <Route path="/purchase-orders" component={PurchaseOrders} />
                   <Route path="/products" component={Products} />
                   <Route path="/materials" component={Materials} />
                   <Route path="/machines" component={Machines} />
@@ -51,11 +58,14 @@ function App() {
                   <Route path="/production-orders" component={ProductionOrders} />
                   <Route path="/production-planning" component={ProductionPlanning} />
                   <Route path="/gantt" component={Gantt} />
+                  <Route path="/quality-control" component={QualityControl} />
+                  <Route path="/maintenance" component={Maintenance} />
                   <Route path="/workers" component={Workers} />
                   <Route path="/inventory" component={Inventory} />
                   <Route path="/deliveries" component={Deliveries} />
                   <Route path="/receivables" component={Receivables} />
                   <Route path="/barcode" component={Barcode} />
+                  <Route path="/reports" component={Reports} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

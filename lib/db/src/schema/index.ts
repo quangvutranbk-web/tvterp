@@ -10,3 +10,7 @@ export * from "./productionOrders";
 export * from "./deliveries";
 export * from "./receivables";
 export * from "./machineRuntime";
+export * from "./suppliers";
+export * from "./purchaseOrders";
+export * from "./qualityControl";
+export * from "./maintenance";

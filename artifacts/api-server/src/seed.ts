@@ -13,6 +13,12 @@ import {
   deliveriesTable,
   receivablesTable,
   machineRuntimeTable,
+  suppliersTable,
+  purchaseOrdersTable,
+  purchaseOrderItemsTable,
+  qualityInspectionsTable,
+  defectsTable,
+  maintenanceLogsTable,
 } from "@workspace/db";
 import { sql } from "drizzle-orm";
 
@@ -345,6 +351,173 @@ export async function seedIfEmpty(): Promise<void> {
       issueDate: day(-45),
       dueDate: day(-15),
       status: "overdue",
+    },
+  ]);
+
+  // SUPPLIERS
+  const suppliers = await db.insert(suppliersTable).values([
+    { code: "NCC001", name: "Công ty TNHH Nguyên liệu Nhựa Việt", contact: "Nguyễn Thanh Tùng", phone: "0901111222", email: "viet-plastic@ncc.vn", address: "KCN Long Bình, Đồng Nai", taxCode: "0300123456", paymentTerms: "Net 30", creditLimit: "500000000", notes: "Nhà cung cấp hạt nhựa chính" },
+    { code: "NCC002", name: "Công ty CP Hóa chất Minh Phú", contact: "Trần Minh Phú", phone: "0912222333", email: "minhphu@hh.vn", address: "Quận Bình Chánh, TP.HCM", taxCode: "0300234567", paymentTerms: "Net 15", creditLimit: "200000000", notes: "Phụ liệu và màu sắc" },
+    { code: "NCC003", name: "Tập đoàn Polymers Asia", contact: "Lê Văn Thành", phone: "0923333444", email: "polymers-asia@pa.com", address: "KCN VSIP II, Bình Dương", taxCode: "0300345678", paymentTerms: "Net 45", creditLimit: "1000000000", notes: "Hạt nhựa PP, PE, ABS nhập khẩu" },
+    { code: "NCC004", name: "Công ty TNHH Phụ tùng máy Đức Thịnh", contact: "Phạm Đức Thịnh", phone: "0934444555", email: "ducthinh@pm.vn", address: "Quận Tân Bình, TP.HCM", taxCode: "0300456789", paymentTerms: "Net 30", creditLimit: "300000000", notes: "Phụ tùng máy ép, khuôn" },
+  ]).returning();
+
+  // PURCHASE ORDERS
+  const po1 = await db.insert(purchaseOrdersTable).values({
+    code: "PO-2026-0001",
+    supplierId: suppliers[0].id,
+    status: "confirmed",
+    orderDate: day(-10),
+    expectedDate: day(5),
+    totalAmount: "125000000",
+    notes: "Đặt hàng hạt nhựa PP tháng 5",
+    approvedBy: "admin",
+  }).returning();
+  await db.insert(purchaseOrderItemsTable).values([
+    { purchaseOrderId: po1[0].id, materialId: materials[0].id, quantity: "2000", unitPrice: "45000", receivedQty: "0" },
+    { purchaseOrderId: po1[0].id, materialId: materials[1].id, quantity: "500", unitPrice: "70000", receivedQty: "0" },
+  ]);
+
+  const po2 = await db.insert(purchaseOrdersTable).values({
+    code: "PO-2026-0002",
+    supplierId: suppliers[2].id,
+    status: "received",
+    orderDate: day(-30),
+    expectedDate: day(-15),
+    totalAmount: "86000000",
+    notes: "Đặt hàng nhựa ABS cao cấp",
+    approvedBy: "admin",
+  }).returning();
+  await db.insert(purchaseOrderItemsTable).values([
+    { purchaseOrderId: po2[0].id, materialId: materials[2].id, quantity: "800", unitPrice: "85000", receivedQty: "800" },
+    { purchaseOrderId: po2[0].id, materialId: materials[3].id, quantity: "200", unitPrice: "55000", receivedQty: "200" },
+  ]);
+
+  const po3 = await db.insert(purchaseOrdersTable).values({
+    code: "PO-2026-0003",
+    supplierId: suppliers[1].id,
+    status: "draft",
+    orderDate: day(-2),
+    expectedDate: day(15),
+    totalAmount: "18750000",
+    notes: "Mua màu và phụ gia",
+  }).returning();
+  await db.insert(purchaseOrderItemsTable).values([
+    { purchaseOrderId: po3[0].id, materialId: materials[4].id, quantity: "150", unitPrice: "125000", receivedQty: "0" },
+  ]);
+
+  // QUALITY INSPECTIONS
+  const qi1 = await db.insert(qualityInspectionsTable).values({
+    code: "QC-2026-0001",
+    type: "in_process",
+    productionOrderId: productionOrders[0].id,
+    productId: products[0].id,
+    inspectorId: workers[0].id,
+    inspectedQty: 500,
+    passedQty: 488,
+    failedQty: 12,
+    status: "approved",
+    notes: "Kiểm tra giữa ca sáng",
+    inspectedAt: day(-5),
+  }).returning();
+  await db.insert(defectsTable).values([
+    { inspectionId: qi1[0].id, defectType: "Bavia", quantity: 7, severity: "minor", description: "Bavia nhỏ ở rãnh cắt", actionTaken: "Điều chỉnh áp suất phun" },
+    { inspectionId: qi1[0].id, defectType: "Lõm", quantity: 5, severity: "major", description: "Vết lõm mặt A", actionTaken: "Kiểm tra nhiệt độ khuôn" },
+  ]);
+
+  const qi2 = await db.insert(qualityInspectionsTable).values({
+    code: "QC-2026-0002",
+    type: "final",
+    productionOrderId: productionOrders[1].id,
+    productId: products[1].id,
+    inspectorId: workers[1].id,
+    inspectedQty: 800,
+    passedQty: 792,
+    failedQty: 8,
+    status: "approved",
+    notes: "Kiểm tra cuối lô",
+    inspectedAt: day(-2),
+  }).returning();
+  await db.insert(defectsTable).values([
+    { inspectionId: qi2[0].id, defectType: "Màu không đều", quantity: 5, severity: "minor", description: "Đốm màu trên bề mặt", actionTaken: "Điều chỉnh tỷ lệ masterbatch" },
+    { inspectionId: qi2[0].id, defectType: "Nứt", quantity: 3, severity: "critical", description: "Nứt tế vi gần điểm phun", actionTaken: "Tăng nhiệt độ nhựa lên 5°C" },
+  ]);
+
+  const qi3 = await db.insert(qualityInspectionsTable).values({
+    code: "QC-2026-0003",
+    type: "incoming",
+    productionOrderId: null,
+    productId: null,
+    inspectorId: workers[2].id,
+    inspectedQty: 200,
+    passedQty: 198,
+    failedQty: 2,
+    status: "pending",
+    notes: "Kiểm tra nguyên liệu đầu vào lô PO-2026-0002",
+    inspectedAt: null,
+  }).returning();
+
+  // MAINTENANCE LOGS
+  await db.insert(maintenanceLogsTable).values([
+    {
+      machineId: machines[0].id,
+      moldId: null,
+      type: "preventive",
+      title: "Bảo dưỡng định kỳ máy M160-01",
+      description: "Thay dầu thủy lực, kiểm tra điện trở gia nhiệt, vệ sinh bộ phận kẹp khuôn",
+      performedBy: "Kỹ thuật Nguyễn Văn Hùng",
+      downtimeHours: 4,
+      status: "completed",
+      scheduledDate: day(-15),
+      completedDate: day(-14),
+    },
+    {
+      machineId: machines[1].id,
+      moldId: null,
+      type: "breakdown",
+      title: "Sửa chữa sự cố bơm thủy lực M260-01",
+      description: "Bơm thủy lực bị rỉ dầu, cần thay seal và kiểm tra áp suất",
+      performedBy: "Kỹ thuật Trần Thành Đạt",
+      downtimeHours: 8,
+      status: "completed",
+      scheduledDate: day(-7),
+      completedDate: day(-6),
+    },
+    {
+      machineId: null,
+      moldId: molds[0].id,
+      type: "preventive",
+      title: "Bảo dưỡng khuôn KH001 - Nắp hộp",
+      description: "Đánh bóng mặt khuôn, kiểm tra hệ thống làm mát, thay chốt lói",
+      performedBy: "Kỹ thuật Lê Quang Sáng",
+      downtimeHours: 6,
+      status: "completed",
+      scheduledDate: day(-20),
+      completedDate: day(-19),
+    },
+    {
+      machineId: machines[2].id,
+      moldId: null,
+      type: "preventive",
+      title: "Bảo dưỡng định kỳ máy M450-01",
+      description: "Kiểm tra toàn bộ hệ thống điện, thủy lực, cơ khí",
+      performedBy: "Kỹ thuật Nguyễn Văn Hùng",
+      downtimeHours: 6,
+      status: "open",
+      scheduledDate: day(5),
+      completedDate: null,
+    },
+    {
+      machineId: null,
+      moldId: molds[2].id,
+      type: "breakdown",
+      title: "Khắc phục nứt lõi khuôn KH003",
+      description: "Lõi khuôn bị nứt ở vị trí cavity 2, cần hàn đắp và gia công lại",
+      performedBy: "",
+      downtimeHours: 0,
+      status: "open",
+      scheduledDate: day(2),
+      completedDate: null,
     },
   ]);
 }

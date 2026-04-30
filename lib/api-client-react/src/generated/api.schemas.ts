@@ -416,6 +416,221 @@ export interface ReceivableInput {
   notes?: string | null;
 }
 
+export interface Supplier {
+  id: number;
+  code: string;
+  name: string;
+  /** @nullable */
+  contact?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  taxCode?: string | null;
+  /** @nullable */
+  paymentTerms?: string | null;
+  /** @nullable */
+  creditLimit?: number | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface SupplierInput {
+  code: string;
+  name: string;
+  /** @nullable */
+  contact?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  taxCode?: string | null;
+  /** @nullable */
+  paymentTerms?: string | null;
+  /** @nullable */
+  creditLimit?: number | null;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface PurchaseOrderItem {
+  id: number;
+  purchaseOrderId: number;
+  materialId: number;
+  materialCode: string;
+  materialName: string;
+  materialUnit: string;
+  quantity: number;
+  unitPrice: number;
+  receivedQty: number;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface PurchaseOrder {
+  id: number;
+  code: string;
+  supplierId: number;
+  supplierName: string;
+  status: string;
+  orderDate: string;
+  /** @nullable */
+  expectedDate?: string | null;
+  totalAmount: number;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  items: PurchaseOrderItem[];
+  createdAt: string;
+}
+
+export type PurchaseOrderInputItemsItem = {
+  materialId: number;
+  quantity: number;
+  unitPrice: number;
+  /** @nullable */
+  notes?: string | null;
+};
+
+export interface PurchaseOrderInput {
+  code: string;
+  supplierId: number;
+  status: string;
+  orderDate: string;
+  /** @nullable */
+  expectedDate?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  items: PurchaseOrderInputItemsItem[];
+}
+
+export interface Defect {
+  id: number;
+  inspectionId: number;
+  defectType: string;
+  quantity: number;
+  severity: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  actionTaken?: string | null;
+  createdAt: string;
+}
+
+export interface QualityInspection {
+  id: number;
+  code: string;
+  type: string;
+  /** @nullable */
+  productionOrderId?: number | null;
+  /** @nullable */
+  productionOrderCode?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  inspectorId?: number | null;
+  /** @nullable */
+  inspectorName?: string | null;
+  inspectedQty: number;
+  passedQty: number;
+  failedQty: number;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  inspectedAt?: string | null;
+  createdAt: string;
+  defects: Defect[];
+}
+
+export type QualityInspectionInputDefectsItem = {
+  defectType: string;
+  quantity: number;
+  severity: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  actionTaken?: string | null;
+};
+
+export interface QualityInspectionInput {
+  code: string;
+  type: string;
+  /** @nullable */
+  productionOrderId?: number | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  inspectorId?: number | null;
+  inspectedQty: number;
+  passedQty: number;
+  failedQty: number;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  inspectedAt?: string | null;
+  defects?: QualityInspectionInputDefectsItem[];
+}
+
+export interface MaintenanceLog {
+  id: number;
+  /** @nullable */
+  planId?: number | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  machineCode?: string | null;
+  /** @nullable */
+  machineName?: string | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  moldCode?: string | null;
+  type: string;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  performedBy?: string | null;
+  downtimeHours: number;
+  status: string;
+  /** @nullable */
+  scheduledDate?: string | null;
+  /** @nullable */
+  completedDate?: string | null;
+  createdAt: string;
+}
+
+export interface MaintenanceLogInput {
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  type: string;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  performedBy?: string | null;
+  downtimeHours?: number;
+  status: string;
+  /** @nullable */
+  scheduledDate?: string | null;
+  /** @nullable */
+  completedDate?: string | null;
+}
+
 export type ListCustomerOrdersParams = {
   customerId?: number;
   status?: string;

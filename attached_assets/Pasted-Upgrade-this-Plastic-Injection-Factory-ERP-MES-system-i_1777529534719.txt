@@ -1,0 +1,336 @@
+Upgrade this Plastic Injection Factory ERP/MES system into a more complete ERP platform inspired by SAP, Odoo, ERPNext, and modern MES/WMS systems.
+
+IMPORTANT:
+- Keep all current features.
+- Do not delete existing code.
+- Upgrade step by step.
+- Make sure the app runs without errors.
+- Vietnamese UI.
+- Use sample data for plastic injection manufacturing.
+- Prioritize working MVP before perfection.
+
+SYSTEM GOAL:
+Build an integrated ERP + MES + WMS + HRM + Finance + IoT dashboard for a plastic injection factory.
+
+MAIN MODULES TO ADD OR IMPROVE:
+
+1. MASTER DATA
+- Companies / multi-company
+- Customers
+- Suppliers
+- Products
+- Raw materials
+- Finished goods
+- BOM
+- Molds
+- Machines
+- Work centers
+- Warehouses
+- Locations
+- Units of measure
+- Defect types
+- Employees
+- Users and roles
+- Departments
+- Shifts
+- Cost centers
+
+2. CRM & SALES
+- Leads / opportunities
+- Customer RFQ
+- Quotation
+- Sales order
+- Customer PO tracking
+- Price history
+- Customer-specific product price
+- Sales pipeline
+- Order status
+- Delivery schedule
+- Partial delivery
+- Sales dashboard
+
+3. PURCHASING
+- Purchase request
+- Supplier quotation
+- Purchase order
+- Supplier price comparison
+- Lead time
+- MOQ
+- Purchase approval
+- Goods receipt
+- Supplier debt / payable tracking
+- Purchase dashboard
+
+4. INVENTORY / WMS
+- Raw material stock
+- Finished goods stock
+- Semi-finished stock
+- Lot / batch tracking
+- Barcode / QR code
+- Location management
+- FIFO / FEFO
+- Stock in
+- Stock out
+- Stock transfer
+- Stock adjustment
+- Minimum stock alert
+- Inventory valuation
+- Stock card per item
+- Warehouse dashboard
+
+5. MANUFACTURING / MRP
+- Production plan
+- Production order
+- Work order
+- Machine assignment
+- Mold assignment
+- Worker assignment
+- Material reservation
+- Material issue to production
+- Production output
+- OK quantity
+- NG quantity
+- Scrap quantity
+- Rework
+- Cycle time standard
+- Actual cycle time
+- Production progress
+- Production cost calculation
+- MRP material requirement planning
+
+6. PLANNING & SCHEDULING
+- Gantt chart by machine
+- Gantt chart by mold
+- Daily production schedule
+- Weekly production schedule
+- Capacity planning
+- Machine availability
+- Mold availability
+- Worker availability
+- Conflict warning
+- Late order warning
+- Auto-suggest production schedule
+
+7. KANBAN
+- Kanban board for production:
+  New order
+  Waiting material
+  Waiting mold
+  Waiting machine
+  Running
+  QC inspection
+  Finished goods warehouse
+  Ready for delivery
+  Delivered
+  Closed
+- Drag and drop status update
+- Visual color by urgency
+
+8. QUALITY CONTROL
+- Incoming QC
+- In-process QC
+- Final QC
+- Defect recording
+- NG reason
+- QC checklist
+- QC approval
+- Rework tracking
+- Scrap tracking
+- Customer complaint
+- CAPA / corrective action
+- Quality dashboard
+
+9. MAINTENANCE
+- Machine maintenance plan
+- Mold maintenance plan
+- Preventive maintenance
+- Breakdown maintenance
+- Maintenance history
+- Spare parts usage
+- Downtime tracking
+- Maintenance alert
+
+10. DELIVERY / LOGISTICS
+- Delivery order
+- Delivery note
+- Partial delivery
+- Driver assignment
+- Vehicle tracking placeholder
+- Customer delivery address
+- Delivery status
+- Proof of delivery placeholder
+- Delivery cost
+- Delivery dashboard
+
+11. FINANCE / ACCOUNTING BASIC
+- Accounts receivable
+- Accounts payable
+- Payment status
+- Overdue debt
+- Customer credit limit
+- Supplier payable
+- Revenue
+- Cost
+- Gross profit
+- Cash flow basic
+- Invoice tracking
+- Internal ledger vs tax ledger placeholder
+- Finance dashboard
+
+12. HRM / WORKER MANAGEMENT
+- Employee profile
+- Department
+- Shift
+- Attendance
+- Worker assignment to machine
+- Worker output by shift
+- Worker KPI
+- Overtime placeholder
+- Salary placeholder
+- HR dashboard
+
+13. REALTIME MACHINE DASHBOARD / IOT SIMULATION
+- Simulate machine status every 5 seconds
+- Running / stopped / maintenance / waiting material / waiting mold
+- Actual cycle time
+- Output counter
+- NG counter
+- OEE
+- Availability
+- Performance
+- Quality rate
+- Downtime reason
+- Big screen factory dashboard
+- Prepare structure for future PLC / MQTT / OPC UA API integration
+
+14. BARCODE / QR SYSTEM
+- Generate QR for raw materials
+- Generate QR for production orders
+- Generate QR for finished goods
+- Generate QR for molds
+- Generate QR for warehouse locations
+- Scan screen
+- After scan, show item details, lot, quantity, location, status
+- Batch print placeholder
+
+15. REPORTING & ANALYTICS
+- Sales report
+- Purchase report
+- Inventory report
+- Production report
+- Machine performance report
+- Worker KPI report
+- Quality report
+- Delivery report
+- Debt report
+- Profit report
+- Dashboard filters by date, customer, machine, product, department
+- Export CSV / Excel placeholder
+
+16. APPROVAL WORKFLOW
+- Quotation approval
+- Purchase approval
+- Production approval
+- Delivery approval
+- Payment approval
+- Role-based approval status
+- Audit log
+
+17. SECURITY & SYSTEM ADMIN
+- Login
+- Role-based access
+- Admin, Sale, Purchase, Warehouse, Production Manager, Worker, QC, Accounting, Director
+- User management
+- Activity log
+- System settings
+- Backup placeholder
+
+18. UI REQUIREMENTS
+- Professional ERP layout
+- Sidebar menu grouped by module
+- Dashboard cards
+- Data tables
+- Search
+- Filter
+- Detail view
+- Add / Edit / Delete
+- Status badges
+- Color warning:
+  Red = urgent / overdue / stopped
+  Yellow = warning / waiting
+  Green = normal / completed
+- Responsive layout
+
+19. DATABASE REQUIREMENTS
+Create or improve database tables:
+Companies
+Users
+Roles
+Customers
+Suppliers
+Products
+Materials
+BOM
+Molds
+Machines
+WorkCenters
+Warehouses
+WarehouseLocations
+SalesOrders
+SalesOrderItems
+Quotations
+PurchaseRequests
+PurchaseOrders
+PurchaseOrderItems
+InventoryTransactions
+StockLots
+ProductionPlans
+ProductionOrders
+WorkOrders
+WorkerAssignments
+ProductionOutputs
+QualityInspections
+Defects
+MaintenancePlans
+MaintenanceLogs
+Deliveries
+DeliveryItems
+Receivables
+Payables
+Payments
+Employees
+Shifts
+Attendance
+BarcodeRecords
+MachineRealtimeLogs
+AuditLogs
+
+20. DEMO DATA
+Create realistic sample data:
+- 3 customers
+- 5 products
+- 5 raw materials
+- 3 machines: 160T, 260T, 450T
+- 4 molds
+- 5 sales orders
+- 3 production orders
+- 3 purchase orders
+- 10 inventory transactions
+- 5 workers
+- 3 deliveries
+- receivables with overdue and not-yet-due status
+- realtime simulated machines
+
+21. CORE TEST FLOW
+Make sure this flow works:
+Customer RFQ → Quotation → Sales Order → Production Plan → Production Order → Material Issue → Machine Running → OK/NG Output → Finished Goods Stock → Delivery → Receivable → Payment Status.
+
+22. FINAL REQUIREMENT
+After upgrading:
+- Run the app
+- Fix all TypeScript/runtime/build errors
+- Ensure all main routes work
+- Ensure login works
+- Ensure dashboard renders
+- Ensure sample data appears
+- Do not stop until the MVP is usable.

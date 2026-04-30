@@ -1,45 +1,149 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
-  LayoutDashboard,
-  ShoppingCart,
-  Package,
-  Boxes,
-  Cpu,
-  Activity,
-  Box,
-  ClipboardList,
-  KanbanSquare,
-  BarChartHorizontal,
-  Users,
-  Warehouse,
-  Truck,
-  CreditCard,
-  QrCode,
-  LogOut,
-  Factory
+  LayoutDashboard, ShoppingCart, Package, Boxes, Cpu, Activity, Box,
+  ClipboardList, KanbanSquare, BarChartHorizontal, Users, Warehouse,
+  Truck, CreditCard, QrCode, LogOut, Factory, ChevronDown, ChevronRight,
+  Building2, ShoppingBag, ClipboardCheck, Wrench, BarChart3,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-const menuItems = [
-  { href: "/", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/customer-orders", label: "Đơn hàng KH", icon: ShoppingCart },
-  { href: "/products", label: "Sản phẩm & BOM", icon: Package },
-  { href: "/materials", label: "Nguyên liệu", icon: Boxes },
-  { href: "/machines", label: "Máy ép", icon: Cpu },
-  { href: "/machines/realtime", label: "Giám sát realtime", icon: Activity },
-  { href: "/molds", label: "Khuôn", icon: Box },
-  { href: "/production-orders", label: "Lệnh sản xuất", icon: ClipboardList },
-  { href: "/production-planning", label: "Kế hoạch (Kanban)", icon: KanbanSquare },
-  { href: "/gantt", label: "Gantt Máy", icon: BarChartHorizontal },
-  { href: "/workers", label: "Công nhân", icon: Users },
-  { href: "/inventory", label: "Kho", icon: Warehouse },
-  { href: "/deliveries", label: "Giao hàng", icon: Truck },
-  { href: "/receivables", label: "Công nợ", icon: CreditCard },
-  { href: "/barcode", label: "Mã vạch/QR", icon: QrCode },
+type MenuItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }> };
+type MenuGroup = { label: string; icon: React.ComponentType<{ className?: string }>; items: MenuItem[] };
+type NavEntry = { type: "item"; item: MenuItem } | { type: "group"; group: MenuGroup };
+
+const navStructure: NavEntry[] = [
+  { type: "item", item: { href: "/", label: "Tổng quan", icon: LayoutDashboard } },
+  {
+    type: "group", group: {
+      label: "CRM & Bán hàng", icon: ShoppingCart, items: [
+        { href: "/customer-orders", label: "Đơn hàng KH", icon: ShoppingCart },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Mua hàng", icon: ShoppingBag, items: [
+        { href: "/suppliers", label: "Nhà cung cấp", icon: Building2 },
+        { href: "/purchase-orders", label: "Đơn đặt hàng (PO)", icon: ClipboardList },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Kho & Vật tư", icon: Warehouse, items: [
+        { href: "/materials", label: "Nguyên liệu", icon: Boxes },
+        { href: "/inventory", label: "Kho hàng", icon: Warehouse },
+        { href: "/barcode", label: "Mã vạch / QR", icon: QrCode },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Sản xuất & MES", icon: Factory, items: [
+        { href: "/products", label: "Sản phẩm & BOM", icon: Package },
+        { href: "/machines", label: "Máy ép", icon: Cpu },
+        { href: "/molds", label: "Khuôn", icon: Box },
+        { href: "/production-orders", label: "Lệnh sản xuất", icon: ClipboardList },
+        { href: "/production-planning", label: "Kế hoạch (Kanban)", icon: KanbanSquare },
+        { href: "/gantt", label: "Sơ đồ Gantt", icon: BarChartHorizontal },
+        { href: "/machines/realtime", label: "Giám sát Realtime", icon: Activity },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Chất lượng (QC)", icon: ClipboardCheck, items: [
+        { href: "/quality-control", label: "Kiểm soát QC", icon: ClipboardCheck },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Bảo trì", icon: Wrench, items: [
+        { href: "/maintenance", label: "Bảo trì máy & khuôn", icon: Wrench },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Logistics", icon: Truck, items: [
+        { href: "/deliveries", label: "Giao hàng", icon: Truck },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Tài chính", icon: CreditCard, items: [
+        { href: "/receivables", label: "Công nợ", icon: CreditCard },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Nhân sự (HRM)", icon: Users, items: [
+        { href: "/workers", label: "Công nhân", icon: Users },
+      ]
+    }
+  },
+  { type: "item", item: { href: "/reports", label: "Báo cáo & Thống kê", icon: BarChart3 } },
 ];
+
+function getAllItems(): MenuItem[] {
+  return navStructure.flatMap((e) => e.type === "item" ? [e.item] : e.group.items);
+}
+
+function isGroupActive(group: MenuGroup, location: string) {
+  return group.items.some((i) => location === i.href || location.startsWith(i.href + "/"));
+}
+
+function NavItem({ item, location }: { item: MenuItem; location: string }) {
+  const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href + "/"));
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      className={cn(
+        "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors relative group",
+        isActive
+          ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+      )}
+    >
+      {isActive && <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-white/60 rounded-r" />}
+      <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-accent-foreground")} />
+      <span className="truncate">{item.label}</span>
+    </Link>
+  );
+}
+
+function NavGroup({ group, location }: { group: MenuGroup; location: string }) {
+  const active = isGroupActive(group, location);
+  const [open, setOpen] = useState(active);
+  const Icon = group.icon;
+  return (
+    <div>
+      <button
+        onClick={() => setOpen(!open)}
+        className={cn(
+          "w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors mb-0.5",
+          active ? "text-sidebar-primary-foreground bg-sidebar-primary/20" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0 text-sidebar-foreground/50" />
+        <span className="flex-1 text-left truncate">{group.label}</span>
+        {open ? <ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/40" /> : <ChevronRight className="h-3.5 w-3.5 text-sidebar-foreground/40" />}
+      </button>
+      {open && (
+        <div className="ml-3 pl-2 border-l border-sidebar-border/40 space-y-0.5 mb-1">
+          {group.items.map((item) => <NavItem key={item.href} item={item} location={location} />)}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -65,67 +169,48 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     try {
       await logout.mutateAsync();
       setLocation("/login");
-    } catch (e) {
+    } catch {
       toast({ title: "Lỗi", description: "Đăng xuất thất bại", variant: "destructive" });
     }
   };
 
+  const currentLabel = getAllItems().find((i) => location === i.href || (i.href !== "/" && location.startsWith(i.href + "/")))?.label || "Trang chủ";
+
   return (
     <div className="flex h-screen bg-secondary/30">
-      <aside className="w-64 flex-shrink-0 flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-lg z-10">
-        <div className="h-14 flex items-center px-4 font-bold text-lg border-b border-sidebar-border/50 text-sidebar-primary-foreground gap-2">
-          <Factory className="h-6 w-6 text-primary" />
-          <span>MES/ERP Nhà Máy</span>
+      <aside className="w-60 flex-shrink-0 flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-lg z-10">
+        <div className="h-14 flex items-center px-4 font-bold text-base border-b border-sidebar-border/50 text-sidebar-primary-foreground gap-2 shrink-0">
+          <Factory className="h-5 w-5 text-primary shrink-0" />
+          <span className="truncate">MES/ERP Nhà Máy</span>
         </div>
-        <div className="flex-1 overflow-y-auto py-4 scrollbar-thin">
-          <nav className="space-y-1 px-2">
-            {menuItems.map((item) => {
-              const isActive = location === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors relative group overflow-hidden",
-                    isActive
-                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                  )}
-                >
-                  <Icon className={cn("h-5 w-5", isActive ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-accent-foreground")} />
-                  {item.label}
-                  {isActive && (
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-white rounded-r-md" />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+        <div className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5 scrollbar-thin">
+          {navStructure.map((entry, i) =>
+            entry.type === "item"
+              ? <NavItem key={i} item={entry.item} location={location} />
+              : <NavGroup key={i} group={entry.group} location={location} />
+          )}
         </div>
-        <div className="p-4 border-t border-sidebar-border/50 bg-sidebar-accent/10">
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col overflow-hidden">
+        <div className="p-3 border-t border-sidebar-border/50 bg-sidebar-accent/10 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col overflow-hidden min-w-0">
               <span className="text-sm font-medium truncate text-sidebar-foreground">{user.fullName}</span>
-              <span className="text-xs text-sidebar-foreground/50 truncate">@{user.username} ({user.role})</span>
+              <span className="text-xs text-sidebar-foreground/50 truncate">@{user.username} · {user.role}</span>
             </div>
             <button
               onClick={handleLogout}
-              className="p-2 text-sidebar-foreground/50 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent rounded-md transition-colors"
+              className="p-1.5 text-sidebar-foreground/50 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent rounded-md transition-colors shrink-0"
               title="Đăng xuất"
             >
-              <LogOut className="h-5 w-5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
       </aside>
       <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-14 flex items-center justify-between px-6 bg-card border-b border-border shadow-sm z-0">
-          <h1 className="text-lg font-semibold text-foreground">
-            {menuItems.find(i => i.href === location)?.label || "Trang chủ"}
-          </h1>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground">{new Date().toLocaleDateString('vi-VN')}</span>
+        <header className="h-14 flex items-center justify-between px-6 bg-card border-b border-border shadow-sm z-0 shrink-0">
+          <h1 className="text-lg font-semibold text-foreground truncate">{currentLabel}</h1>
+          <div className="flex items-center gap-4 shrink-0">
+            <span className="text-sm text-muted-foreground">{new Date().toLocaleDateString("vi-VN", { weekday: "short", year: "numeric", month: "2-digit", day: "2-digit" })}</span>
           </div>
         </header>
         <div className="flex-1 overflow-auto p-6">

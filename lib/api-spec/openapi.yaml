@@ -22,6 +22,10 @@ tags:
   - name: inventory
   - name: deliveries
   - name: receivables
+  - name: suppliers
+  - name: purchaseOrders
+  - name: qualityControl
+  - name: maintenance
 paths:
   /healthz:
     get:
@@ -755,6 +759,246 @@ paths:
       responses:
         "204": { description: No content }
 
+  /suppliers:
+    get:
+      operationId: listSuppliers
+      tags: [suppliers]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Supplier" } }
+    post:
+      operationId: createSupplier
+      tags: [suppliers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupplierInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Supplier" }
+  /suppliers/{id}:
+    get:
+      operationId: getSupplier
+      tags: [suppliers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Supplier" }
+    put:
+      operationId: updateSupplier
+      tags: [suppliers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupplierInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Supplier" }
+    delete:
+      operationId: deleteSupplier
+      tags: [suppliers]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /purchase-orders:
+    get:
+      operationId: listPurchaseOrders
+      tags: [purchaseOrders]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/PurchaseOrder" } }
+    post:
+      operationId: createPurchaseOrder
+      tags: [purchaseOrders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PurchaseOrderInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PurchaseOrder" }
+  /purchase-orders/{id}:
+    get:
+      operationId: getPurchaseOrder
+      tags: [purchaseOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PurchaseOrder" }
+    put:
+      operationId: updatePurchaseOrder
+      tags: [purchaseOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PurchaseOrderInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PurchaseOrder" }
+    delete:
+      operationId: deletePurchaseOrder
+      tags: [purchaseOrders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /quality-inspections:
+    get:
+      operationId: listQualityInspections
+      tags: [qualityControl]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/QualityInspection" } }
+    post:
+      operationId: createQualityInspection
+      tags: [qualityControl]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QualityInspectionInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QualityInspection" }
+  /quality-inspections/{id}:
+    get:
+      operationId: getQualityInspection
+      tags: [qualityControl]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QualityInspection" }
+    put:
+      operationId: updateQualityInspection
+      tags: [qualityControl]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QualityInspectionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QualityInspection" }
+    delete:
+      operationId: deleteQualityInspection
+      tags: [qualityControl]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /maintenance-logs:
+    get:
+      operationId: listMaintenanceLogs
+      tags: [maintenance]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/MaintenanceLog" } }
+    post:
+      operationId: createMaintenanceLog
+      tags: [maintenance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaintenanceLogInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaintenanceLog" }
+  /maintenance-logs/{id}:
+    get:
+      operationId: getMaintenanceLog
+      tags: [maintenance]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaintenanceLog" }
+    put:
+      operationId: updateMaintenanceLog
+      tags: [maintenance]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaintenanceLogInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaintenanceLog" }
+    delete:
+      operationId: deleteMaintenanceLog
+      tags: [maintenance]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
 components:
   schemas:
     HealthStatus:
@@ -1231,3 +1475,182 @@ components:
         status: { type: string }
         notes: { type: ["string", "null"] }
       required: [invoiceNumber, customerId, amount, paidAmount, issueDate, dueDate, status]
+
+    Supplier:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        contact: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        taxCode: { type: ["string", "null"] }
+        paymentTerms: { type: ["string", "null"] }
+        creditLimit: { type: ["number", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, createdAt]
+    SupplierInput:
+      type: object
+      properties:
+        code: { type: string }
+        name: { type: string }
+        contact: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        taxCode: { type: ["string", "null"] }
+        paymentTerms: { type: ["string", "null"] }
+        creditLimit: { type: ["number", "null"] }
+        notes: { type: ["string", "null"] }
+      required: [code, name]
+
+    PurchaseOrderItem:
+      type: object
+      properties:
+        id: { type: integer }
+        purchaseOrderId: { type: integer }
+        materialId: { type: integer }
+        materialCode: { type: string }
+        materialName: { type: string }
+        materialUnit: { type: string }
+        quantity: { type: number }
+        unitPrice: { type: number }
+        receivedQty: { type: number }
+        notes: { type: ["string", "null"] }
+      required: [id, purchaseOrderId, materialId, materialCode, materialName, materialUnit, quantity, unitPrice, receivedQty]
+    PurchaseOrder:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        supplierId: { type: integer }
+        supplierName: { type: string }
+        status: { type: string }
+        orderDate: { type: string, format: date-time }
+        expectedDate: { type: ["string", "null"], format: date-time }
+        totalAmount: { type: number }
+        notes: { type: ["string", "null"] }
+        approvedBy: { type: ["string", "null"] }
+        items: { type: array, items: { $ref: "#/components/schemas/PurchaseOrderItem" } }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, supplierId, supplierName, status, orderDate, totalAmount, items, createdAt]
+    PurchaseOrderInput:
+      type: object
+      properties:
+        code: { type: string }
+        supplierId: { type: integer }
+        status: { type: string }
+        orderDate: { type: string, format: date-time }
+        expectedDate: { type: ["string", "null"], format: date-time }
+        notes: { type: ["string", "null"] }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              materialId: { type: integer }
+              quantity: { type: number }
+              unitPrice: { type: number }
+              notes: { type: ["string", "null"] }
+            required: [materialId, quantity, unitPrice]
+      required: [code, supplierId, status, orderDate, items]
+
+    QualityInspection:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        type: { type: string }
+        productionOrderId: { type: ["integer", "null"] }
+        productionOrderCode: { type: ["string", "null"] }
+        productId: { type: ["integer", "null"] }
+        productName: { type: ["string", "null"] }
+        inspectorId: { type: ["integer", "null"] }
+        inspectorName: { type: ["string", "null"] }
+        inspectedQty: { type: integer }
+        passedQty: { type: integer }
+        failedQty: { type: integer }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+        inspectedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        defects:
+          type: array
+          items: { $ref: "#/components/schemas/Defect" }
+      required: [id, code, type, inspectedQty, passedQty, failedQty, status, createdAt, defects]
+    Defect:
+      type: object
+      properties:
+        id: { type: integer }
+        inspectionId: { type: integer }
+        defectType: { type: string }
+        quantity: { type: integer }
+        severity: { type: string }
+        description: { type: ["string", "null"] }
+        actionTaken: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, inspectionId, defectType, quantity, severity, createdAt]
+    QualityInspectionInput:
+      type: object
+      properties:
+        code: { type: string }
+        type: { type: string }
+        productionOrderId: { type: ["integer", "null"] }
+        productId: { type: ["integer", "null"] }
+        inspectorId: { type: ["integer", "null"] }
+        inspectedQty: { type: integer }
+        passedQty: { type: integer }
+        failedQty: { type: integer }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+        inspectedAt: { type: ["string", "null"], format: date-time }
+        defects:
+          type: array
+          items:
+            type: object
+            properties:
+              defectType: { type: string }
+              quantity: { type: integer }
+              severity: { type: string }
+              description: { type: ["string", "null"] }
+              actionTaken: { type: ["string", "null"] }
+            required: [defectType, quantity, severity]
+      required: [code, type, inspectedQty, passedQty, failedQty, status]
+
+    MaintenanceLog:
+      type: object
+      properties:
+        id: { type: integer }
+        planId: { type: ["integer", "null"] }
+        machineId: { type: ["integer", "null"] }
+        machineCode: { type: ["string", "null"] }
+        machineName: { type: ["string", "null"] }
+        moldId: { type: ["integer", "null"] }
+        moldCode: { type: ["string", "null"] }
+        type: { type: string }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        performedBy: { type: ["string", "null"] }
+        downtimeHours: { type: integer }
+        status: { type: string }
+        scheduledDate: { type: ["string", "null"], format: date-time }
+        completedDate: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, type, title, downtimeHours, status, createdAt]
+    MaintenanceLogInput:
+      type: object
+      properties:
+        machineId: { type: ["integer", "null"] }
+        moldId: { type: ["integer", "null"] }
+        type: { type: string }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        performedBy: { type: ["string", "null"] }
+        downtimeHours: { type: integer }
+        status: { type: string }
+        scheduledDate: { type: ["string", "null"], format: date-time }
+        completedDate: { type: ["string", "null"], format: date-time }
+      required: [type, title, status]
