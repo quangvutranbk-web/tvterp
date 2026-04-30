@@ -233,6 +233,12 @@ export interface Machine {
   status: string;
   /** @nullable */
   location?: string | null;
+  purchasePrice: number;
+  /** @nullable */
+  purchaseDate?: string | null;
+  usefulLifeYears: number;
+  depreciationMethod: string;
+  costPerHour: number;
   createdAt: string;
 }
 
@@ -243,6 +249,12 @@ export interface MachineInput {
   status: string;
   /** @nullable */
   location?: string | null;
+  purchasePrice?: number;
+  /** @nullable */
+  purchaseDate?: string | null;
+  usefulLifeYears?: number;
+  depreciationMethod?: string;
+  costPerHour?: number;
 }
 
 export interface MachineRealtime {
@@ -957,6 +969,110 @@ export interface MrpRow {
   status: string;
 }
 
+export interface MachineLoan {
+  id: number;
+  machineId: number;
+  totalLoan: number;
+  monthlyPayment: number;
+  interestRate: number;
+  remainingBalance: number;
+  startDate: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface MachineLoanInput {
+  machineId: number;
+  totalLoan: number;
+  monthlyPayment: number;
+  interestRate: number;
+  remainingBalance: number;
+  startDate: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface CostConfig {
+  id: number;
+  laborCostPerHour: number;
+  overheadPercent: number;
+  workingHoursPerMonth: number;
+  updatedAt: string;
+}
+
+export interface CostConfigInput {
+  laborCostPerHour: number;
+  overheadPercent: number;
+  workingHoursPerMonth: number;
+}
+
+export interface ProfitLossOrderRow {
+  productionOrderId: number;
+  productionCode: string;
+  /** @nullable */
+  customerOrderId?: number | null;
+  /** @nullable */
+  poNumber?: string | null;
+  productId: number;
+  productName: string;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  machineName?: string | null;
+  okQty: number;
+  revenue: number;
+  materialCost: number;
+  laborCost: number;
+  machineCost: number;
+  depreciationCost: number;
+  financingCost: number;
+  overheadCost: number;
+  totalCost: number;
+  profit: number;
+  profitMargin: number;
+  month: string;
+}
+
+export interface MonthlyTrend {
+  month: string;
+  revenue: number;
+  cost: number;
+  profit: number;
+}
+
+export interface ProductProfitRow {
+  productId: number;
+  productName: string;
+  revenue: number;
+  totalCost: number;
+  profit: number;
+  profitMargin: number;
+}
+
+export interface MachineCostRow {
+  machineId: number;
+  machineName: string;
+  totalCost: number;
+  depreciationCost: number;
+  financingCost: number;
+}
+
+export type ProfitLossReportSummary = {
+  totalRevenue: number;
+  totalCost: number;
+  totalProfit: number;
+  profitMargin: number;
+};
+
+export interface ProfitLossReport {
+  summary: ProfitLossReportSummary;
+  orders: ProfitLossOrderRow[];
+  byProduct: ProductProfitRow[];
+  byMachine: MachineCostRow[];
+  monthlyTrend: MonthlyTrend[];
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -997,4 +1113,8 @@ export type ListLabelRecordsParams = {
 
 export type ListMaterialReceivingsParams = {
   materialId?: number;
+};
+
+export type GetProfitLossParams = {
+  period?: string;
 };

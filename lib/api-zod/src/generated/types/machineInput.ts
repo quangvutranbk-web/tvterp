@@ -13,4 +13,10 @@ export interface MachineInput {
   status: string;
   /** @nullable */
   location?: string | null;
+  purchasePrice?: number;
+  /** @nullable */
+  purchaseDate?: Date | null;
+  usefulLifeYears?: number;
+  depreciationMethod?: string;
+  costPerHour?: number;
 }

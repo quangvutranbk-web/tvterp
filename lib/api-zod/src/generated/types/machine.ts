@@ -14,5 +14,11 @@ export interface Machine {
   status: string;
   /** @nullable */
   location?: string | null;
+  purchasePrice: number;
+  /** @nullable */
+  purchaseDate?: Date | null;
+  usefulLifeYears: number;
+  depreciationMethod: string;
+  costPerHour: number;
   createdAt: Date;
 }

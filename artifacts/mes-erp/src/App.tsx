@@ -35,6 +35,9 @@ import { LabelScan } from "@/pages/LabelScan";
 import { MRPPlanning } from "@/pages/MRPPlanning";
 import { Recycling } from "@/pages/Recycling";
 import { MaterialReceiving } from "@/pages/MaterialReceiving";
+import { MachineLoanManagement } from "@/pages/MachineLoanManagement";
+import { CostConfig } from "@/pages/CostConfig";
+import { ProfitLossPage } from "@/pages/ProfitLossPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -83,6 +86,9 @@ function App() {
                   <Route path="/material-receiving" component={MaterialReceiving} />
                   <Route path="/mrp-planning" component={MRPPlanning} />
                   <Route path="/recycling" component={Recycling} />
+                  <Route path="/machine-loans" component={MachineLoanManagement} />
+                  <Route path="/cost-config" component={CostConfig} />
+                  <Route path="/profit-loss" component={ProfitLossPage} />
                   <Route path="/reports" component={Reports} />
                   <Route component={NotFound} />
                 </Switch>

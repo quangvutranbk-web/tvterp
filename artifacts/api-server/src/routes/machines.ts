@@ -24,13 +24,21 @@ router.get("/machines", async (_req, res): Promise<void> => {
   res.json(ListMachinesResponse.parse(rows));
 });
 
+function toMachineRow(data: { code?: string; name?: string; tonnage?: number; status?: string; location?: string | null; purchasePrice?: number; purchaseDate?: Date | string | null; usefulLifeYears?: number; depreciationMethod?: string; costPerHour?: number }) {
+  return {
+    ...data,
+    purchasePrice: data.purchasePrice !== undefined ? String(data.purchasePrice) : undefined,
+    costPerHour: data.costPerHour !== undefined ? String(data.costPerHour) : undefined,
+  };
+}
+
 router.post("/machines", async (req, res): Promise<void> => {
   const parsed = CreateMachineBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [row] = await db.insert(machinesTable).values(parsed.data).returning();
+  const [row] = await db.insert(machinesTable).values(toMachineRow(parsed.data) as any).returning();
   await db
     .insert(machineRuntimeTable)
     .values({ machineId: row.id, status: row.status })
@@ -51,7 +59,7 @@ router.patch("/machines/:id", async (req, res): Promise<void> => {
   }
   const [row] = await db
     .update(machinesTable)
-    .set(body.data)
+    .set(toMachineRow(body.data) as any)
     .where(eq(machinesTable.id, params.data.id))
     .returning();
   if (!row) {

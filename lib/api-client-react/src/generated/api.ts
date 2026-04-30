@@ -20,6 +20,8 @@ import type {
   ActivityItem,
   AuthUser,
   BomInput,
+  CostConfig,
+  CostConfigInput,
   Customer,
   CustomerInput,
   CustomerItemMapping,
@@ -31,6 +33,7 @@ import type {
   DeliveryInput,
   Error,
   FinishedInventoryItem,
+  GetProfitLossParams,
   HealthStatus,
   ISOForm,
   ISOFormInput,
@@ -53,6 +56,8 @@ import type {
   LoginCredentials,
   Machine,
   MachineInput,
+  MachineLoan,
+  MachineLoanInput,
   MachineProductionStat,
   MachineRealtime,
   MaintenanceLog,
@@ -72,6 +77,7 @@ import type {
   ProductInput,
   ProductionOrder,
   ProductionOrderInput,
+  ProfitLossReport,
   PurchaseOrder,
   PurchaseOrderInput,
   QualityInspection,
@@ -8418,6 +8424,548 @@ export function useGetMrp<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetMrpQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getListMachineLoansUrl = () => {
+  return `/api/machine-loans`;
+};
+
+export const listMachineLoans = async (
+  options?: RequestInit,
+): Promise<MachineLoan[]> => {
+  return customFetch<MachineLoan[]>(getListMachineLoansUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListMachineLoansQueryKey = () => {
+  return [`/api/machine-loans`] as const;
+};
+
+export const getListMachineLoansQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMachineLoans>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMachineLoans>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMachineLoansQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMachineLoans>>
+  > = ({ signal }) => listMachineLoans({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMachineLoans>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMachineLoansQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMachineLoans>>
+>;
+export type ListMachineLoansQueryError = ErrorType<unknown>;
+
+export function useListMachineLoans<
+  TData = Awaited<ReturnType<typeof listMachineLoans>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMachineLoans>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMachineLoansQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateMachineLoanUrl = () => {
+  return `/api/machine-loans`;
+};
+
+export const createMachineLoan = async (
+  machineLoanInput: MachineLoanInput,
+  options?: RequestInit,
+): Promise<MachineLoan> => {
+  return customFetch<MachineLoan>(getCreateMachineLoanUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(machineLoanInput),
+  });
+};
+
+export const getCreateMachineLoanMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMachineLoan>>,
+    TError,
+    { data: BodyType<MachineLoanInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createMachineLoan>>,
+  TError,
+  { data: BodyType<MachineLoanInput> },
+  TContext
+> => {
+  const mutationKey = ["createMachineLoan"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createMachineLoan>>,
+    { data: BodyType<MachineLoanInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createMachineLoan(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateMachineLoanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createMachineLoan>>
+>;
+export type CreateMachineLoanMutationBody = BodyType<MachineLoanInput>;
+export type CreateMachineLoanMutationError = ErrorType<unknown>;
+
+export const useCreateMachineLoan = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMachineLoan>>,
+    TError,
+    { data: BodyType<MachineLoanInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createMachineLoan>>,
+  TError,
+  { data: BodyType<MachineLoanInput> },
+  TContext
+> => {
+  return useMutation(getCreateMachineLoanMutationOptions(options));
+};
+
+export const getUpdateMachineLoanUrl = (id: number) => {
+  return `/api/machine-loans/${id}`;
+};
+
+export const updateMachineLoan = async (
+  id: number,
+  machineLoanInput: MachineLoanInput,
+  options?: RequestInit,
+): Promise<MachineLoan> => {
+  return customFetch<MachineLoan>(getUpdateMachineLoanUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(machineLoanInput),
+  });
+};
+
+export const getUpdateMachineLoanMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMachineLoan>>,
+    TError,
+    { id: number; data: BodyType<MachineLoanInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMachineLoan>>,
+  TError,
+  { id: number; data: BodyType<MachineLoanInput> },
+  TContext
+> => {
+  const mutationKey = ["updateMachineLoan"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMachineLoan>>,
+    { id: number; data: BodyType<MachineLoanInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateMachineLoan(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMachineLoanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMachineLoan>>
+>;
+export type UpdateMachineLoanMutationBody = BodyType<MachineLoanInput>;
+export type UpdateMachineLoanMutationError = ErrorType<unknown>;
+
+export const useUpdateMachineLoan = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMachineLoan>>,
+    TError,
+    { id: number; data: BodyType<MachineLoanInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateMachineLoan>>,
+  TError,
+  { id: number; data: BodyType<MachineLoanInput> },
+  TContext
+> => {
+  return useMutation(getUpdateMachineLoanMutationOptions(options));
+};
+
+export const getDeleteMachineLoanUrl = (id: number) => {
+  return `/api/machine-loans/${id}`;
+};
+
+export const deleteMachineLoan = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteMachineLoanUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteMachineLoanMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMachineLoan>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteMachineLoan>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteMachineLoan"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteMachineLoan>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteMachineLoan(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteMachineLoanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteMachineLoan>>
+>;
+
+export type DeleteMachineLoanMutationError = ErrorType<unknown>;
+
+export const useDeleteMachineLoan = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMachineLoan>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteMachineLoan>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteMachineLoanMutationOptions(options));
+};
+
+export const getGetCostConfigUrl = () => {
+  return `/api/cost-config`;
+};
+
+export const getCostConfig = async (
+  options?: RequestInit,
+): Promise<CostConfig> => {
+  return customFetch<CostConfig>(getGetCostConfigUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCostConfigQueryKey = () => {
+  return [`/api/cost-config`] as const;
+};
+
+export const getGetCostConfigQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCostConfig>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCostConfig>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCostConfigQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCostConfig>>> = ({
+    signal,
+  }) => getCostConfig({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCostConfig>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCostConfigQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCostConfig>>
+>;
+export type GetCostConfigQueryError = ErrorType<unknown>;
+
+export function useGetCostConfig<
+  TData = Awaited<ReturnType<typeof getCostConfig>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCostConfig>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCostConfigQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpsertCostConfigUrl = () => {
+  return `/api/cost-config`;
+};
+
+export const upsertCostConfig = async (
+  costConfigInput: CostConfigInput,
+  options?: RequestInit,
+): Promise<CostConfig> => {
+  return customFetch<CostConfig>(getUpsertCostConfigUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(costConfigInput),
+  });
+};
+
+export const getUpsertCostConfigMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof upsertCostConfig>>,
+    TError,
+    { data: BodyType<CostConfigInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof upsertCostConfig>>,
+  TError,
+  { data: BodyType<CostConfigInput> },
+  TContext
+> => {
+  const mutationKey = ["upsertCostConfig"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof upsertCostConfig>>,
+    { data: BodyType<CostConfigInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return upsertCostConfig(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpsertCostConfigMutationResult = NonNullable<
+  Awaited<ReturnType<typeof upsertCostConfig>>
+>;
+export type UpsertCostConfigMutationBody = BodyType<CostConfigInput>;
+export type UpsertCostConfigMutationError = ErrorType<unknown>;
+
+export const useUpsertCostConfig = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof upsertCostConfig>>,
+    TError,
+    { data: BodyType<CostConfigInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof upsertCostConfig>>,
+  TError,
+  { data: BodyType<CostConfigInput> },
+  TContext
+> => {
+  return useMutation(getUpsertCostConfigMutationOptions(options));
+};
+
+export const getGetProfitLossUrl = (params?: GetProfitLossParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/profit-loss?${stringifiedParams}`
+    : `/api/profit-loss`;
+};
+
+export const getProfitLoss = async (
+  params?: GetProfitLossParams,
+  options?: RequestInit,
+): Promise<ProfitLossReport> => {
+  return customFetch<ProfitLossReport>(getGetProfitLossUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProfitLossQueryKey = (params?: GetProfitLossParams) => {
+  return [`/api/profit-loss`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetProfitLossQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProfitLoss>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetProfitLossParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProfitLoss>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProfitLossQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfitLoss>>> = ({
+    signal,
+  }) => getProfitLoss(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProfitLoss>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProfitLossQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProfitLoss>>
+>;
+export type GetProfitLossQueryError = ErrorType<unknown>;
+
+export function useGetProfitLoss<
+  TData = Awaited<ReturnType<typeof getProfitLoss>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetProfitLossParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProfitLoss>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProfitLossQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

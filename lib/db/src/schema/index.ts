@@ -20,3 +20,5 @@ export * from "./labelTemplates";
 export * from "./labelRecords";
 export * from "./materialReceivings";
 export * from "./recyclingRecords";
+export * from "./machineLoans";
+export * from "./costConfigs";

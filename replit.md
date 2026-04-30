@@ -57,7 +57,7 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 
 **Sản xuất & MES**
 8. Products + BOM — products CRUD; **materialType** (self/customer); BOM editor with **scrapRate** per item; **dual code** (SKU + Mã KH), search by both codes, **Excel import/export**
-9. Machines — full CRUD dialog (160T / 260T + custom tonnage)
+9. Machines — full CRUD dialog; **depreciation fields**: purchasePrice, purchaseDate, usefulLifeYears, depreciationMethod (straight_line), costPerHour; shows monthly depreciation in table
 10. Molds — full CRUD dialog with shot-count progress bar
 11. Production Orders — CRUD, status workflow (planned → running → completed), updates machine status; **Excel export**
 12. Planning (Kanban) — drag-style status columns with arrows
@@ -94,8 +94,29 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 28. Kế hoạch MRP (`/mrp-planning`) — server-side MRP calculation from open orders × BOM × scrapRate vs stockQty; color-coded shortage table; filter by material type/status; shortage warning panel
 29. Tái chế nhựa (`/recycling`) — CRUD for recycling records (runner/defect/edge); tracks qty, recycledQty, reuseRatio; stats panel
 
+**Tài chính & Chi phí**
+30. Doanh thu & Lãi lỗ (`/profit-loss`) — full P&L dashboard: summary KPIs, line charts by month, cost breakdown pie, profit by product, cost by machine, per-production-order detail table; period filter
+31. Trả góp máy (`/machine-loans`) — CRUD for machine loan/installment records (totalLoan, monthlyPayment, interestRate, remainingBalance); aggregate stats
+32. Cấu hình chi phí (`/cost-config`) — admin settings for laborCostPerHour, overheadPercent, workingHoursPerMonth; live preview of monthly estimates
+
 **Reports**
 23. Reports & Statistics — charts: machine OK/NG, production status (pie), order status, low-stock alert, delivery summary
+
+### Cost & P&L Calculation Logic
+- **machineHours** per production order = (okQty / cavities) × cycleTimeSec / 3600
+- **materialCost** = Σ (okQty × bomQty × (1 + scrapRate/100) × material.unitPrice)
+- **laborCost** = machineHours × costConfig.laborCostPerHour
+- **machineCost** = machineHours × machine.costPerHour
+- **depreciationCost** = machineHours × (machine.purchasePrice / usefulLifeYears / 12 / workingHoursPerMonth)
+- **financingCost** = machineHours × Σ(loan.monthlyPayment / workingHoursPerMonth)
+- **overheadCost** = (materialCost + laborCost + machineCost) × overheadPercent / 100
+- **revenue** = matched from customerOrder.items[productId].unitPrice × okQty
+- **profit** = revenue − totalCost
+
+### Cost DB Tables
+- `cost_configs`: single-row config (laborCostPerHour, overheadPercent, workingHoursPerMonth)
+- `machine_loans`: machineId, totalLoan, monthlyPayment, interestRate, remainingBalance, startDate
+- machines extended: purchasePrice, purchaseDate, usefulLifeYears, depreciationMethod, costPerHour
 
 ### Label Printing System
 - `label_templates` table: name, fileData (base64 xlsx), mappingJson (JSON array of {cell, variable} pairs)

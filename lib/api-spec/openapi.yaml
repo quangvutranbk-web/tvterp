@@ -32,6 +32,9 @@ tags:
   - name: materialReceivings
   - name: recyclingRecords
   - name: mrp
+  - name: machineLoans
+  - name: costConfigs
+  - name: profitLoss
 paths:
   /healthz:
     get:
@@ -1477,6 +1480,95 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/MrpRow" }
 
+  /machine-loans:
+    get:
+      operationId: listMachineLoans
+      tags: [machineLoans]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MachineLoan" }
+    post:
+      operationId: createMachineLoan
+      tags: [machineLoans]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MachineLoanInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MachineLoan" }
+  /machine-loans/{id}:
+    patch:
+      operationId: updateMachineLoan
+      tags: [machineLoans]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MachineLoanInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MachineLoan" }
+    delete:
+      operationId: deleteMachineLoan
+      tags: [machineLoans]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No content }
+
+  /cost-config:
+    get:
+      operationId: getCostConfig
+      tags: [costConfigs]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CostConfig" }
+    put:
+      operationId: upsertCostConfig
+      tags: [costConfigs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CostConfigInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CostConfig" }
+
+  /profit-loss:
+    get:
+      operationId: getProfitLoss
+      tags: [profitLoss]
+      parameters:
+        - { name: period, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: P&L report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfitLossReport" }
+
 components:
   schemas:
     HealthStatus:
@@ -1735,8 +1827,13 @@ components:
         tonnage: { type: integer }
         status: { type: string }
         location: { type: ["string", "null"] }
+        purchasePrice: { type: number }
+        purchaseDate: { type: ["string", "null"], format: date-time }
+        usefulLifeYears: { type: integer }
+        depreciationMethod: { type: string }
+        costPerHour: { type: number }
         createdAt: { type: string, format: date-time }
-      required: [id, code, name, tonnage, status, createdAt]
+      required: [id, code, name, tonnage, status, purchasePrice, usefulLifeYears, depreciationMethod, costPerHour, createdAt]
     MachineInput:
       type: object
       properties:
@@ -1745,6 +1842,11 @@ components:
         tonnage: { type: integer }
         status: { type: string }
         location: { type: ["string", "null"] }
+        purchasePrice: { type: number }
+        purchaseDate: { type: ["string", "null"], format: date-time }
+        usefulLifeYears: { type: integer }
+        depreciationMethod: { type: string }
+        costPerHour: { type: number }
       required: [code, name, tonnage, status]
     MachineRealtime:
       type: object
@@ -2456,3 +2558,127 @@ components:
         shortage: { type: number }
         status: { type: string }
       required: [orderId, poNumber, orderType, priority, productId, productSku, productName, orderQty, materialId, materialCode, materialName, materialType, requiredQty, availableQty, shortage, status]
+
+    MachineLoan:
+      type: object
+      properties:
+        id: { type: integer }
+        machineId: { type: integer }
+        totalLoan: { type: number }
+        monthlyPayment: { type: number }
+        interestRate: { type: number }
+        remainingBalance: { type: number }
+        startDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, machineId, totalLoan, monthlyPayment, interestRate, remainingBalance, startDate, createdAt]
+
+    MachineLoanInput:
+      type: object
+      properties:
+        machineId: { type: integer }
+        totalLoan: { type: number }
+        monthlyPayment: { type: number }
+        interestRate: { type: number }
+        remainingBalance: { type: number }
+        startDate: { type: string, format: date-time }
+        notes: { type: ["string", "null"] }
+      required: [machineId, totalLoan, monthlyPayment, interestRate, remainingBalance, startDate]
+
+    CostConfig:
+      type: object
+      properties:
+        id: { type: integer }
+        laborCostPerHour: { type: number }
+        overheadPercent: { type: number }
+        workingHoursPerMonth: { type: integer }
+        updatedAt: { type: string, format: date-time }
+      required: [id, laborCostPerHour, overheadPercent, workingHoursPerMonth, updatedAt]
+
+    CostConfigInput:
+      type: object
+      properties:
+        laborCostPerHour: { type: number }
+        overheadPercent: { type: number }
+        workingHoursPerMonth: { type: integer }
+      required: [laborCostPerHour, overheadPercent, workingHoursPerMonth]
+
+    ProfitLossOrderRow:
+      type: object
+      properties:
+        productionOrderId: { type: integer }
+        productionCode: { type: string }
+        customerOrderId: { type: ["integer", "null"] }
+        poNumber: { type: ["string", "null"] }
+        productId: { type: integer }
+        productName: { type: string }
+        machineId: { type: ["integer", "null"] }
+        machineName: { type: ["string", "null"] }
+        okQty: { type: integer }
+        revenue: { type: number }
+        materialCost: { type: number }
+        laborCost: { type: number }
+        machineCost: { type: number }
+        depreciationCost: { type: number }
+        financingCost: { type: number }
+        overheadCost: { type: number }
+        totalCost: { type: number }
+        profit: { type: number }
+        profitMargin: { type: number }
+        month: { type: string }
+      required: [productionOrderId, productionCode, productId, productName, okQty, revenue, materialCost, laborCost, machineCost, depreciationCost, financingCost, overheadCost, totalCost, profit, profitMargin, month]
+
+    MonthlyTrend:
+      type: object
+      properties:
+        month: { type: string }
+        revenue: { type: number }
+        cost: { type: number }
+        profit: { type: number }
+      required: [month, revenue, cost, profit]
+
+    ProductProfitRow:
+      type: object
+      properties:
+        productId: { type: integer }
+        productName: { type: string }
+        revenue: { type: number }
+        totalCost: { type: number }
+        profit: { type: number }
+        profitMargin: { type: number }
+      required: [productId, productName, revenue, totalCost, profit, profitMargin]
+
+    MachineCostRow:
+      type: object
+      properties:
+        machineId: { type: integer }
+        machineName: { type: string }
+        totalCost: { type: number }
+        depreciationCost: { type: number }
+        financingCost: { type: number }
+      required: [machineId, machineName, totalCost, depreciationCost, financingCost]
+
+    ProfitLossReport:
+      type: object
+      properties:
+        summary:
+          type: object
+          properties:
+            totalRevenue: { type: number }
+            totalCost: { type: number }
+            totalProfit: { type: number }
+            profitMargin: { type: number }
+          required: [totalRevenue, totalCost, totalProfit, profitMargin]
+        orders:
+          type: array
+          items: { $ref: "#/components/schemas/ProfitLossOrderRow" }
+        byProduct:
+          type: array
+          items: { $ref: "#/components/schemas/ProductProfitRow" }
+        byMachine:
+          type: array
+          items: { $ref: "#/components/schemas/MachineCostRow" }
+        monthlyTrend:
+          type: array
+          items: { $ref: "#/components/schemas/MonthlyTrend" }
+      required: [summary, orders, byProduct, byMachine, monthlyTrend]

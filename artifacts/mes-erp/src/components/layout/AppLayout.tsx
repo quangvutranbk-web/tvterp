@@ -6,6 +6,7 @@ import {
   Truck, CreditCard, QrCode, LogOut, Factory, ChevronDown, ChevronRight,
   Building2, ShoppingBag, ClipboardCheck, Wrench, BarChart3, FileCheck2, ScanLine,
   Printer, FileSpreadsheet, ScanSearch, Recycle, PackageCheck, BarChart2,
+  TrendingUp, DollarSign, Settings,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -112,6 +113,15 @@ const navStructure: NavEntry[] = [
         { href: "/material-receiving", label: "Nhập nguyên liệu", icon: PackageCheck },
         { href: "/mrp-planning", label: "Kế hoạch MRP", icon: BarChart2 },
         { href: "/recycling", label: "Tái chế nhựa", icon: Recycle },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Tài chính & Chi phí", icon: TrendingUp, items: [
+        { href: "/profit-loss", label: "Doanh thu & Lãi lỗ", icon: TrendingUp },
+        { href: "/machine-loans", label: "Trả góp máy", icon: DollarSign },
+        { href: "/cost-config", label: "Cấu hình chi phí", icon: Settings },
       ]
     }
   },

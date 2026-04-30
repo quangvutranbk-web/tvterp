@@ -24,6 +24,9 @@ import labelRecordsRouter from "./labelRecords";
 import materialReceivingsRouter from "./materialReceivings";
 import recyclingRecordsRouter from "./recyclingRecords";
 import mrpRouter from "./mrp";
+import machineLoansRouter from "./machineLoans";
+import costConfigsRouter from "./costConfigs";
+import profitLossRouter from "./profitLoss";
 
 const router: IRouter = Router();
 
@@ -52,5 +55,8 @@ router.use(labelRecordsRouter);
 router.use(materialReceivingsRouter);
 router.use(recyclingRecordsRouter);
 router.use(mrpRouter);
+router.use(machineLoansRouter);
+router.use(costConfigsRouter);
+router.use(profitLossRouter);
 
 export default router;

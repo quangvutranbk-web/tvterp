@@ -403,6 +403,11 @@ export const ListMachinesResponseItem = zod.object({
   tonnage: zod.number(),
   status: zod.string(),
   location: zod.string().nullish(),
+  purchasePrice: zod.number(),
+  purchaseDate: zod.coerce.date().nullish(),
+  usefulLifeYears: zod.number(),
+  depreciationMethod: zod.string(),
+  costPerHour: zod.number(),
   createdAt: zod.coerce.date(),
 });
 export const ListMachinesResponse = zod.array(ListMachinesResponseItem);
@@ -413,6 +418,11 @@ export const CreateMachineBody = zod.object({
   tonnage: zod.number(),
   status: zod.string(),
   location: zod.string().nullish(),
+  purchasePrice: zod.number().optional(),
+  purchaseDate: zod.coerce.date().nullish(),
+  usefulLifeYears: zod.number().optional(),
+  depreciationMethod: zod.string().optional(),
+  costPerHour: zod.number().optional(),
 });
 
 export const UpdateMachineParams = zod.object({
@@ -425,6 +435,11 @@ export const UpdateMachineBody = zod.object({
   tonnage: zod.number(),
   status: zod.string(),
   location: zod.string().nullish(),
+  purchasePrice: zod.number().optional(),
+  purchaseDate: zod.coerce.date().nullish(),
+  usefulLifeYears: zod.number().optional(),
+  depreciationMethod: zod.string().optional(),
+  costPerHour: zod.number().optional(),
 });
 
 export const UpdateMachineResponse = zod.object({
@@ -434,6 +449,11 @@ export const UpdateMachineResponse = zod.object({
   tonnage: zod.number(),
   status: zod.string(),
   location: zod.string().nullish(),
+  purchasePrice: zod.number(),
+  purchaseDate: zod.coerce.date().nullish(),
+  usefulLifeYears: zod.number(),
+  depreciationMethod: zod.string(),
+  costPerHour: zod.number(),
   createdAt: zod.coerce.date(),
 });
 
@@ -2009,3 +2029,142 @@ export const GetMrpResponseItem = zod.object({
   status: zod.string(),
 });
 export const GetMrpResponse = zod.array(GetMrpResponseItem);
+
+export const ListMachineLoansResponseItem = zod.object({
+  id: zod.number(),
+  machineId: zod.number(),
+  totalLoan: zod.number(),
+  monthlyPayment: zod.number(),
+  interestRate: zod.number(),
+  remainingBalance: zod.number(),
+  startDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListMachineLoansResponse = zod.array(ListMachineLoansResponseItem);
+
+export const CreateMachineLoanBody = zod.object({
+  machineId: zod.number(),
+  totalLoan: zod.number(),
+  monthlyPayment: zod.number(),
+  interestRate: zod.number(),
+  remainingBalance: zod.number(),
+  startDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateMachineLoanParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateMachineLoanBody = zod.object({
+  machineId: zod.number(),
+  totalLoan: zod.number(),
+  monthlyPayment: zod.number(),
+  interestRate: zod.number(),
+  remainingBalance: zod.number(),
+  startDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateMachineLoanResponse = zod.object({
+  id: zod.number(),
+  machineId: zod.number(),
+  totalLoan: zod.number(),
+  monthlyPayment: zod.number(),
+  interestRate: zod.number(),
+  remainingBalance: zod.number(),
+  startDate: zod.coerce.date(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteMachineLoanParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetCostConfigResponse = zod.object({
+  id: zod.number(),
+  laborCostPerHour: zod.number(),
+  overheadPercent: zod.number(),
+  workingHoursPerMonth: zod.number(),
+  updatedAt: zod.coerce.date(),
+});
+
+export const UpsertCostConfigBody = zod.object({
+  laborCostPerHour: zod.number(),
+  overheadPercent: zod.number(),
+  workingHoursPerMonth: zod.number(),
+});
+
+export const UpsertCostConfigResponse = zod.object({
+  id: zod.number(),
+  laborCostPerHour: zod.number(),
+  overheadPercent: zod.number(),
+  workingHoursPerMonth: zod.number(),
+  updatedAt: zod.coerce.date(),
+});
+
+export const GetProfitLossQueryParams = zod.object({
+  period: zod.coerce.string().optional(),
+});
+
+export const GetProfitLossResponse = zod.object({
+  summary: zod.object({
+    totalRevenue: zod.number(),
+    totalCost: zod.number(),
+    totalProfit: zod.number(),
+    profitMargin: zod.number(),
+  }),
+  orders: zod.array(
+    zod.object({
+      productionOrderId: zod.number(),
+      productionCode: zod.string(),
+      customerOrderId: zod.number().nullish(),
+      poNumber: zod.string().nullish(),
+      productId: zod.number(),
+      productName: zod.string(),
+      machineId: zod.number().nullish(),
+      machineName: zod.string().nullish(),
+      okQty: zod.number(),
+      revenue: zod.number(),
+      materialCost: zod.number(),
+      laborCost: zod.number(),
+      machineCost: zod.number(),
+      depreciationCost: zod.number(),
+      financingCost: zod.number(),
+      overheadCost: zod.number(),
+      totalCost: zod.number(),
+      profit: zod.number(),
+      profitMargin: zod.number(),
+      month: zod.string(),
+    }),
+  ),
+  byProduct: zod.array(
+    zod.object({
+      productId: zod.number(),
+      productName: zod.string(),
+      revenue: zod.number(),
+      totalCost: zod.number(),
+      profit: zod.number(),
+      profitMargin: zod.number(),
+    }),
+  ),
+  byMachine: zod.array(
+    zod.object({
+      machineId: zod.number(),
+      machineName: zod.string(),
+      totalCost: zod.number(),
+      depreciationCost: zod.number(),
+      financingCost: zod.number(),
+    }),
+  ),
+  monthlyTrend: zod.array(
+    zod.object({
+      month: zod.string(),
+      revenue: zod.number(),
+      cost: zod.number(),
+      profit: zod.number(),
+    }),
+  ),
+});

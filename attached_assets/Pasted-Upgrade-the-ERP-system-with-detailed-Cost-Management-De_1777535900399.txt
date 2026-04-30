@@ -1,0 +1,175 @@
+Upgrade the ERP system with detailed Cost Management, Depreciation, Machine Financing, Revenue and Profit & Loss Dashboard.
+
+IMPORTANT:
+- Keep all existing features
+- Do not break system
+- Vietnamese UI
+- Must run without errors
+- Focus on real manufacturing cost control
+
+==================================================
+1. COST STRUCTURE (CẤU TRÚC CHI PHÍ)
+==================================================
+
+Define cost types:
+- Material cost (chi phí nguyên vật liệu)
+- Labor cost (chi phí nhân công)
+- Machine cost (chi phí máy)
+- Overhead cost (chi phí chung)
+- Depreciation (khấu hao)
+- Financing cost (trả góp máy)
+- Maintenance cost (bảo trì)
+
+==================================================
+2. MACHINE COST & DEPRECIATION
+==================================================
+
+Add fields for each machine:
+- purchasePrice
+- purchaseDate
+- usefulLife (years)
+- depreciationMethod (straight line)
+
+Calculate:
+Depreciation per month =
+purchasePrice / usefulLife / 12
+
+Also calculate:
+Depreciation per hour =
+monthlyDepreciation / workingHours
+
+==================================================
+3. MACHINE LOAN / INSTALLMENT (TRẢ GÓP)
+==================================================
+
+Add:
+MachineLoans:
+- machineId
+- totalLoan
+- monthlyPayment
+- interestRate
+- remainingBalance
+
+Track:
+- Paid amount
+- Remaining amount
+
+Add to cost:
+→ Monthly financing cost
+
+==================================================
+4. PRODUCTION COST CALCULATION
+==================================================
+
+For each production order:
+
+Calculate:
+Material Cost =
+material usage × material price
+
+Labor Cost =
+worker hours × wage
+
+Machine Cost =
+machine running time × machine cost per hour
+
+Depreciation Cost =
+machine running time × depreciation per hour
+
+Overhead Cost =
+configurable % or fixed
+
+Total Production Cost =
+sum of all above
+
+==================================================
+5. SALES & REVENUE
+==================================================
+
+For each order:
+- Sales price
+- Quantity delivered
+
+Revenue =
+price × quantity
+
+==================================================
+6. PROFIT & LOSS (LÃI LỖ)
+==================================================
+
+Per order:
+Profit =
+Revenue − Total Cost
+
+Show:
+- Profit
+- Profit margin %
+
+Status:
+- Profit (green)
+- Loss (red)
+
+==================================================
+7. DASHBOARD (TRỰC QUAN)
+==================================================
+
+Add dashboard cards:
+
+- Tổng doanh thu
+- Tổng chi phí
+- Tổng lợi nhuận
+- Tỷ suất lợi nhuận %
+
+Charts:
+- Revenue vs Cost
+- Profit by product
+- Profit by customer
+- Profit by machine
+- Monthly trend
+
+==================================================
+8. COST ANALYSIS
+==================================================
+
+Add screen:
+“Phân tích chi phí”
+
+Show:
+- Cost breakdown per order:
+  Material %
+  Labor %
+  Machine %
+  Depreciation %
+- Top costly products
+- Machines with highest cost
+
+==================================================
+9. CONFIGURATION
+==================================================
+
+Allow admin to set:
+- Labor cost per hour
+- Machine cost per hour
+- Overhead %
+- Working hours per month
+
+==================================================
+10. SAMPLE DATA
+==================================================
+
+Create:
+- Machines with depreciation
+- Loan data
+- Production orders
+- Sales orders
+- Costs and revenue
+
+==================================================
+11. FINAL REQUIREMENT
+==================================================
+
+- All calculations must be correct
+- Dashboard must be clear and visual
+- Charts must render properly
+- No crash
+- Keep system stable
