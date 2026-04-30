@@ -1,0 +1,201 @@
+Add Customer Complaint, Traceability, and Non-Conforming Product workflow management.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild whole system.
+- Only add/extend this quality module.
+- Vietnamese UI.
+- Fix all errors after implementation.
+
+1. CUSTOMER COMPLAINT MANAGEMENT / KHIẾU NẠI KHÁCH HÀNG
+
+Add module: “Khiếu nại khách hàng”.
+
+Fields:
+- complaintNo
+- customerId
+- customerName
+- customerPO
+- productId
+- internalProductCode
+- customerProductCode
+- productName
+- deliveryNo
+- lotNo
+- complaintDate
+- complaintType
+- complaintDescription
+- complaintQty
+- evidenceFile/photo placeholder
+- severity: Low / Medium / High / Critical
+- status: New / Investigating / Root Cause Found / Corrective Action / Closed
+- responsibleDepartment
+- owner
+- dueDate
+
+Workflow:
+New complaint
+→ Assign owner
+→ Trace lot
+→ Investigation
+→ Root cause analysis
+→ Corrective action
+→ Preventive action
+→ Customer response
+→ Close
+
+2. TRACEABILITY / TRUY XUẤT NGUỒN GỐC
+
+Add module: “Truy xuất nguồn gốc”.
+
+Trace by:
+- customerProductCode
+- internalProductCode
+- lotNo
+- deliveryNo
+- productionOrderNo
+- materialLot
+- QR code
+
+Trace result must show:
+- Customer PO
+- Sales order
+- Delivery record
+- Finished goods lot
+- Production order
+- Production instruction
+- Machine
+- Mold
+- Worker
+- Shift
+- QC inspection records
+- Material lots used
+- Mixing instruction
+- Recycled material lot if used
+- NG records
+- Weight records
+- Maintenance/downtime during production
+
+Add button:
+“Truy xuất toàn bộ lô”
+
+3. NON-CONFORMING PRODUCT / SẢN PHẨM KHÔNG PHÙ HỢP
+
+Add module: “Sản phẩm không phù hợp”.
+
+Fields:
+- ncpNo
+- source: In-process QC / Final QC / Customer Complaint / Warehouse / Delivery
+- productId
+- lotNo
+- quantity
+- defectType
+- description
+- detectedBy
+- detectedAt
+- location
+- status: Waiting Review / Hold / Rework / Scrap / Use As Is / Return / Closed
+- dispositionDecision
+- approvedBy
+- approvedAt
+
+Workflow:
+Detected
+→ Hold product
+→ Review
+→ Disposition decision:
+   + Rework
+   + Scrap
+   + Use as is with approval
+   + Return to supplier
+   + Re-inspection
+→ Execute action
+→ QC verification
+→ Close
+
+Rule:
+- NCP lot must be blocked from delivery automatically.
+- Only QC Manager / Admin can release blocked lot.
+- Every decision must be logged.
+
+4. CAPA / CORRECTIVE AND PREVENTIVE ACTION
+
+Add module: “CAPA / Đối sách khắc phục phòng ngừa”.
+
+Fields:
+- capaNo
+- linkedComplaintNo
+- linkedNcpNo
+- problemDescription
+- rootCause
+- temporaryAction
+- correctiveAction
+- preventiveAction
+- responsiblePerson
+- dueDate
+- effectivenessCheckDate
+- effectivenessResult: Effective / Not Effective / Pending
+- status: Open / In Progress / Waiting Verification / Closed
+
+Workflow:
+Issue identified
+→ Root cause analysis
+→ Temporary containment
+→ Corrective action
+→ Preventive action
+→ Effectiveness verification
+→ Close
+
+5. 8D REPORT SUPPORT
+
+Add optional 8D structure:
+- D1 Team
+- D2 Problem description
+- D3 Containment action
+- D4 Root cause
+- D5 Corrective action
+- D6 Implement action
+- D7 Prevent recurrence
+- D8 Closure
+
+Allow export 8D report to Excel/PDF placeholder.
+
+6. DASHBOARD
+
+Add quality dashboard:
+- Open complaints
+- Overdue complaints
+- Open NCP
+- Blocked lots
+- CAPA overdue
+- Complaint by customer
+- Complaint by product
+- NG by root cause
+- Cost of poor quality
+
+7. AUDIT LOG
+
+Track:
+- Complaint creation
+- Status change
+- Lot blocked/released
+- CAPA approval
+- NCP disposition
+- Customer response
+
+8. SAMPLE DATA
+
+Create sample:
+- 2 customer complaints
+- 2 traceability lots
+- 2 non-conforming product records
+- 2 CAPA records
+- 1 8D example
+
+FINAL REQUIREMENTS:
+- Complaint workflow must work.
+- Traceability must connect customer PO → delivery → production → material lot → QC.
+- Non-conforming product must block delivery.
+- CAPA workflow must work.
+- Existing modules must not break.
+- Login admin/admin123 still works.

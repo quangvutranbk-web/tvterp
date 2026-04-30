@@ -61,6 +61,11 @@ import QcInspection from "@/pages/QcInspection";
 import NgManagement from "@/pages/NgManagement";
 import NgDashboard from "@/pages/NgDashboard";
 import Countermeasures from "@/pages/Countermeasures";
+import QualityDashboard from "@/pages/QualityDashboard";
+import CustomerComplaints from "@/pages/CustomerComplaints";
+import NonConformingProducts from "@/pages/NonConformingProducts";
+import QualityCapa from "@/pages/QualityCapa";
+import Traceability from "@/pages/Traceability";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -136,6 +141,11 @@ function App() {
                   <Route path="/ng-management" component={NgManagement} />
                   <Route path="/ng-dashboard" component={NgDashboard} />
                   <Route path="/countermeasures" component={Countermeasures} />
+                  <Route path="/quality-dashboard" component={QualityDashboard} />
+                  <Route path="/customer-complaints" component={CustomerComplaints} />
+                  <Route path="/non-conforming-products" component={NonConformingProducts} />
+                  <Route path="/quality-capa" component={QualityCapa} />
+                  <Route path="/traceability" component={Traceability} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

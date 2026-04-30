@@ -3198,6 +3198,220 @@ paths:
         '204': { description: Deleted }
 
 
+  # ========== CUSTOMER COMPLAINTS ==========
+  /complaints:
+    get:
+      tags: [complaints]
+      operationId: listComplaints
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: severity, in: query, schema: { type: string } }
+        - { name: customerId, in: query, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: to, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CustomerComplaint" }
+    post:
+      tags: [complaints]
+      operationId: createComplaint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerComplaintInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerComplaint" }
+
+  /complaints/{id}:
+    get:
+      tags: [complaints]
+      operationId: getComplaint
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerComplaint" }
+    put:
+      tags: [complaints]
+      operationId: updateComplaint
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerComplaintInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerComplaint" }
+    delete:
+      tags: [complaints]
+      operationId: deleteComplaint
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  # ========== NON-CONFORMING PRODUCTS ==========
+  /ncp:
+    get:
+      tags: [ncp]
+      operationId: listNcp
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: productId, in: query, schema: { type: integer } }
+        - { name: source, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/NonConformingProduct" }
+    post:
+      tags: [ncp]
+      operationId: createNcp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NonConformingProductInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NonConformingProduct" }
+
+  /ncp/{id}:
+    put:
+      tags: [ncp]
+      operationId: updateNcp
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NonConformingProductInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NonConformingProduct" }
+    delete:
+      tags: [ncp]
+      operationId: deleteNcp
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+
+  # ========== CAPA ==========
+  /quality-capa:
+    get:
+      tags: [quality-capa]
+      operationId: listQualityCapa
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: effectivenessResult, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CapaAction" }
+    post:
+      tags: [quality-capa]
+      operationId: createQualityCapa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CapaActionInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CapaAction" }
+
+  /quality-capa/{id}:
+    put:
+      tags: [quality-capa]
+      operationId: updateQualityCapa
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CapaActionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CapaAction" }
+    delete:
+      tags: [quality-capa]
+      operationId: deleteQualityCapa
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
+  # ========== TRACEABILITY ==========
+  /traceability:
+    get:
+      tags: [traceability]
+      operationId: traceabilitySearch
+      parameters:
+        - { name: query, in: query, required: true, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TraceabilityResult" }
+
+  # ========== QUALITY DASHBOARD ==========
+  /quality-dashboard:
+    get:
+      tags: [quality-dashboard]
+      operationId: getQualityDashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QualityDashboard" }
+
 components:
   schemas:
     HealthStatus:
@@ -5400,3 +5614,224 @@ components:
         effectivenessResult: { type: ["string","null"] }
         status: { type: string }
       required: [ngType, problem]
+
+
+    # ========== CUSTOMER COMPLAINTS ==========
+    CustomerComplaint:
+      type: object
+      properties:
+        id: { type: integer }
+        complaintNo: { type: string }
+        customerId: { type: ["integer","null"] }
+        customerName: { type: ["string","null"] }
+        customerPO: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        internalProductCode: { type: ["string","null"] }
+        customerProductCode: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        deliveryNo: { type: ["string","null"] }
+        lotNo: { type: ["string","null"] }
+        complaintDate: { type: ["string","null"] }
+        complaintType: { type: ["string","null"] }
+        complaintDescription: { type: ["string","null"] }
+        complaintQty: { type: ["integer","null"] }
+        severity: { type: string }
+        status: { type: string }
+        responsibleDepartment: { type: ["string","null"] }
+        owner: { type: ["string","null"] }
+        dueDate: { type: ["string","null"] }
+        d1Team: { type: ["string","null"] }
+        d2Problem: { type: ["string","null"] }
+        d3Containment: { type: ["string","null"] }
+        d4RootCause: { type: ["string","null"] }
+        d5CorrectiveAction: { type: ["string","null"] }
+        d6Implement: { type: ["string","null"] }
+        d7Prevent: { type: ["string","null"] }
+        d8Closure: { type: ["string","null"] }
+        customerResponse: { type: ["string","null"] }
+        closedAt: { type: ["string","null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, complaintNo, severity, status]
+
+    CustomerComplaintInput:
+      type: object
+      properties:
+        complaintNo: { type: string }
+        customerId: { type: ["integer","null"] }
+        customerName: { type: ["string","null"] }
+        customerPO: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        internalProductCode: { type: ["string","null"] }
+        customerProductCode: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        deliveryNo: { type: ["string","null"] }
+        lotNo: { type: ["string","null"] }
+        complaintDate: { type: ["string","null"] }
+        complaintType: { type: ["string","null"] }
+        complaintDescription: { type: ["string","null"] }
+        complaintQty: { type: ["integer","null"] }
+        severity: { type: string }
+        status: { type: string }
+        responsibleDepartment: { type: ["string","null"] }
+        owner: { type: ["string","null"] }
+        dueDate: { type: ["string","null"] }
+        d1Team: { type: ["string","null"] }
+        d2Problem: { type: ["string","null"] }
+        d3Containment: { type: ["string","null"] }
+        d4RootCause: { type: ["string","null"] }
+        d5CorrectiveAction: { type: ["string","null"] }
+        d6Implement: { type: ["string","null"] }
+        d7Prevent: { type: ["string","null"] }
+        d8Closure: { type: ["string","null"] }
+        customerResponse: { type: ["string","null"] }
+      required: [complaintNo, severity, status]
+
+    # ========== NON-CONFORMING PRODUCTS ==========
+    NonConformingProduct:
+      type: object
+      properties:
+        id: { type: integer }
+        ncpNo: { type: string }
+        source: { type: string }
+        productId: { type: ["integer","null"] }
+        productName: { type: ["string","null"] }
+        lotNo: { type: ["string","null"] }
+        quantity: { type: integer }
+        defectType: { type: ["string","null"] }
+        description: { type: ["string","null"] }
+        detectedBy: { type: ["string","null"] }
+        detectedAt: { type: ["string","null"], format: date-time }
+        location: { type: ["string","null"] }
+        status: { type: string }
+        dispositionDecision: { type: ["string","null"] }
+        dispositionNote: { type: ["string","null"] }
+        approvedBy: { type: ["string","null"] }
+        approvedAt: { type: ["string","null"], format: date-time }
+        deliveryBlocked: { type: boolean }
+        relatedComplaintNo: { type: ["string","null"] }
+        linkedCapa: { type: ["string","null"] }
+        actionTaken: { type: ["string","null"] }
+        verifiedBy: { type: ["string","null"] }
+        verifiedAt: { type: ["string","null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, ncpNo, source, quantity, status, deliveryBlocked]
+
+    NonConformingProductInput:
+      type: object
+      properties:
+        ncpNo: { type: string }
+        source: { type: string }
+        productId: { type: ["integer","null"] }
+        productName: { type: ["string","null"] }
+        lotNo: { type: ["string","null"] }
+        quantity: { type: integer }
+        defectType: { type: ["string","null"] }
+        description: { type: ["string","null"] }
+        detectedBy: { type: ["string","null"] }
+        detectedAt: { type: ["string","null"] }
+        location: { type: ["string","null"] }
+        status: { type: string }
+        dispositionDecision: { type: ["string","null"] }
+        dispositionNote: { type: ["string","null"] }
+        approvedBy: { type: ["string","null"] }
+        deliveryBlocked: { type: boolean }
+        relatedComplaintNo: { type: ["string","null"] }
+        linkedCapa: { type: ["string","null"] }
+        actionTaken: { type: ["string","null"] }
+        verifiedBy: { type: ["string","null"] }
+      required: [ncpNo, source, quantity, status]
+
+    # ========== CAPA ==========
+    CapaAction:
+      type: object
+      properties:
+        id: { type: integer }
+        capaNo: { type: string }
+        linkedComplaintNo: { type: ["string","null"] }
+        linkedNcpNo: { type: ["string","null"] }
+        problemDescription: { type: string }
+        rootCause: { type: ["string","null"] }
+        temporaryAction: { type: ["string","null"] }
+        correctiveAction: { type: ["string","null"] }
+        preventiveAction: { type: ["string","null"] }
+        responsiblePerson: { type: ["string","null"] }
+        dueDate: { type: ["string","null"] }
+        effectivenessCheckDate: { type: ["string","null"] }
+        effectivenessResult: { type: string }
+        status: { type: string }
+        d1Team: { type: ["string","null"] }
+        d2Problem: { type: ["string","null"] }
+        d3Containment: { type: ["string","null"] }
+        d4RootCause: { type: ["string","null"] }
+        d5CorrectiveAction: { type: ["string","null"] }
+        d6Implement: { type: ["string","null"] }
+        d7Prevent: { type: ["string","null"] }
+        d8Closure: { type: ["string","null"] }
+        note: { type: ["string","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, capaNo, problemDescription, effectivenessResult, status]
+
+    CapaActionInput:
+      type: object
+      properties:
+        capaNo: { type: string }
+        linkedComplaintNo: { type: ["string","null"] }
+        linkedNcpNo: { type: ["string","null"] }
+        problemDescription: { type: string }
+        rootCause: { type: ["string","null"] }
+        temporaryAction: { type: ["string","null"] }
+        correctiveAction: { type: ["string","null"] }
+        preventiveAction: { type: ["string","null"] }
+        responsiblePerson: { type: ["string","null"] }
+        dueDate: { type: ["string","null"] }
+        effectivenessCheckDate: { type: ["string","null"] }
+        effectivenessResult: { type: string }
+        status: { type: string }
+        d1Team: { type: ["string","null"] }
+        d2Problem: { type: ["string","null"] }
+        d3Containment: { type: ["string","null"] }
+        d4RootCause: { type: ["string","null"] }
+        d5CorrectiveAction: { type: ["string","null"] }
+        d6Implement: { type: ["string","null"] }
+        d7Prevent: { type: ["string","null"] }
+        d8Closure: { type: ["string","null"] }
+        note: { type: ["string","null"] }
+      required: [capaNo, problemDescription, effectivenessResult, status]
+
+    # ========== TRACEABILITY ==========
+    TraceabilityResult:
+      type: object
+      properties:
+        query: { type: string }
+        queryType: { type: string }
+        customerOrders: { type: array, items: { type: object } }
+        deliveries: { type: array, items: { type: object } }
+        productionOrders: { type: array, items: { type: object } }
+        productionInstructions: { type: array, items: { type: object } }
+        machines: { type: array, items: { type: object } }
+        molds: { type: array, items: { type: object } }
+        workers: { type: array, items: { type: object } }
+        qcInspections: { type: array, items: { type: object } }
+        materialLots: { type: array, items: { type: object } }
+        mixingInstructions: { type: array, items: { type: object } }
+        ngRecords: { type: array, items: { type: object } }
+        ncpRecords: { type: array, items: { type: object } }
+        downtimeRecords: { type: array, items: { type: object } }
+      required: [query, queryType]
+
+    # ========== QUALITY DASHBOARD ==========
+    QualityDashboard:
+      type: object
+      properties:
+        openComplaints: { type: integer }
+        overdueComplaints: { type: integer }
+        openNcp: { type: integer }
+        blockedLots: { type: integer }
+        capaOverdue: { type: integer }
+        totalNgQty: { type: integer }
+        complaintByCustomer: { type: array, items: { type: object } }
+        complaintByProduct: { type: array, items: { type: object } }
+        complaintBySeverity: { type: array, items: { type: object } }
+        ncpByStatus: { type: array, items: { type: object } }
+        capaByStatus: { type: array, items: { type: object } }
+      required: [openComplaints, overdueComplaints, openNcp, blockedLots, capaOverdue, totalNgQty]

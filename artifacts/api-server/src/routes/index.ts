@@ -53,6 +53,11 @@ import trainingRecordsRouter from "./trainingRecords";
 import qcInspectionsRouter from "./qcInspections";
 import ngRecordsRouter from "./ngRecords";
 import countermeasuresRouter from "./countermeasures";
+import complaintsRouter from "./complaints";
+import ncpRouter from "./ncp";
+import qualityCapaRouter from "./qualityCapa";
+import traceabilityRouter from "./traceability";
+import qualityDashboardRouter from "./qualityDashboard";
 
 const router: IRouter = Router();
 
@@ -110,5 +115,10 @@ router.use("/training-records", trainingRecordsRouter);
 router.use("/qc-inspections", qcInspectionsRouter);
 router.use("/ng-records", ngRecordsRouter);
 router.use("/countermeasures", countermeasuresRouter);
+router.use("/complaints", complaintsRouter);
+router.use("/ncp", ncpRouter);
+router.use("/quality-capa", qualityCapaRouter);
+router.use("/traceability", traceabilityRouter);
+router.use("/quality-dashboard", qualityDashboardRouter);
 
 export default router;

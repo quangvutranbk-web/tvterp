@@ -10,6 +10,7 @@ import {
   Timer, Gauge, FlaskConical, PackageX, ListChecks,
   AlertTriangle, ClipboardMinus, CalendarClock, GraduationCap,
   SearchCheck, XCircle, PieChart, BookMarked,
+  MessageSquareWarning, Scan, ShieldAlert, FileCog, LayoutDashboard as LayoutDash2,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -78,6 +79,11 @@ const navStructure: NavEntry[] = [
         { href: "/ng-management", label: "Quản lý NG", icon: XCircle },
         { href: "/ng-dashboard", label: "Dashboard giảm NG", icon: PieChart },
         { href: "/countermeasures", label: "CSDL biện pháp KP", icon: BookMarked },
+        { href: "/quality-dashboard", label: "Dashboard Chất lượng", icon: LayoutDash2 },
+        { href: "/customer-complaints", label: "Khiếu nại khách hàng", icon: MessageSquareWarning },
+        { href: "/non-conforming-products", label: "Sản phẩm KPH (NCP)", icon: ShieldAlert },
+        { href: "/quality-capa", label: "CAPA / Báo cáo 8D", icon: FileCog },
+        { href: "/traceability", label: "Truy xuất nguồn gốc", icon: Scan },
       ]
     }
   },

@@ -40,3 +40,6 @@ export * from "./trainingRecords";
 export * from "./qcLineInspections";
 export * from "./ngRecords";
 export * from "./countermeasures";
+export * from "./customerComplaints";
+export * from "./nonConformingProducts";
+export * from "./capaActions";

@@ -19,6 +19,7 @@ Key capabilities include:
 - Equipment asset tracking with QR codes and maintenance scheduling.
 - Material Lot tracking with FIFO-based Warehouse Management System (WMS).
 - **Advanced MES Modules**: Machine KPI/OEE dashboard, Production Plan Delay Monitoring with overtime alerts, Worker Skill Matrix with QC training records, QC Line Inspection (2-hour schedule), NG Management with countermeasure suggestions, NG Reduction Dashboard (Recharts charts), and Countermeasure Knowledge Base.
+- **Quality Management Modules**: Customer Complaint Management (8D workflow), Non-Conforming Product (NCP) tracking with delivery block/release, CAPA/8D Report management, Traceability search across all tables, and Quality Dashboard with KPI cards and charts.
 
 ## User Preferences
 

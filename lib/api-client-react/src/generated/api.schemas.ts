@@ -2435,6 +2435,368 @@ export interface CountermeasureInput {
   status?: string;
 }
 
+export interface CustomerComplaint {
+  id: number;
+  complaintNo: string;
+  /** @nullable */
+  customerId?: number | null;
+  /** @nullable */
+  customerName?: string | null;
+  /** @nullable */
+  customerPO?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  deliveryNo?: string | null;
+  /** @nullable */
+  lotNo?: string | null;
+  /** @nullable */
+  complaintDate?: string | null;
+  /** @nullable */
+  complaintType?: string | null;
+  /** @nullable */
+  complaintDescription?: string | null;
+  /** @nullable */
+  complaintQty?: number | null;
+  severity: string;
+  status: string;
+  /** @nullable */
+  responsibleDepartment?: string | null;
+  /** @nullable */
+  owner?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  d1Team?: string | null;
+  /** @nullable */
+  d2Problem?: string | null;
+  /** @nullable */
+  d3Containment?: string | null;
+  /** @nullable */
+  d4RootCause?: string | null;
+  /** @nullable */
+  d5CorrectiveAction?: string | null;
+  /** @nullable */
+  d6Implement?: string | null;
+  /** @nullable */
+  d7Prevent?: string | null;
+  /** @nullable */
+  d8Closure?: string | null;
+  /** @nullable */
+  customerResponse?: string | null;
+  /** @nullable */
+  closedAt?: string | null;
+  createdAt?: string;
+}
+
+export interface CustomerComplaintInput {
+  complaintNo: string;
+  /** @nullable */
+  customerId?: number | null;
+  /** @nullable */
+  customerName?: string | null;
+  /** @nullable */
+  customerPO?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  deliveryNo?: string | null;
+  /** @nullable */
+  lotNo?: string | null;
+  /** @nullable */
+  complaintDate?: string | null;
+  /** @nullable */
+  complaintType?: string | null;
+  /** @nullable */
+  complaintDescription?: string | null;
+  /** @nullable */
+  complaintQty?: number | null;
+  severity: string;
+  status: string;
+  /** @nullable */
+  responsibleDepartment?: string | null;
+  /** @nullable */
+  owner?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  d1Team?: string | null;
+  /** @nullable */
+  d2Problem?: string | null;
+  /** @nullable */
+  d3Containment?: string | null;
+  /** @nullable */
+  d4RootCause?: string | null;
+  /** @nullable */
+  d5CorrectiveAction?: string | null;
+  /** @nullable */
+  d6Implement?: string | null;
+  /** @nullable */
+  d7Prevent?: string | null;
+  /** @nullable */
+  d8Closure?: string | null;
+  /** @nullable */
+  customerResponse?: string | null;
+}
+
+export interface NonConformingProduct {
+  id: number;
+  ncpNo: string;
+  source: string;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  lotNo?: string | null;
+  quantity: number;
+  /** @nullable */
+  defectType?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  detectedBy?: string | null;
+  /** @nullable */
+  detectedAt?: string | null;
+  /** @nullable */
+  location?: string | null;
+  status: string;
+  /** @nullable */
+  dispositionDecision?: string | null;
+  /** @nullable */
+  dispositionNote?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+  deliveryBlocked: boolean;
+  /** @nullable */
+  relatedComplaintNo?: string | null;
+  /** @nullable */
+  linkedCapa?: string | null;
+  /** @nullable */
+  actionTaken?: string | null;
+  /** @nullable */
+  verifiedBy?: string | null;
+  /** @nullable */
+  verifiedAt?: string | null;
+  createdAt?: string;
+}
+
+export interface NonConformingProductInput {
+  ncpNo: string;
+  source: string;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  productName?: string | null;
+  /** @nullable */
+  lotNo?: string | null;
+  quantity: number;
+  /** @nullable */
+  defectType?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  detectedBy?: string | null;
+  /** @nullable */
+  detectedAt?: string | null;
+  /** @nullable */
+  location?: string | null;
+  status: string;
+  /** @nullable */
+  dispositionDecision?: string | null;
+  /** @nullable */
+  dispositionNote?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  deliveryBlocked?: boolean;
+  /** @nullable */
+  relatedComplaintNo?: string | null;
+  /** @nullable */
+  linkedCapa?: string | null;
+  /** @nullable */
+  actionTaken?: string | null;
+  /** @nullable */
+  verifiedBy?: string | null;
+}
+
+export interface CapaAction {
+  id: number;
+  capaNo: string;
+  /** @nullable */
+  linkedComplaintNo?: string | null;
+  /** @nullable */
+  linkedNcpNo?: string | null;
+  problemDescription: string;
+  /** @nullable */
+  rootCause?: string | null;
+  /** @nullable */
+  temporaryAction?: string | null;
+  /** @nullable */
+  correctiveAction?: string | null;
+  /** @nullable */
+  preventiveAction?: string | null;
+  /** @nullable */
+  responsiblePerson?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  effectivenessCheckDate?: string | null;
+  effectivenessResult: string;
+  status: string;
+  /** @nullable */
+  d1Team?: string | null;
+  /** @nullable */
+  d2Problem?: string | null;
+  /** @nullable */
+  d3Containment?: string | null;
+  /** @nullable */
+  d4RootCause?: string | null;
+  /** @nullable */
+  d5CorrectiveAction?: string | null;
+  /** @nullable */
+  d6Implement?: string | null;
+  /** @nullable */
+  d7Prevent?: string | null;
+  /** @nullable */
+  d8Closure?: string | null;
+  /** @nullable */
+  note?: string | null;
+  createdAt?: string;
+}
+
+export interface CapaActionInput {
+  capaNo: string;
+  /** @nullable */
+  linkedComplaintNo?: string | null;
+  /** @nullable */
+  linkedNcpNo?: string | null;
+  problemDescription: string;
+  /** @nullable */
+  rootCause?: string | null;
+  /** @nullable */
+  temporaryAction?: string | null;
+  /** @nullable */
+  correctiveAction?: string | null;
+  /** @nullable */
+  preventiveAction?: string | null;
+  /** @nullable */
+  responsiblePerson?: string | null;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  effectivenessCheckDate?: string | null;
+  effectivenessResult: string;
+  status: string;
+  /** @nullable */
+  d1Team?: string | null;
+  /** @nullable */
+  d2Problem?: string | null;
+  /** @nullable */
+  d3Containment?: string | null;
+  /** @nullable */
+  d4RootCause?: string | null;
+  /** @nullable */
+  d5CorrectiveAction?: string | null;
+  /** @nullable */
+  d6Implement?: string | null;
+  /** @nullable */
+  d7Prevent?: string | null;
+  /** @nullable */
+  d8Closure?: string | null;
+  /** @nullable */
+  note?: string | null;
+}
+
+export type TraceabilityResultCustomerOrdersItem = { [key: string]: unknown };
+
+export type TraceabilityResultDeliveriesItem = { [key: string]: unknown };
+
+export type TraceabilityResultProductionOrdersItem = { [key: string]: unknown };
+
+export type TraceabilityResultProductionInstructionsItem = {
+  [key: string]: unknown;
+};
+
+export type TraceabilityResultMachinesItem = { [key: string]: unknown };
+
+export type TraceabilityResultMoldsItem = { [key: string]: unknown };
+
+export type TraceabilityResultWorkersItem = { [key: string]: unknown };
+
+export type TraceabilityResultQcInspectionsItem = { [key: string]: unknown };
+
+export type TraceabilityResultMaterialLotsItem = { [key: string]: unknown };
+
+export type TraceabilityResultMixingInstructionsItem = {
+  [key: string]: unknown;
+};
+
+export type TraceabilityResultNgRecordsItem = { [key: string]: unknown };
+
+export type TraceabilityResultNcpRecordsItem = { [key: string]: unknown };
+
+export type TraceabilityResultDowntimeRecordsItem = { [key: string]: unknown };
+
+export interface TraceabilityResult {
+  query: string;
+  queryType: string;
+  customerOrders?: TraceabilityResultCustomerOrdersItem[];
+  deliveries?: TraceabilityResultDeliveriesItem[];
+  productionOrders?: TraceabilityResultProductionOrdersItem[];
+  productionInstructions?: TraceabilityResultProductionInstructionsItem[];
+  machines?: TraceabilityResultMachinesItem[];
+  molds?: TraceabilityResultMoldsItem[];
+  workers?: TraceabilityResultWorkersItem[];
+  qcInspections?: TraceabilityResultQcInspectionsItem[];
+  materialLots?: TraceabilityResultMaterialLotsItem[];
+  mixingInstructions?: TraceabilityResultMixingInstructionsItem[];
+  ngRecords?: TraceabilityResultNgRecordsItem[];
+  ncpRecords?: TraceabilityResultNcpRecordsItem[];
+  downtimeRecords?: TraceabilityResultDowntimeRecordsItem[];
+}
+
+export type QualityDashboardComplaintByCustomerItem = {
+  [key: string]: unknown;
+};
+
+export type QualityDashboardComplaintByProductItem = { [key: string]: unknown };
+
+export type QualityDashboardComplaintBySeverityItem = {
+  [key: string]: unknown;
+};
+
+export type QualityDashboardNcpByStatusItem = { [key: string]: unknown };
+
+export type QualityDashboardCapaByStatusItem = { [key: string]: unknown };
+
+export interface QualityDashboard {
+  openComplaints: number;
+  overdueComplaints: number;
+  openNcp: number;
+  blockedLots: number;
+  capaOverdue: number;
+  totalNgQty: number;
+  complaintByCustomer?: QualityDashboardComplaintByCustomerItem[];
+  complaintByProduct?: QualityDashboardComplaintByProductItem[];
+  complaintBySeverity?: QualityDashboardComplaintBySeverityItem[];
+  ncpByStatus?: QualityDashboardNcpByStatusItem[];
+  capaByStatus?: QualityDashboardCapaByStatusItem[];
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -2618,4 +2980,28 @@ export type SuggestCountermeasuresParams = {
 export type ListCountermeasuresParams = {
   ngType?: string;
   status?: string;
+};
+
+export type ListComplaintsParams = {
+  status?: string;
+  severity?: string;
+  customerId?: number;
+  from?: string;
+  to?: string;
+};
+
+export type ListNcpParams = {
+  status?: string;
+  productId?: number;
+  source?: string;
+};
+
+export type ListQualityCapaParams = {
+  status?: string;
+  effectivenessResult?: string;
+};
+
+export type TraceabilitySearchParams = {
+  query: string;
+  type?: string;
 };
