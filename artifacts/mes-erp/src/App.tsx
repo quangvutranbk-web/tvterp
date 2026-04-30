@@ -62,6 +62,7 @@ import NgManagement from "@/pages/NgManagement";
 import NgDashboard from "@/pages/NgDashboard";
 import Countermeasures from "@/pages/Countermeasures";
 import QualityDashboard from "@/pages/QualityDashboard";
+import ReturnExchange from "@/pages/ReturnExchange";
 import CustomerComplaints from "@/pages/CustomerComplaints";
 import NonConformingProducts from "@/pages/NonConformingProducts";
 import QualityCapa from "@/pages/QualityCapa";
@@ -146,6 +147,7 @@ function App() {
                   <Route path="/non-conforming-products" component={NonConformingProducts} />
                   <Route path="/quality-capa" component={QualityCapa} />
                   <Route path="/traceability" component={Traceability} />
+                  <Route path="/return-exchange" component={ReturnExchange} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

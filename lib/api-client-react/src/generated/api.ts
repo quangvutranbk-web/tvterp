@@ -103,6 +103,7 @@ import type {
   ListQcInspectionsParams,
   ListQualityCapaParams,
   ListReceivablesParams,
+  ListReturnExchangesParams,
   ListScrapMaterialsParams,
   ListTaskAssignmentsParams,
   ListTrainingRecordsParams,
@@ -167,6 +168,9 @@ import type {
   RecyclingRecord,
   RecyclingRecordInput,
   ResetPasswordInput,
+  ReturnExchange,
+  ReturnExchangeDashboard,
+  ReturnExchangeInput,
   RoleInput,
   RolePermissionRow,
   RoleRow,
@@ -19313,3 +19317,407 @@ export function useGetQualityDashboard<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+export const getListReturnExchangesUrl = (
+  params?: ListReturnExchangesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/return-exchange?${stringifiedParams}`
+    : `/api/return-exchange`;
+};
+
+export const listReturnExchanges = async (
+  params?: ListReturnExchangesParams,
+  options?: RequestInit,
+): Promise<ReturnExchange[]> => {
+  return customFetch<ReturnExchange[]>(getListReturnExchangesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListReturnExchangesQueryKey = (
+  params?: ListReturnExchangesParams,
+) => {
+  return [`/api/return-exchange`, ...(params ? [params] : [])] as const;
+};
+
+export const getListReturnExchangesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listReturnExchanges>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListReturnExchangesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listReturnExchanges>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListReturnExchangesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listReturnExchanges>>
+  > = ({ signal }) =>
+    listReturnExchanges(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listReturnExchanges>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListReturnExchangesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listReturnExchanges>>
+>;
+export type ListReturnExchangesQueryError = ErrorType<unknown>;
+
+export function useListReturnExchanges<
+  TData = Awaited<ReturnType<typeof listReturnExchanges>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListReturnExchangesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listReturnExchanges>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListReturnExchangesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateReturnExchangeUrl = () => {
+  return `/api/return-exchange`;
+};
+
+export const createReturnExchange = async (
+  returnExchangeInput: ReturnExchangeInput,
+  options?: RequestInit,
+): Promise<ReturnExchange> => {
+  return customFetch<ReturnExchange>(getCreateReturnExchangeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(returnExchangeInput),
+  });
+};
+
+export const getCreateReturnExchangeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReturnExchange>>,
+    TError,
+    { data: BodyType<ReturnExchangeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createReturnExchange>>,
+  TError,
+  { data: BodyType<ReturnExchangeInput> },
+  TContext
+> => {
+  const mutationKey = ["createReturnExchange"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createReturnExchange>>,
+    { data: BodyType<ReturnExchangeInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createReturnExchange(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateReturnExchangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createReturnExchange>>
+>;
+export type CreateReturnExchangeMutationBody = BodyType<ReturnExchangeInput>;
+export type CreateReturnExchangeMutationError = ErrorType<unknown>;
+
+export const useCreateReturnExchange = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReturnExchange>>,
+    TError,
+    { data: BodyType<ReturnExchangeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createReturnExchange>>,
+  TError,
+  { data: BodyType<ReturnExchangeInput> },
+  TContext
+> => {
+  return useMutation(getCreateReturnExchangeMutationOptions(options));
+};
+
+export const getGetReturnExchangeDashboardUrl = () => {
+  return `/api/return-exchange/dashboard`;
+};
+
+export const getReturnExchangeDashboard = async (
+  options?: RequestInit,
+): Promise<ReturnExchangeDashboard> => {
+  return customFetch<ReturnExchangeDashboard>(
+    getGetReturnExchangeDashboardUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetReturnExchangeDashboardQueryKey = () => {
+  return [`/api/return-exchange/dashboard`] as const;
+};
+
+export const getGetReturnExchangeDashboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getReturnExchangeDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getReturnExchangeDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetReturnExchangeDashboardQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getReturnExchangeDashboard>>
+  > = ({ signal }) => getReturnExchangeDashboard({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getReturnExchangeDashboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetReturnExchangeDashboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getReturnExchangeDashboard>>
+>;
+export type GetReturnExchangeDashboardQueryError = ErrorType<unknown>;
+
+export function useGetReturnExchangeDashboard<
+  TData = Awaited<ReturnType<typeof getReturnExchangeDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getReturnExchangeDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetReturnExchangeDashboardQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateReturnExchangeUrl = (id: number) => {
+  return `/api/return-exchange/${id}`;
+};
+
+export const updateReturnExchange = async (
+  id: number,
+  returnExchangeInput: ReturnExchangeInput,
+  options?: RequestInit,
+): Promise<ReturnExchange> => {
+  return customFetch<ReturnExchange>(getUpdateReturnExchangeUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(returnExchangeInput),
+  });
+};
+
+export const getUpdateReturnExchangeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateReturnExchange>>,
+    TError,
+    { id: number; data: BodyType<ReturnExchangeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateReturnExchange>>,
+  TError,
+  { id: number; data: BodyType<ReturnExchangeInput> },
+  TContext
+> => {
+  const mutationKey = ["updateReturnExchange"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateReturnExchange>>,
+    { id: number; data: BodyType<ReturnExchangeInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateReturnExchange(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateReturnExchangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateReturnExchange>>
+>;
+export type UpdateReturnExchangeMutationBody = BodyType<ReturnExchangeInput>;
+export type UpdateReturnExchangeMutationError = ErrorType<unknown>;
+
+export const useUpdateReturnExchange = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateReturnExchange>>,
+    TError,
+    { id: number; data: BodyType<ReturnExchangeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateReturnExchange>>,
+  TError,
+  { id: number; data: BodyType<ReturnExchangeInput> },
+  TContext
+> => {
+  return useMutation(getUpdateReturnExchangeMutationOptions(options));
+};
+
+export const getDeleteReturnExchangeUrl = (id: number) => {
+  return `/api/return-exchange/${id}`;
+};
+
+export const deleteReturnExchange = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteReturnExchangeUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteReturnExchangeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteReturnExchange>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteReturnExchange>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteReturnExchange"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteReturnExchange>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteReturnExchange(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteReturnExchangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteReturnExchange>>
+>;
+
+export type DeleteReturnExchangeMutationError = ErrorType<unknown>;
+
+export const useDeleteReturnExchange = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteReturnExchange>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteReturnExchange>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteReturnExchangeMutationOptions(options));
+};

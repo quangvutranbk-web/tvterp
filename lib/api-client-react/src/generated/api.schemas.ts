@@ -2797,6 +2797,131 @@ export interface QualityDashboard {
   capaByStatus?: QualityDashboardCapaByStatusItem[];
 }
 
+export interface ReturnExchange {
+  id: number;
+  returnNo: string;
+  /** @nullable */
+  customerId?: number | null;
+  /** @nullable */
+  customerName?: string | null;
+  /** @nullable */
+  customerPO?: string | null;
+  /** @nullable */
+  originalDeliveryNo?: string | null;
+  /** @nullable */
+  originalSalesOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  returnQty: number;
+  replacementQty: number;
+  reasonType: string;
+  /** @nullable */
+  reasonDescription?: string | null;
+  /** @nullable */
+  returnDate?: string | null;
+  status: string;
+  /** @nullable */
+  responsiblePerson?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  replacementDeliveryNo?: string | null;
+  /** @nullable */
+  replacementDeliveryDate?: string | null;
+  /** @nullable */
+  replacementDeliveryStatus?: string | null;
+  /** @nullable */
+  linkedScrapLotNo?: string | null;
+  hasCustomerSystem: boolean;
+  /** @nullable */
+  customerSystemDocNo?: string | null;
+  deliveryNoteTemplateType: string;
+  /** @nullable */
+  deliveryAddress?: string | null;
+  /** @nullable */
+  preparedBy?: string | null;
+  /** @nullable */
+  deliveredBy?: string | null;
+  createdAt?: string;
+}
+
+export interface ReturnExchangeInput {
+  returnNo: string;
+  /** @nullable */
+  customerId?: number | null;
+  /** @nullable */
+  customerName?: string | null;
+  /** @nullable */
+  customerPO?: string | null;
+  /** @nullable */
+  originalDeliveryNo?: string | null;
+  /** @nullable */
+  originalSalesOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
+  returnQty: number;
+  replacementQty: number;
+  reasonType: string;
+  /** @nullable */
+  reasonDescription?: string | null;
+  /** @nullable */
+  returnDate?: string | null;
+  status: string;
+  /** @nullable */
+  responsiblePerson?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  note?: string | null;
+  /** @nullable */
+  replacementDeliveryNo?: string | null;
+  /** @nullable */
+  replacementDeliveryDate?: string | null;
+  /** @nullable */
+  replacementDeliveryStatus?: string | null;
+  hasCustomerSystem?: boolean;
+  /** @nullable */
+  customerSystemDocNo?: string | null;
+  deliveryNoteTemplateType?: string;
+  /** @nullable */
+  deliveryAddress?: string | null;
+  /** @nullable */
+  preparedBy?: string | null;
+  /** @nullable */
+  deliveredBy?: string | null;
+}
+
+export type ReturnExchangeDashboardByStatusItem = { [key: string]: unknown };
+
+export type ReturnExchangeDashboardByReasonItem = { [key: string]: unknown };
+
+export interface ReturnExchangeDashboard {
+  total: number;
+  ngReturns: number;
+  shortageReturns: number;
+  replacementQtyTotal: number;
+  scrapQtyTotal: number;
+  openReturns: number;
+  byStatus?: ReturnExchangeDashboardByStatusItem[];
+  byReason?: ReturnExchangeDashboardByReasonItem[];
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -3004,4 +3129,10 @@ export type ListQualityCapaParams = {
 export type TraceabilitySearchParams = {
   query: string;
   type?: string;
+};
+
+export type ListReturnExchangesParams = {
+  status?: string;
+  reasonType?: string;
+  customerId?: number;
 };

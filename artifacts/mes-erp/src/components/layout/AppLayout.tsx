@@ -11,6 +11,7 @@ import {
   AlertTriangle, ClipboardMinus, CalendarClock, GraduationCap,
   SearchCheck, XCircle, PieChart, BookMarked,
   MessageSquareWarning, Scan, ShieldAlert, FileCog, LayoutDashboard as LayoutDash2,
+  ArrowRightLeft,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -98,6 +99,13 @@ const navStructure: NavEntry[] = [
     type: "group", group: {
       label: "Logistics", icon: Truck, items: [
         { href: "/deliveries", label: "Giao hàng", icon: Truck },
+      ]
+    }
+  },
+  {
+    type: "group", group: {
+      label: "Đổi trả hàng", icon: ArrowRightLeft, items: [
+        { href: "/return-exchange", label: "Quản lý Đổi trả", icon: ArrowRightLeft },
       ]
     }
   },

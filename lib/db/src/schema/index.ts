@@ -43,3 +43,4 @@ export * from "./countermeasures";
 export * from "./customerComplaints";
 export * from "./nonConformingProducts";
 export * from "./capaActions";
+export * from "./returnExchanges";

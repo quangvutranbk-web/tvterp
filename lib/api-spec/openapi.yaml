@@ -3412,6 +3412,75 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/QualityDashboard" }
 
+  # ========== RETURN / EXCHANGE ==========
+  /return-exchange:
+    get:
+      tags: [return-exchange]
+      operationId: listReturnExchanges
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: reasonType, in: query, schema: { type: string } }
+        - { name: customerId, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ReturnExchange" }
+    post:
+      tags: [return-exchange]
+      operationId: createReturnExchange
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnExchangeInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReturnExchange" }
+
+  /return-exchange/dashboard:
+    get:
+      tags: [return-exchange]
+      operationId: getReturnExchangeDashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReturnExchangeDashboard" }
+
+  /return-exchange/{id}:
+    put:
+      tags: [return-exchange]
+      operationId: updateReturnExchange
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnExchangeInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReturnExchange" }
+    delete:
+      tags: [return-exchange]
+      operationId: deleteReturnExchange
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -5835,3 +5904,87 @@ components:
         ncpByStatus: { type: array, items: { type: object } }
         capaByStatus: { type: array, items: { type: object } }
       required: [openComplaints, overdueComplaints, openNcp, blockedLots, capaOverdue, totalNgQty]
+
+    # ========== RETURN / EXCHANGE ==========
+    ReturnExchange:
+      type: object
+      properties:
+        id: { type: integer }
+        returnNo: { type: string }
+        customerId: { type: ["integer","null"] }
+        customerName: { type: ["string","null"] }
+        customerPO: { type: ["string","null"] }
+        originalDeliveryNo: { type: ["string","null"] }
+        originalSalesOrderNo: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        internalProductCode: { type: ["string","null"] }
+        customerProductCode: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        returnQty: { type: integer }
+        replacementQty: { type: integer }
+        reasonType: { type: string }
+        reasonDescription: { type: ["string","null"] }
+        returnDate: { type: ["string","null"] }
+        status: { type: string }
+        responsiblePerson: { type: ["string","null"] }
+        approvedBy: { type: ["string","null"] }
+        approvedAt: { type: ["string","null"] }
+        note: { type: ["string","null"] }
+        replacementDeliveryNo: { type: ["string","null"] }
+        replacementDeliveryDate: { type: ["string","null"] }
+        replacementDeliveryStatus: { type: ["string","null"] }
+        linkedScrapLotNo: { type: ["string","null"] }
+        hasCustomerSystem: { type: boolean }
+        customerSystemDocNo: { type: ["string","null"] }
+        deliveryNoteTemplateType: { type: string }
+        deliveryAddress: { type: ["string","null"] }
+        preparedBy: { type: ["string","null"] }
+        deliveredBy: { type: ["string","null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, returnNo, returnQty, replacementQty, reasonType, status, hasCustomerSystem, deliveryNoteTemplateType]
+
+    ReturnExchangeInput:
+      type: object
+      properties:
+        returnNo: { type: string }
+        customerId: { type: ["integer","null"] }
+        customerName: { type: ["string","null"] }
+        customerPO: { type: ["string","null"] }
+        originalDeliveryNo: { type: ["string","null"] }
+        originalSalesOrderNo: { type: ["string","null"] }
+        productId: { type: ["integer","null"] }
+        internalProductCode: { type: ["string","null"] }
+        customerProductCode: { type: ["string","null"] }
+        productName: { type: ["string","null"] }
+        returnQty: { type: integer }
+        replacementQty: { type: integer }
+        reasonType: { type: string }
+        reasonDescription: { type: ["string","null"] }
+        returnDate: { type: ["string","null"] }
+        status: { type: string }
+        responsiblePerson: { type: ["string","null"] }
+        approvedBy: { type: ["string","null"] }
+        note: { type: ["string","null"] }
+        replacementDeliveryNo: { type: ["string","null"] }
+        replacementDeliveryDate: { type: ["string","null"] }
+        replacementDeliveryStatus: { type: ["string","null"] }
+        hasCustomerSystem: { type: boolean }
+        customerSystemDocNo: { type: ["string","null"] }
+        deliveryNoteTemplateType: { type: string }
+        deliveryAddress: { type: ["string","null"] }
+        preparedBy: { type: ["string","null"] }
+        deliveredBy: { type: ["string","null"] }
+      required: [returnNo, returnQty, replacementQty, reasonType, status]
+
+    ReturnExchangeDashboard:
+      type: object
+      properties:
+        total: { type: integer }
+        ngReturns: { type: integer }
+        shortageReturns: { type: integer }
+        replacementQtyTotal: { type: integer }
+        scrapQtyTotal: { type: integer }
+        openReturns: { type: integer }
+        byStatus: { type: array, items: { type: object } }
+        byReason: { type: array, items: { type: object } }
+      required: [total, ngReturns, shortageReturns, replacementQtyTotal, scrapQtyTotal, openReturns]

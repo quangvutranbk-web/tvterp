@@ -1,0 +1,185 @@
+Add Return / Exchange Management linked with NG scrap, replacement delivery, and return delivery note printing.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild whole system.
+- Only add/extend Return & Exchange module.
+- Vietnamese UI.
+- Fix all errors after implementation.
+
+1. MODULE: QUẢN LÝ ĐỔI TRẢ
+
+Add sidebar module:
+“Đổi trả hàng”
+
+ReturnExchange fields:
+- returnNo
+- customerId
+- customerName
+- customerPO
+- originalDeliveryNo
+- originalSalesOrderNo
+- productId
+- internalProductCode
+- customerProductCode
+- productName
+- returnQty
+- replacementQty
+- reasonType:
+  + NG
+  + Giao thiếu
+  + Giao sai hàng
+  + Đổi hàng
+  + Khác
+- reasonDescription
+- returnDate
+- status:
+  + Draft
+  + Waiting QC
+  + Approved
+  + Scrap Received
+  + Replacement Planned
+  + Replacement Delivered
+  + Closed
+  + Cancelled
+- responsiblePerson
+- approvedBy
+- approvedAt
+- note
+
+2. RETURN FLOW
+
+Workflow:
+Khách báo đổi trả
+→ Tạo phiếu đổi trả
+→ QC kiểm tra
+→ Phân loại lý do
+→ Nếu NG: nhập vào kho phế / tái chế
+→ Nếu giao thiếu: tạo yêu cầu xuất hàng bù
+→ Nếu đổi hàng: nhận hàng trả về + xuất hàng thay thế
+→ In phiếu giao hàng đổi trả
+→ Đóng hồ sơ
+
+3. NG RETURN TO SCRAP / RECYCLING
+
+If reasonType = NG:
+- Create Scrap/Recycling record automatically.
+- Link returned NG quantity to:
+  + productId
+  + customer
+  + lotNo
+  + originalDeliveryNo
+  + originalProductionOrder
+- Increase scrap/recycling stock.
+- Mark as:
+  + Waiting Grind
+  + Reusable
+  + Not Reusable
+  + Disposed
+
+4. REPLACEMENT DELIVERY
+
+If replacementQty > 0:
+- Create replacement delivery request.
+- Link to original customer PO and returnNo.
+- Reduce finished goods stock when delivered.
+- Track:
+  + replacementDeliveryNo
+  + replacementQty
+  + deliveryDate
+  + deliveryStatus
+
+5. DELIVERY NOTE FOR RETURN / EXCHANGE
+
+Add print form:
+“Phiếu giao hàng đổi trả”
+
+Must include:
+- Return No
+- Original Delivery No
+- Customer PO
+- Customer name
+- Delivery address
+- Product code: customer code + internal code
+- Product name
+- Return quantity
+- Replacement quantity
+- Reason
+- Note
+- Prepared by
+- Delivered by
+- Customer confirmation
+- QR code for return record
+
+6. FORM FOR CUSTOMERS WITHOUT THEIR OWN SYSTEM
+
+Add customer setting:
+- hasCustomerSystem: Yes / No
+- customerSystemName
+- deliveryNoteTemplateType:
+  + Customer System
+  + Thiên Việt Thanh Form
+
+Rule:
+- If customer has their own system, show field for customer system document number.
+- If customer has no system, generate PGH using Thiên Việt Thanh template.
+- Thiên Việt Thanh PGH form must be printable and exportable to Excel/PDF placeholder.
+
+7. RETURN DELIVERY NOTE TEMPLATE MAPPING
+
+Allow using existing Excel template mapping:
+- Add template type: ReturnExchangeDeliveryNote
+- Variables:
+  #returnNo
+  #originalDeliveryNo
+  #customerPO
+  #customerName
+  #deliveryAddress
+  #internalProductCode
+  #customerProductCode
+  #productName
+  #returnQty
+  #replacementQty
+  #reason
+  #note
+  #date
+  #qrCode
+
+8. TRACEABILITY
+
+Return/Exchange must link with:
+- Customer complaint
+- Original sales order
+- Original delivery
+- Production order
+- Finished goods lot
+- QC inspection
+- NG record
+- Scrap/Recycling record
+- Replacement delivery
+
+9. DASHBOARD
+
+Add dashboard cards:
+- Tổng phiếu đổi trả
+- Đổi trả do NG
+- Đổi trả do giao thiếu
+- Số lượng hàng bù
+- Hàng NG nhập phế
+- Phiếu đổi trả chưa đóng
+
+10. SAMPLE DATA
+
+Create:
+- 1 return due to NG
+- 1 return due to shortage
+- 1 replacement delivery
+- 1 Thiên Việt Thanh PGH template sample
+
+FINAL REQUIREMENTS:
+- Return workflow must work.
+- NG return must create scrap/recycling record.
+- Replacement delivery must link to return record.
+- Print return/exchange delivery note must work.
+- Existing modules must not break.
+- Login admin/admin123 still works.
