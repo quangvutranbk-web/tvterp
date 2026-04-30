@@ -7,6 +7,7 @@ import {
   Building2, ShoppingBag, ClipboardCheck, Wrench, BarChart3, FileCheck2, ScanLine,
   Printer, FileSpreadsheet, ScanSearch, Recycle, PackageCheck, BarChart2,
   TrendingUp, DollarSign, Settings, ShieldCheck, History, UserCheck, Briefcase,
+  Timer, Gauge,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -52,6 +53,8 @@ const navStructure: NavEntry[] = [
         { href: "/production-planning", label: "Kế hoạch (Kanban)", icon: KanbanSquare },
         { href: "/gantt", label: "Sơ đồ Gantt", icon: BarChartHorizontal },
         { href: "/machines/realtime", label: "Giám sát Realtime", icon: Activity },
+        { href: "/cycle-time-master", label: "Quản lý CT chuẩn", icon: Timer },
+        { href: "/capa-planning", label: "Tính CAPA máy", icon: Gauge },
       ]
     }
   },

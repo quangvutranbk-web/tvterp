@@ -1428,6 +1428,90 @@ export interface UpsertPermissionsInput {
   permissions: RolePermissionInput[];
 }
 
+export interface CycleTimeMaster {
+  id: number;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  productName: string;
+  /** @nullable */
+  moldId?: number | null;
+  machineTon: number;
+  cavity: number;
+  cycleTimeSeconds: number;
+  effectiveDate: string;
+  version: number;
+  status: string;
+  /** @nullable */
+  reasonForChange?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+  createdAt: string;
+}
+
+export interface CycleTimeMasterInput {
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  productName: string;
+  /** @nullable */
+  moldId?: number | null;
+  machineTon: number;
+  cavity: number;
+  cycleTimeSeconds: number;
+  effectiveDate: string;
+  version: number;
+  status: string;
+  /** @nullable */
+  reasonForChange?: string | null;
+}
+
+export interface ApproveCycleTimeMasterInput {
+  approvedBy: string;
+}
+
+export interface CapaCalculateInput {
+  month: string;
+  workingDays: number;
+  shiftsPerDay: number;
+  hoursPerShift: number;
+  downtimePercent: number;
+  setupHoursPerOrder: number;
+  includeForecasts: boolean;
+  /** @nullable */
+  customerId?: number | null;
+  /** @nullable */
+  machineTon?: number | null;
+}
+
+export type CapaResultLineDetailsItem = {
+  orderNo: string;
+  productName: string;
+  quantity: number;
+  cavity: number;
+  cycleTimeSeconds: number;
+  requiredHours: number;
+};
+
+export interface CapaResult {
+  machineTon: number;
+  availableHours: number;
+  requiredHours: number;
+  utilizationPct: number;
+  overloadHours: number;
+  status: string;
+  suggestedAction: string;
+  lineDetails: CapaResultLineDetailsItem[];
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -1490,4 +1574,10 @@ export type ListAuditLogsParams = {
   from?: string;
   to?: string;
   limit?: number;
+};
+
+export type ListCycleTimeMastersParams = {
+  productId?: number;
+  status?: string;
+  machineTon?: number;
 };

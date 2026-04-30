@@ -45,6 +45,8 @@ import { HRPositions } from "@/pages/HRPositions";
 import { HREmployees } from "@/pages/HREmployees";
 import { TaskAssignments } from "@/pages/TaskAssignments";
 import { AuditLog } from "@/pages/AuditLog";
+import { CycleTimeMaster } from "@/pages/CycleTimeMaster";
+import { CapaPlanning } from "@/pages/CapaPlanning";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -104,6 +106,8 @@ function App() {
                   <Route path="/hr/employees" component={HREmployees} />
                   <Route path="/hr/task-assignments" component={TaskAssignments} />
                   <Route path="/audit-log" component={AuditLog} />
+                  <Route path="/cycle-time-master" component={CycleTimeMaster} />
+                  <Route path="/capa-planning" component={CapaPlanning} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

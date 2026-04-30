@@ -1,0 +1,112 @@
+Add Machine Capacity Planning (CAPA) and Cycle Time Master Management.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild the whole system.
+- Only add CAPA and Cycle Time modules.
+- Vietnamese UI.
+- Fix all errors after implementation.
+
+1. CYCLE TIME MASTER / QUẢN LÝ CT CHUẨN
+Add module: “Quản lý Cycle Time (CT)”.
+
+CycleTimeMaster fields:
+- id
+- productId
+- internalProductCode
+- customerProductCode
+- productName
+- moldId
+- machineTon
+- cavity
+- cycleTimeSeconds
+- effectiveDate
+- version
+- status: Draft / Effective / Obsolete
+- reasonForChange
+- approvedBy
+- approvedAt
+- createdAt
+
+Rule:
+- Do NOT overwrite old CT.
+- If CT changes, user must create a NEW CT version.
+- Only one Effective CT per product + mold + machineTon.
+- Old CT becomes Obsolete when new CT is approved.
+- Production planning and CAPA must use Effective CT only.
+
+2. CAPA MACHINE PLANNING
+Add module: “Tính CAPA máy”.
+
+CAPA calculation based on:
+- Monthly confirmed orders
+- Forecast orders option
+- Product quantity
+- Effective CT
+- Number of cavity
+- Working days in month
+- Shifts per day
+- Hours per shift
+- Planned downtime %
+- Setup time / mold change time
+
+Formula:
+Required machine hours =
+(orderQty / cavity) * cycleTimeSeconds / 3600
+
+Available machine hours =
+workingDays * shiftsPerDay * hoursPerShift * (1 - downtimePercent)
+
+Utilization % =
+requiredHours / availableHours * 100
+
+3. CAPA SCREEN
+Show table by machine / machine ton:
+- Machine
+- Machine ton
+- Available hours
+- Required hours
+- Utilization %
+- Status:
+  Green: <= 85%
+  Yellow: 85% - 100%
+  Red: > 100%
+- Overload hours
+- Suggested action:
+  + Add overtime
+  + Move to another machine
+  + Split production
+  + Outsource
+
+4. MONTHLY CAPA FILTER
+Add filters:
+- Month
+- Customer
+- Product
+- Machine
+- Include forecast: yes/no
+
+5. ORDER IMPACT
+In Sales Order and Production Planning:
+- Show required machine hours for each item
+- Warn if no Effective CT
+- Warn if CAPA overloaded
+
+6. CT APPROVAL
+Add approval workflow:
+- New CT version must be approved before use
+- Only Admin / Production Manager can approve CT
+- Save CT change history
+
+7. SAMPLE DATA
+Create:
+- 5 CT records
+- 3 machines: 160T, 260T, 450T
+- sample orders in current month
+- CAPA dashboard data
+
+FINAL:
+- CAPA calculation must be correct
+- CT version control must work
+- Existing app must not break
+- Login admin/admin123 must still work

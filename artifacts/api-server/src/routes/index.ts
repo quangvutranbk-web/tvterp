@@ -35,6 +35,8 @@ import positionsRouter from "./positions";
 import employeesRouter from "./employees";
 import taskAssignmentsRouter from "./taskAssignments";
 import auditLogsRouter from "./auditLogs";
+import cycleTimeMastersRouter from "./cycleTimeMasters";
+import capaRouter from "./capa";
 
 const router: IRouter = Router();
 
@@ -74,5 +76,7 @@ router.use(positionsRouter);
 router.use(employeesRouter);
 router.use(taskAssignmentsRouter);
 router.use(auditLogsRouter);
+router.use(cycleTimeMastersRouter);
+router.use(capaRouter);
 
 export default router;

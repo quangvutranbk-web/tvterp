@@ -1997,6 +1997,97 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/AuditLogRow" }
 
+  /cycle-time-masters:
+    get:
+      operationId: listCycleTimeMasters
+      tags: [cycleTimeMasters]
+      parameters:
+        - { name: productId, in: query, required: false, schema: { type: integer } }
+        - { name: status, in: query, required: false, schema: { type: string } }
+        - { name: machineTon, in: query, required: false, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CycleTimeMaster" }
+    post:
+      operationId: createCycleTimeMaster
+      tags: [cycleTimeMasters]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CycleTimeMasterInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CycleTimeMaster" }
+  /cycle-time-masters/{id}:
+    patch:
+      operationId: updateCycleTimeMaster
+      tags: [cycleTimeMasters]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CycleTimeMasterInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CycleTimeMaster" }
+    delete:
+      operationId: deleteCycleTimeMaster
+      tags: [cycleTimeMasters]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204":
+          description: Deleted
+  /cycle-time-masters/{id}/approve:
+    post:
+      operationId: approveCycleTimeMaster
+      tags: [cycleTimeMasters]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproveCycleTimeMasterInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CycleTimeMaster" }
+
+  /capa/calculate:
+    post:
+      operationId: calculateCapa
+      tags: [capa]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CapaCalculateInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CapaResult" }
+
 components:
   schemas:
     HealthStatus:
@@ -3401,3 +3492,81 @@ components:
           type: array
           items: { $ref: "#/components/schemas/RolePermissionInput" }
       required: [permissions]
+
+    CycleTimeMaster:
+      type: object
+      properties:
+        id: { type: integer }
+        productId: { type: ["integer", "null"] }
+        internalProductCode: { type: ["string", "null"] }
+        customerProductCode: { type: ["string", "null"] }
+        productName: { type: string }
+        moldId: { type: ["integer", "null"] }
+        machineTon: { type: integer }
+        cavity: { type: integer }
+        cycleTimeSeconds: { type: number }
+        effectiveDate: { type: string, format: date-time }
+        version: { type: integer }
+        status: { type: string }
+        reasonForChange: { type: ["string", "null"] }
+        approvedBy: { type: ["string", "null"] }
+        approvedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, productName, machineTon, cavity, cycleTimeSeconds, effectiveDate, version, status, createdAt]
+    CycleTimeMasterInput:
+      type: object
+      properties:
+        productId: { type: ["integer", "null"] }
+        internalProductCode: { type: ["string", "null"] }
+        customerProductCode: { type: ["string", "null"] }
+        productName: { type: string }
+        moldId: { type: ["integer", "null"] }
+        machineTon: { type: integer }
+        cavity: { type: integer }
+        cycleTimeSeconds: { type: number }
+        effectiveDate: { type: string, format: date-time }
+        version: { type: integer }
+        status: { type: string }
+        reasonForChange: { type: ["string", "null"] }
+      required: [productName, machineTon, cavity, cycleTimeSeconds, effectiveDate, version, status]
+    ApproveCycleTimeMasterInput:
+      type: object
+      properties:
+        approvedBy: { type: string }
+      required: [approvedBy]
+    CapaCalculateInput:
+      type: object
+      properties:
+        month: { type: string }
+        workingDays: { type: integer }
+        shiftsPerDay: { type: integer }
+        hoursPerShift: { type: number }
+        downtimePercent: { type: number }
+        setupHoursPerOrder: { type: number }
+        includeForecasts: { type: boolean }
+        customerId: { type: ["integer", "null"] }
+        machineTon: { type: ["integer", "null"] }
+      required: [month, workingDays, shiftsPerDay, hoursPerShift, downtimePercent, setupHoursPerOrder, includeForecasts]
+    CapaResult:
+      type: object
+      properties:
+        machineTon: { type: integer }
+        availableHours: { type: number }
+        requiredHours: { type: number }
+        utilizationPct: { type: number }
+        overloadHours: { type: number }
+        status: { type: string }
+        suggestedAction: { type: string }
+        lineDetails:
+          type: array
+          items:
+            type: object
+            properties:
+              orderNo: { type: string }
+              productName: { type: string }
+              quantity: { type: integer }
+              cavity: { type: integer }
+              cycleTimeSeconds: { type: number }
+              requiredHours: { type: number }
+            required: [orderNo, productName, quantity, cavity, cycleTimeSeconds, requiredHours]
+      required: [machineTon, availableHours, requiredHours, utilizationPct, overloadHours, status, suggestedAction, lineDetails]

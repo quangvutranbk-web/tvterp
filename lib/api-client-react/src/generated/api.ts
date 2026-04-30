@@ -18,9 +18,12 @@ import type {
 
 import type {
   ActivityItem,
+  ApproveCycleTimeMasterInput,
   AuditLogRow,
   AuthUser,
   BomInput,
+  CapaCalculateInput,
+  CapaResult,
   CostConfig,
   CostConfigInput,
   Customer,
@@ -30,6 +33,8 @@ import type {
   CustomerOrder,
   CustomerOrderImportInput,
   CustomerOrderInput,
+  CycleTimeMaster,
+  CycleTimeMasterInput,
   DashboardSummary,
   Delivery,
   DeliveryInput,
@@ -56,6 +61,7 @@ import type {
   ListAuditLogsParams,
   ListCustomerItemMappingsParams,
   ListCustomerOrdersParams,
+  ListCycleTimeMastersParams,
   ListDeliveriesParams,
   ListLabelRecordsParams,
   ListMaterialReceivingsParams,
@@ -11409,3 +11415,497 @@ export function useListAuditLogs<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+export const getListCycleTimeMastersUrl = (
+  params?: ListCycleTimeMastersParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/cycle-time-masters?${stringifiedParams}`
+    : `/api/cycle-time-masters`;
+};
+
+export const listCycleTimeMasters = async (
+  params?: ListCycleTimeMastersParams,
+  options?: RequestInit,
+): Promise<CycleTimeMaster[]> => {
+  return customFetch<CycleTimeMaster[]>(getListCycleTimeMastersUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCycleTimeMastersQueryKey = (
+  params?: ListCycleTimeMastersParams,
+) => {
+  return [`/api/cycle-time-masters`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCycleTimeMastersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCycleTimeMasters>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCycleTimeMastersParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCycleTimeMasters>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCycleTimeMastersQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCycleTimeMasters>>
+  > = ({ signal }) =>
+    listCycleTimeMasters(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCycleTimeMasters>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCycleTimeMastersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCycleTimeMasters>>
+>;
+export type ListCycleTimeMastersQueryError = ErrorType<unknown>;
+
+export function useListCycleTimeMasters<
+  TData = Awaited<ReturnType<typeof listCycleTimeMasters>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCycleTimeMastersParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCycleTimeMasters>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCycleTimeMastersQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateCycleTimeMasterUrl = () => {
+  return `/api/cycle-time-masters`;
+};
+
+export const createCycleTimeMaster = async (
+  cycleTimeMasterInput: CycleTimeMasterInput,
+  options?: RequestInit,
+): Promise<CycleTimeMaster> => {
+  return customFetch<CycleTimeMaster>(getCreateCycleTimeMasterUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cycleTimeMasterInput),
+  });
+};
+
+export const getCreateCycleTimeMasterMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCycleTimeMaster>>,
+    TError,
+    { data: BodyType<CycleTimeMasterInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCycleTimeMaster>>,
+  TError,
+  { data: BodyType<CycleTimeMasterInput> },
+  TContext
+> => {
+  const mutationKey = ["createCycleTimeMaster"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCycleTimeMaster>>,
+    { data: BodyType<CycleTimeMasterInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCycleTimeMaster(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCycleTimeMasterMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCycleTimeMaster>>
+>;
+export type CreateCycleTimeMasterMutationBody = BodyType<CycleTimeMasterInput>;
+export type CreateCycleTimeMasterMutationError = ErrorType<unknown>;
+
+export const useCreateCycleTimeMaster = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCycleTimeMaster>>,
+    TError,
+    { data: BodyType<CycleTimeMasterInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCycleTimeMaster>>,
+  TError,
+  { data: BodyType<CycleTimeMasterInput> },
+  TContext
+> => {
+  return useMutation(getCreateCycleTimeMasterMutationOptions(options));
+};
+
+export const getUpdateCycleTimeMasterUrl = (id: number) => {
+  return `/api/cycle-time-masters/${id}`;
+};
+
+export const updateCycleTimeMaster = async (
+  id: number,
+  cycleTimeMasterInput: CycleTimeMasterInput,
+  options?: RequestInit,
+): Promise<CycleTimeMaster> => {
+  return customFetch<CycleTimeMaster>(getUpdateCycleTimeMasterUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cycleTimeMasterInput),
+  });
+};
+
+export const getUpdateCycleTimeMasterMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCycleTimeMaster>>,
+    TError,
+    { id: number; data: BodyType<CycleTimeMasterInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCycleTimeMaster>>,
+  TError,
+  { id: number; data: BodyType<CycleTimeMasterInput> },
+  TContext
+> => {
+  const mutationKey = ["updateCycleTimeMaster"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCycleTimeMaster>>,
+    { id: number; data: BodyType<CycleTimeMasterInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateCycleTimeMaster(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCycleTimeMasterMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCycleTimeMaster>>
+>;
+export type UpdateCycleTimeMasterMutationBody = BodyType<CycleTimeMasterInput>;
+export type UpdateCycleTimeMasterMutationError = ErrorType<unknown>;
+
+export const useUpdateCycleTimeMaster = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCycleTimeMaster>>,
+    TError,
+    { id: number; data: BodyType<CycleTimeMasterInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateCycleTimeMaster>>,
+  TError,
+  { id: number; data: BodyType<CycleTimeMasterInput> },
+  TContext
+> => {
+  return useMutation(getUpdateCycleTimeMasterMutationOptions(options));
+};
+
+export const getDeleteCycleTimeMasterUrl = (id: number) => {
+  return `/api/cycle-time-masters/${id}`;
+};
+
+export const deleteCycleTimeMaster = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCycleTimeMasterUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCycleTimeMasterMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCycleTimeMaster>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCycleTimeMaster>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCycleTimeMaster"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCycleTimeMaster>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteCycleTimeMaster(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCycleTimeMasterMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCycleTimeMaster>>
+>;
+
+export type DeleteCycleTimeMasterMutationError = ErrorType<unknown>;
+
+export const useDeleteCycleTimeMaster = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCycleTimeMaster>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCycleTimeMaster>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteCycleTimeMasterMutationOptions(options));
+};
+
+export const getApproveCycleTimeMasterUrl = (id: number) => {
+  return `/api/cycle-time-masters/${id}/approve`;
+};
+
+export const approveCycleTimeMaster = async (
+  id: number,
+  approveCycleTimeMasterInput: ApproveCycleTimeMasterInput,
+  options?: RequestInit,
+): Promise<CycleTimeMaster> => {
+  return customFetch<CycleTimeMaster>(getApproveCycleTimeMasterUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(approveCycleTimeMasterInput),
+  });
+};
+
+export const getApproveCycleTimeMasterMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approveCycleTimeMaster>>,
+    TError,
+    { id: number; data: BodyType<ApproveCycleTimeMasterInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof approveCycleTimeMaster>>,
+  TError,
+  { id: number; data: BodyType<ApproveCycleTimeMasterInput> },
+  TContext
+> => {
+  const mutationKey = ["approveCycleTimeMaster"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof approveCycleTimeMaster>>,
+    { id: number; data: BodyType<ApproveCycleTimeMasterInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return approveCycleTimeMaster(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ApproveCycleTimeMasterMutationResult = NonNullable<
+  Awaited<ReturnType<typeof approveCycleTimeMaster>>
+>;
+export type ApproveCycleTimeMasterMutationBody =
+  BodyType<ApproveCycleTimeMasterInput>;
+export type ApproveCycleTimeMasterMutationError = ErrorType<unknown>;
+
+export const useApproveCycleTimeMaster = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approveCycleTimeMaster>>,
+    TError,
+    { id: number; data: BodyType<ApproveCycleTimeMasterInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof approveCycleTimeMaster>>,
+  TError,
+  { id: number; data: BodyType<ApproveCycleTimeMasterInput> },
+  TContext
+> => {
+  return useMutation(getApproveCycleTimeMasterMutationOptions(options));
+};
+
+export const getCalculateCapaUrl = () => {
+  return `/api/capa/calculate`;
+};
+
+export const calculateCapa = async (
+  capaCalculateInput: CapaCalculateInput,
+  options?: RequestInit,
+): Promise<CapaResult[]> => {
+  return customFetch<CapaResult[]>(getCalculateCapaUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(capaCalculateInput),
+  });
+};
+
+export const getCalculateCapaMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof calculateCapa>>,
+    TError,
+    { data: BodyType<CapaCalculateInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof calculateCapa>>,
+  TError,
+  { data: BodyType<CapaCalculateInput> },
+  TContext
+> => {
+  const mutationKey = ["calculateCapa"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof calculateCapa>>,
+    { data: BodyType<CapaCalculateInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return calculateCapa(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CalculateCapaMutationResult = NonNullable<
+  Awaited<ReturnType<typeof calculateCapa>>
+>;
+export type CalculateCapaMutationBody = BodyType<CapaCalculateInput>;
+export type CalculateCapaMutationError = ErrorType<unknown>;
+
+export const useCalculateCapa = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof calculateCapa>>,
+    TError,
+    { data: BodyType<CapaCalculateInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof calculateCapa>>,
+  TError,
+  { data: BodyType<CapaCalculateInput> },
+  TContext
+> => {
+  return useMutation(getCalculateCapaMutationOptions(options));
+};

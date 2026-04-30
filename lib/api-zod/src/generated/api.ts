@@ -2887,3 +2887,148 @@ export const ListAuditLogsResponseItem = zod.object({
   createdAt: zod.coerce.date(),
 });
 export const ListAuditLogsResponse = zod.array(ListAuditLogsResponseItem);
+
+export const ListCycleTimeMastersQueryParams = zod.object({
+  productId: zod.coerce.number().optional(),
+  status: zod.coerce.string().optional(),
+  machineTon: zod.coerce.number().optional(),
+});
+
+export const ListCycleTimeMastersResponseItem = zod.object({
+  id: zod.number(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  moldId: zod.number().nullish(),
+  machineTon: zod.number(),
+  cavity: zod.number(),
+  cycleTimeSeconds: zod.number(),
+  effectiveDate: zod.coerce.date(),
+  version: zod.number(),
+  status: zod.string(),
+  reasonForChange: zod.string().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListCycleTimeMastersResponse = zod.array(
+  ListCycleTimeMastersResponseItem,
+);
+
+export const CreateCycleTimeMasterBody = zod.object({
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  moldId: zod.number().nullish(),
+  machineTon: zod.number(),
+  cavity: zod.number(),
+  cycleTimeSeconds: zod.number(),
+  effectiveDate: zod.coerce.date(),
+  version: zod.number(),
+  status: zod.string(),
+  reasonForChange: zod.string().nullish(),
+});
+
+export const UpdateCycleTimeMasterParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateCycleTimeMasterBody = zod.object({
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  moldId: zod.number().nullish(),
+  machineTon: zod.number(),
+  cavity: zod.number(),
+  cycleTimeSeconds: zod.number(),
+  effectiveDate: zod.coerce.date(),
+  version: zod.number(),
+  status: zod.string(),
+  reasonForChange: zod.string().nullish(),
+});
+
+export const UpdateCycleTimeMasterResponse = zod.object({
+  id: zod.number(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  moldId: zod.number().nullish(),
+  machineTon: zod.number(),
+  cavity: zod.number(),
+  cycleTimeSeconds: zod.number(),
+  effectiveDate: zod.coerce.date(),
+  version: zod.number(),
+  status: zod.string(),
+  reasonForChange: zod.string().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteCycleTimeMasterParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ApproveCycleTimeMasterParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ApproveCycleTimeMasterBody = zod.object({
+  approvedBy: zod.string(),
+});
+
+export const ApproveCycleTimeMasterResponse = zod.object({
+  id: zod.number(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  moldId: zod.number().nullish(),
+  machineTon: zod.number(),
+  cavity: zod.number(),
+  cycleTimeSeconds: zod.number(),
+  effectiveDate: zod.coerce.date(),
+  version: zod.number(),
+  status: zod.string(),
+  reasonForChange: zod.string().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const CalculateCapaBody = zod.object({
+  month: zod.string(),
+  workingDays: zod.number(),
+  shiftsPerDay: zod.number(),
+  hoursPerShift: zod.number(),
+  downtimePercent: zod.number(),
+  setupHoursPerOrder: zod.number(),
+  includeForecasts: zod.boolean(),
+  customerId: zod.number().nullish(),
+  machineTon: zod.number().nullish(),
+});
+
+export const CalculateCapaResponseItem = zod.object({
+  machineTon: zod.number(),
+  availableHours: zod.number(),
+  requiredHours: zod.number(),
+  utilizationPct: zod.number(),
+  overloadHours: zod.number(),
+  status: zod.string(),
+  suggestedAction: zod.string(),
+  lineDetails: zod.array(
+    zod.object({
+      orderNo: zod.string(),
+      productName: zod.string(),
+      quantity: zod.number(),
+      cavity: zod.number(),
+      cycleTimeSeconds: zod.number(),
+      requiredHours: zod.number(),
+    }),
+  ),
+});
+export const CalculateCapaResponse = zod.array(CalculateCapaResponseItem);
