@@ -10,19 +10,29 @@ export interface ProductionOrderInput {
   code: string;
   /** @nullable */
   customerOrderId?: number | null;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  customerPo?: string | null;
   productId: number;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
   /** @nullable */
   machineId?: number | null;
   /** @nullable */
   moldId?: number | null;
   /** @nullable */
   workerId?: number | null;
-  targetQty: number;
+  plannedQty: number;
   okQty: number;
   ngQty: number;
+  /** @nullable */
+  shift?: string | null;
   status: string;
-  startDate: Date;
-  endDate: Date;
+  plannedStart: Date;
+  plannedEnd: Date;
   /** @nullable */
   notes?: string | null;
 }

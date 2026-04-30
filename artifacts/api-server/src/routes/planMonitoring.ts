@@ -31,7 +31,7 @@ router.get("/", async (req, res): Promise<void> => {
     : orders;
 
   const result = filtered.map((order) => {
-    const plannedQty = order.targetQty ?? 0;
+    const plannedQty = order.plannedQty ?? 0;
     const actualQty = order.okQty ?? 0;
     const remainingQty = Math.max(plannedQty - actualQty, 0);
     const completionPct = plannedQty > 0 ? Math.round((actualQty / plannedQty) * 100) : 0;
@@ -48,7 +48,7 @@ router.get("/", async (req, res): Promise<void> => {
       planStatus = "behind";
       needsOvertime = true;
       suggestions = DELAY_SUGGESTIONS;
-    } else if (completionPct < 100 && order.status === "planned") {
+    } else if (completionPct < 100 && (order.status === "released" || order.status === "draft")) {
       planStatus = "not_started";
     }
 
@@ -57,10 +57,10 @@ router.get("/", async (req, res): Promise<void> => {
       productionOrderNo: order.code,
       productName: order.productId ? productMap[order.productId]?.name ?? null : null,
       machineName: order.machineId ? machineMap[order.machineId]?.name ?? null : null,
-      plannedStart: order.startDate ? order.startDate.toISOString() : null,
-      plannedEnd: order.endDate ? order.endDate.toISOString() : null,
-      actualStart: order.status === "running" ? order.startDate?.toISOString() ?? null : null,
-      actualEnd: order.status === "completed" ? order.endDate?.toISOString() ?? null : null,
+      plannedStart: order.plannedStart ? order.plannedStart.toISOString() : null,
+      plannedEnd: order.plannedEnd ? order.plannedEnd.toISOString() : null,
+      actualStart: order.status === "running" ? order.plannedStart?.toISOString() ?? null : null,
+      actualEnd: order.status === "completed" ? order.plannedEnd?.toISOString() ?? null : null,
       plannedQty,
       actualQty,
       remainingQty,

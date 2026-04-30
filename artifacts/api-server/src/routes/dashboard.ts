@@ -37,14 +37,14 @@ router.get("/dashboard/summary", async (_req, res): Promise<void> => {
       finishedToday: sql<number>`coalesce(sum(${productionOrdersTable.okQty}), 0)::int`,
     })
     .from(productionOrdersTable)
-    .where(sql`date(${productionOrdersTable.startDate}) = current_date`);
+    .where(sql`date(${productionOrdersTable.plannedStart}) = current_date`);
 
   const [{ ngToday }] = await db
     .select({
       ngToday: sql<number>`coalesce(sum(${productionOrdersTable.ngQty}), 0)::int`,
     })
     .from(productionOrdersTable)
-    .where(sql`date(${productionOrdersTable.startDate}) = current_date`);
+    .where(sql`date(${productionOrdersTable.plannedStart}) = current_date`);
 
   const [{ runningMachines }] = await db
     .select({ runningMachines: sql<number>`count(*)::int` })

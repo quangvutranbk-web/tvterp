@@ -5,15 +5,24 @@
  * MES/ERP API for plastic injection factory
  * OpenAPI spec version: 0.1.0
  */
+import type { BomSnapshotItem } from "./bomSnapshotItem";
 
 export interface ProductionOrder {
   id: number;
   code: string;
   /** @nullable */
   customerOrderId?: number | null;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  customerPo?: string | null;
   productId: number;
   productSku: string;
   productName: string;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
   /** @nullable */
   machineId?: number | null;
   /** @nullable */
@@ -22,12 +31,21 @@ export interface ProductionOrder {
   moldId?: number | null;
   /** @nullable */
   workerId?: number | null;
-  targetQty: number;
+  plannedQty: number;
   okQty: number;
   ngQty: number;
+  /** @nullable */
+  shift?: string | null;
   status: string;
-  startDate: Date;
-  endDate: Date;
+  plannedStart: Date;
+  plannedEnd: Date;
+  bomSnapshot: BomSnapshotItem[];
+  /** @nullable */
+  cycleTimeSnapshot?: number | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: Date | null;
   /** @nullable */
   notes?: string | null;
   createdAt: Date;

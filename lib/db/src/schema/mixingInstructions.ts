@@ -3,28 +3,25 @@ import { pgTable, serial, text, integer, numeric, timestamp } from "drizzle-orm/
 export const mixingInstructionsTable = pgTable("mixing_instructions", {
   id: serial("id").primaryKey(),
   mixingInstructionNo: text("mixing_instruction_no").notNull().unique(),
-  productionInstructionNo: text("production_instruction_no").notNull(),
+  productionOrderId: integer("production_order_id"),
+  productionOrderNo: text("production_order_no"),
+  productionInstructionNo: text("production_instruction_no").notNull().default(""),
   productionInstructionId: integer("production_instruction_id"),
   productId: integer("product_id"),
   bomVersion: text("bom_version"),
   plannedQty: integer("planned_qty").notNull().default(0),
-  // Material codes from BOM snapshot
   virginMaterialCode: text("virgin_material_code"),
   recycledMaterialCode: text("recycled_material_code"),
   colorMasterbatchCode: text("color_masterbatch_code"),
   additiveCode: text("additive_code"),
-  // Weights (kg)
   requiredTotalMaterialKg: numeric("required_total_material_kg").notNull().default("0"),
   virginMaterialKg: numeric("virgin_material_kg").notNull().default("0"),
   recycledMaterialKg: numeric("recycled_material_kg").notNull().default("0"),
   colorMasterbatchKg: numeric("color_masterbatch_kg").notNull().default("0"),
   additiveKg: numeric("additive_kg").notNull().default("0"),
-  // Recycle control
   allowedRecyclePercent: numeric("allowed_recycle_percent").notNull().default("0"),
   actualRecyclePercent: numeric("actual_recycle_percent").notNull().default("0"),
-  // Lot traceability
   recycledLotNo: text("recycled_lot_no"),
-  // People
   mixedBy: text("mixed_by"),
   mixedAt: timestamp("mixed_at", { withTimezone: true }),
   approvedBy: text("approved_by"),

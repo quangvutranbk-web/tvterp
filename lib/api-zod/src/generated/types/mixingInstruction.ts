@@ -9,6 +9,10 @@
 export interface MixingInstruction {
   id: number;
   mixingInstructionNo: string;
+  /** @nullable */
+  productionOrderId?: number | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
   productionInstructionNo: string;
   /** @nullable */
   productionInstructionId?: number | null;

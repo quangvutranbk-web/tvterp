@@ -1,0 +1,125 @@
+Correct Production module structure.
+
+IMPORTANT:
+- Do not rebuild whole system.
+- Keep existing data if possible.
+- Merge duplicated concepts.
+- Vietnamese UI.
+- Fix errors after update.
+
+Current issue:
+“Lệnh sản xuất” and “Chỉ thị sản xuất” are duplicated.
+Correct rule:
+- Lệnh sản xuất = Chỉ thị sản xuất
+- Material mixing instruction and material feeding are sub-functions of the production order.
+
+1. MERGE PRODUCTION ORDER / INSTRUCTION
+Use only one main module:
+“Lệnh sản xuất”
+
+Remove or hide separate menu:
+“Chỉ thị sản xuất”
+
+ProductionOrder must include:
+- productionOrderNo
+- customerOrderNo
+- customerPO
+- productId
+- internalProductCode
+- customerProductCode
+- productName
+- plannedQty
+- machineId
+- moldId
+- workerId
+- shift
+- plannedStart
+- plannedEnd
+- status: Draft / Released / Running / Paused / Completed / Cancelled
+- bomSnapshot
+- cycleTimeSnapshot
+- approvedBy
+- approvedAt
+
+Rule:
+- When ProductionOrder status = Released, it becomes official production instruction.
+- BOM and CT must be locked as snapshot at release time.
+- Later BOM/CT changes do not affect already released production orders.
+
+2. SUB MODULE: CHỈ THỊ TRỘN LIỆU
+Under ProductionOrder detail, add tab:
+“Chỉ thị trộn liệu”
+
+Mixing instruction belongs to productionOrderId.
+
+Fields:
+- mixingInstructionNo
+- productionOrderNo
+- materialCode
+- virginMaterialKg
+- recycledMaterialKg
+- colorMasterbatchKg
+- additiveKg
+- totalMaterialKg
+- recyclePercent
+- status: Draft / Released / Mixed / Used
+- approvedBy
+- approvedAt
+
+3. SUB MODULE: CẤP LIỆU
+Under ProductionOrder detail, add tab:
+“Cấp liệu”
+
+Material feeding belongs to productionOrderId.
+
+Fields:
+- feedingNo
+- productionOrderNo
+- materialLotNo
+- materialCode
+- quantityIssued
+- issuedBy
+- issuedAt
+- receivedBy
+- status: Planned / Issued / Received / Used
+
+Rule:
+- Material issue must follow FIFO.
+- Material lot must match BOM snapshot.
+- Warn if wrong material is scanned.
+
+4. UI CHANGE
+Production Order detail page must have tabs:
+- Thông tin lệnh
+- BOM đã khóa
+- CT đã khóa
+- Trộn liệu
+- Cấp liệu
+- Sản lượng OK/NG
+- QC line
+- Dừng máy
+- Lịch sử
+
+5. REMOVE DUPLICATION
+- Hide or remove standalone “Chỉ thị sản xuất” menu.
+- Redirect old production instruction records to ProductionOrder if possible.
+- Keep Mixing Instruction as child of ProductionOrder.
+- Keep Material Feeding as child of ProductionOrder.
+
+6. FINAL RULE
+Production flow must be:
+Sales Order
+→ Lệnh sản xuất Released
+→ Chỉ thị trộn liệu
+→ Cấp liệu
+→ Chạy máy
+→ Ghi nhận OK/NG
+→ QC
+→ Nhập kho
+→ Giao hàng
+
+FINAL:
+- No duplicated Production Order / Production Instruction.
+- Mixing and feeding must be child tabs of Production Order.
+- Existing app must not break.
+- Login admin/admin123 still works.

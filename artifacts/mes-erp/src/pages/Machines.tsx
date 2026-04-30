@@ -204,7 +204,7 @@ function ProductionHistoryTab({ machineId }: { machineId: number | null }) {
             <TableRow key={o.id}>
               <TableCell className="font-mono text-sm">{o.code}</TableCell>
               <TableCell>{o.productName ?? "—"}</TableCell>
-              <TableCell className="text-right">{fmt(o.targetQty)}</TableCell>
+              <TableCell className="text-right">{fmt(o.plannedQty)}</TableCell>
               <TableCell className="text-right">{fmt(o.okQty ?? 0)}</TableCell>
               <TableCell><Badge variant="outline">{o.status}</Badge></TableCell>
               <TableCell>{fmtDate(o.createdAt)}</TableCell>

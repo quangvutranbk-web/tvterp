@@ -90,6 +90,7 @@ import type {
   ListEquipmentAssetsParams,
   ListLabelRecordsParams,
   ListMachineKpiParams,
+  ListMaterialFeedingsParams,
   ListMaterialLotsParams,
   ListMaterialReceivingsParams,
   ListMixingInstructionsParams,
@@ -119,6 +120,8 @@ import type {
   MaintenanceLog,
   MaintenanceLogInput,
   Material,
+  MaterialFeeding,
+  MaterialFeedingInput,
   MaterialImportBody,
   MaterialInput,
   MaterialLot,
@@ -3919,6 +3922,420 @@ export const useDeleteProductionOrder = <
   TContext
 > => {
   return useMutation(getDeleteProductionOrderMutationOptions(options));
+};
+
+export const getReleaseProductionOrderUrl = (id: number) => {
+  return `/api/production-orders/${id}/release`;
+};
+
+export const releaseProductionOrder = async (
+  id: number,
+  approveInstructionInput: ApproveInstructionInput,
+  options?: RequestInit,
+): Promise<ProductionOrder> => {
+  return customFetch<ProductionOrder>(getReleaseProductionOrderUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(approveInstructionInput),
+  });
+};
+
+export const getReleaseProductionOrderMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseProductionOrder>>,
+    TError,
+    { id: number; data: BodyType<ApproveInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof releaseProductionOrder>>,
+  TError,
+  { id: number; data: BodyType<ApproveInstructionInput> },
+  TContext
+> => {
+  const mutationKey = ["releaseProductionOrder"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof releaseProductionOrder>>,
+    { id: number; data: BodyType<ApproveInstructionInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return releaseProductionOrder(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReleaseProductionOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof releaseProductionOrder>>
+>;
+export type ReleaseProductionOrderMutationBody =
+  BodyType<ApproveInstructionInput>;
+export type ReleaseProductionOrderMutationError = ErrorType<unknown>;
+
+export const useReleaseProductionOrder = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseProductionOrder>>,
+    TError,
+    { id: number; data: BodyType<ApproveInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof releaseProductionOrder>>,
+  TError,
+  { id: number; data: BodyType<ApproveInstructionInput> },
+  TContext
+> => {
+  return useMutation(getReleaseProductionOrderMutationOptions(options));
+};
+
+export const getListMaterialFeedingsUrl = (
+  params?: ListMaterialFeedingsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/material-feedings?${stringifiedParams}`
+    : `/api/material-feedings`;
+};
+
+export const listMaterialFeedings = async (
+  params?: ListMaterialFeedingsParams,
+  options?: RequestInit,
+): Promise<MaterialFeeding[]> => {
+  return customFetch<MaterialFeeding[]>(getListMaterialFeedingsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListMaterialFeedingsQueryKey = (
+  params?: ListMaterialFeedingsParams,
+) => {
+  return [`/api/material-feedings`, ...(params ? [params] : [])] as const;
+};
+
+export const getListMaterialFeedingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMaterialFeedings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListMaterialFeedingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMaterialFeedings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListMaterialFeedingsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMaterialFeedings>>
+  > = ({ signal }) =>
+    listMaterialFeedings(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMaterialFeedings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMaterialFeedingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMaterialFeedings>>
+>;
+export type ListMaterialFeedingsQueryError = ErrorType<unknown>;
+
+export function useListMaterialFeedings<
+  TData = Awaited<ReturnType<typeof listMaterialFeedings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListMaterialFeedingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMaterialFeedings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMaterialFeedingsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateMaterialFeedingUrl = () => {
+  return `/api/material-feedings`;
+};
+
+export const createMaterialFeeding = async (
+  materialFeedingInput: MaterialFeedingInput,
+  options?: RequestInit,
+): Promise<MaterialFeeding> => {
+  return customFetch<MaterialFeeding>(getCreateMaterialFeedingUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(materialFeedingInput),
+  });
+};
+
+export const getCreateMaterialFeedingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMaterialFeeding>>,
+    TError,
+    { data: BodyType<MaterialFeedingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createMaterialFeeding>>,
+  TError,
+  { data: BodyType<MaterialFeedingInput> },
+  TContext
+> => {
+  const mutationKey = ["createMaterialFeeding"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createMaterialFeeding>>,
+    { data: BodyType<MaterialFeedingInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createMaterialFeeding(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateMaterialFeedingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createMaterialFeeding>>
+>;
+export type CreateMaterialFeedingMutationBody = BodyType<MaterialFeedingInput>;
+export type CreateMaterialFeedingMutationError = ErrorType<unknown>;
+
+export const useCreateMaterialFeeding = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMaterialFeeding>>,
+    TError,
+    { data: BodyType<MaterialFeedingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createMaterialFeeding>>,
+  TError,
+  { data: BodyType<MaterialFeedingInput> },
+  TContext
+> => {
+  return useMutation(getCreateMaterialFeedingMutationOptions(options));
+};
+
+export const getUpdateMaterialFeedingUrl = (id: number) => {
+  return `/api/material-feedings/${id}`;
+};
+
+export const updateMaterialFeeding = async (
+  id: number,
+  materialFeedingInput: MaterialFeedingInput,
+  options?: RequestInit,
+): Promise<MaterialFeeding> => {
+  return customFetch<MaterialFeeding>(getUpdateMaterialFeedingUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(materialFeedingInput),
+  });
+};
+
+export const getUpdateMaterialFeedingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMaterialFeeding>>,
+    TError,
+    { id: number; data: BodyType<MaterialFeedingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMaterialFeeding>>,
+  TError,
+  { id: number; data: BodyType<MaterialFeedingInput> },
+  TContext
+> => {
+  const mutationKey = ["updateMaterialFeeding"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMaterialFeeding>>,
+    { id: number; data: BodyType<MaterialFeedingInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateMaterialFeeding(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMaterialFeedingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMaterialFeeding>>
+>;
+export type UpdateMaterialFeedingMutationBody = BodyType<MaterialFeedingInput>;
+export type UpdateMaterialFeedingMutationError = ErrorType<unknown>;
+
+export const useUpdateMaterialFeeding = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMaterialFeeding>>,
+    TError,
+    { id: number; data: BodyType<MaterialFeedingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateMaterialFeeding>>,
+  TError,
+  { id: number; data: BodyType<MaterialFeedingInput> },
+  TContext
+> => {
+  return useMutation(getUpdateMaterialFeedingMutationOptions(options));
+};
+
+export const getDeleteMaterialFeedingUrl = (id: number) => {
+  return `/api/material-feedings/${id}`;
+};
+
+export const deleteMaterialFeeding = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteMaterialFeedingUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteMaterialFeedingMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMaterialFeeding>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteMaterialFeeding>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteMaterialFeeding"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteMaterialFeeding>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteMaterialFeeding(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteMaterialFeedingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteMaterialFeeding>>
+>;
+
+export type DeleteMaterialFeedingMutationError = ErrorType<unknown>;
+
+export const useDeleteMaterialFeeding = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMaterialFeeding>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteMaterialFeeding>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteMaterialFeedingMutationOptions(options));
 };
 
 export const getListWorkersUrl = () => {

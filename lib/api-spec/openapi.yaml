@@ -682,6 +682,76 @@ paths:
       responses:
         "204": { description: No content }
 
+  /production-orders/{id}/release:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      operationId: releaseProductionOrder
+      tags: [productionOrders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproveInstructionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionOrder" }
+
+  /material-feedings:
+    get:
+      operationId: listMaterialFeedings
+      tags: [materialFeedings]
+      parameters:
+        - { name: productionOrderId, in: query, required: false, schema: { type: integer } }
+        - { name: status, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MaterialFeeding" }
+    post:
+      operationId: createMaterialFeeding
+      tags: [materialFeedings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialFeedingInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialFeeding" }
+  /material-feedings/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      operationId: updateMaterialFeeding
+      tags: [materialFeedings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialFeedingInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialFeeding" }
+    delete:
+      operationId: deleteMaterialFeeding
+      tags: [materialFeedings]
+      responses:
+        "204": { description: No content }
+
   /workers:
     get:
       operationId: listWorkers
@@ -2190,6 +2260,9 @@ paths:
         - in: query
           name: status
           schema: { type: string }
+        - in: query
+          name: productionOrderId
+          schema: { type: integer }
         - in: query
           name: productionInstructionNo
           schema: { type: string }
@@ -3955,25 +4028,46 @@ components:
           items: { $ref: "#/components/schemas/CustomerOrderInput" }
       required: [rows]
 
+    BomSnapshotItem:
+      type: object
+      properties:
+        materialId: { type: integer }
+        materialCode: { type: string }
+        materialName: { type: string }
+        quantity: { type: number }
+        scrapRate: { type: number }
+      required: [materialId, materialCode, materialName, quantity, scrapRate]
+
     ProductionOrder:
       type: object
       properties:
         id: { type: integer }
         code: { type: string }
         customerOrderId: { type: ["integer", "null"] }
+        customerOrderNo: { type: ["string", "null"] }
+        customerPo: { type: ["string", "null"] }
         productId: { type: integer }
         productSku: { type: string }
         productName: { type: string }
+        internalProductCode: { type: ["string", "null"] }
+        customerProductCode: { type: ["string", "null"] }
         machineId: { type: ["integer", "null"] }
         machineCode: { type: ["string", "null"] }
         moldId: { type: ["integer", "null"] }
         workerId: { type: ["integer", "null"] }
-        targetQty: { type: integer }
+        plannedQty: { type: integer }
         okQty: { type: integer }
         ngQty: { type: integer }
+        shift: { type: ["string", "null"] }
         status: { type: string }
-        startDate: { type: string, format: date-time }
-        endDate: { type: string, format: date-time }
+        plannedStart: { type: string, format: date-time }
+        plannedEnd: { type: string, format: date-time }
+        bomSnapshot:
+          type: array
+          items: { $ref: "#/components/schemas/BomSnapshotItem" }
+        cycleTimeSnapshot: { type: ["number", "null"] }
+        approvedBy: { type: ["string", "null"] }
+        approvedAt: { type: ["string", "null"], format: date-time }
         notes: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
       required:
@@ -3982,30 +4076,36 @@ components:
         - productId
         - productSku
         - productName
-        - targetQty
+        - plannedQty
         - okQty
         - ngQty
         - status
-        - startDate
-        - endDate
+        - plannedStart
+        - plannedEnd
+        - bomSnapshot
         - createdAt
     ProductionOrderInput:
       type: object
       properties:
         code: { type: string }
         customerOrderId: { type: ["integer", "null"] }
+        customerOrderNo: { type: ["string", "null"] }
+        customerPo: { type: ["string", "null"] }
         productId: { type: integer }
+        internalProductCode: { type: ["string", "null"] }
+        customerProductCode: { type: ["string", "null"] }
         machineId: { type: ["integer", "null"] }
         moldId: { type: ["integer", "null"] }
         workerId: { type: ["integer", "null"] }
-        targetQty: { type: integer }
+        plannedQty: { type: integer }
         okQty: { type: integer }
         ngQty: { type: integer }
+        shift: { type: ["string", "null"] }
         status: { type: string }
-        startDate: { type: string, format: date-time }
-        endDate: { type: string, format: date-time }
+        plannedStart: { type: string, format: date-time }
+        plannedEnd: { type: string, format: date-time }
         notes: { type: ["string", "null"] }
-      required: [code, productId, targetQty, okQty, ngQty, status, startDate, endDate]
+      required: [code, productId, plannedQty, okQty, ngQty, status, plannedStart, plannedEnd]
 
     Worker:
       type: object
@@ -5054,11 +5154,47 @@ components:
         approvedBy: { type: string }
       required: [approvedBy]
 
+    MaterialFeeding:
+      type: object
+      properties:
+        id: { type: integer }
+        feedingNo: { type: string }
+        productionOrderId: { type: ["integer", "null"] }
+        productionOrderNo: { type: ["string", "null"] }
+        materialLotNo: { type: ["string", "null"] }
+        materialCode: { type: string }
+        quantityIssued: { type: number }
+        issuedBy: { type: ["string", "null"] }
+        issuedAt: { type: ["string", "null"], format: date-time }
+        receivedBy: { type: ["string", "null"] }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, feedingNo, materialCode, quantityIssued, status, createdAt]
+
+    MaterialFeedingInput:
+      type: object
+      properties:
+        feedingNo: { type: string }
+        productionOrderId: { type: ["integer", "null"] }
+        productionOrderNo: { type: ["string", "null"] }
+        materialLotNo: { type: ["string", "null"] }
+        materialCode: { type: string }
+        quantityIssued: { type: number }
+        issuedBy: { type: ["string", "null"] }
+        issuedAt: { type: ["string", "null"], format: date-time }
+        receivedBy: { type: ["string", "null"] }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+      required: [feedingNo, materialCode, quantityIssued, status]
+
     MixingInstruction:
       type: object
       properties:
         id: { type: integer }
         mixingInstructionNo: { type: string }
+        productionOrderId: { type: ["integer", "null"] }
+        productionOrderNo: { type: ["string", "null"] }
         productionInstructionNo: { type: string }
         productionInstructionId: { type: ["integer", "null"] }
         productId: { type: ["integer", "null"] }
@@ -5089,6 +5225,8 @@ components:
       type: object
       properties:
         mixingInstructionNo: { type: string }
+        productionOrderId: { type: ["integer", "null"] }
+        productionOrderNo: { type: ["string", "null"] }
         productionInstructionNo: { type: string }
         productionInstructionId: { type: ["integer", "null"] }
         productId: { type: ["integer", "null"] }

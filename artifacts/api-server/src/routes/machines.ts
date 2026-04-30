@@ -165,7 +165,7 @@ router.get("/machines/realtime", async (_req, res): Promise<void> => {
         currentProductionOrderId: order?.id ?? null,
         currentProductSku: product?.sku ?? null,
         currentProductName: product?.name ?? null,
-        targetQty: order?.targetQty ?? null,
+        targetQty: order?.plannedQty ?? null,
         okQty,
         ngQty,
         cycleTimeSec: product?.cycleTimeSec ?? 30,

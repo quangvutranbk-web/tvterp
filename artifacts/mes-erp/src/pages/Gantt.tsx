@@ -85,14 +85,14 @@ export function Gantt() {
                     const isToday = d.getTime() === today.getTime();
                     const isWeekend = d.getDay() === 0 || d.getDay() === 6;
                     const ordersOnDay = mOrders.filter((o: any) => {
-                      const s = startOfDay(new Date(o.startDate));
-                      const e = startOfDay(new Date(o.endDate));
+                      const s = startOfDay(new Date(o.plannedStart));
+                      const e = startOfDay(new Date(o.plannedEnd));
                       return d >= s && d <= e;
                     });
                     const o = ordersOnDay[0];
                     const c = o ? (STATUS_COLOR[o.status] ?? STATUS_COLOR.planned) : null;
-                    const isStartDay = o ? startOfDay(new Date(o.startDate)).getTime() === d.getTime() : false;
-                    const isEndDay = o ? startOfDay(new Date(o.endDate)).getTime() === d.getTime() : false;
+                    const isStartDay = o ? startOfDay(new Date(o.plannedStart)).getTime() === d.getTime() : false;
+                    const isEndDay = o ? startOfDay(new Date(o.plannedEnd)).getTime() === d.getTime() : false;
                     return (
                       <td
                         key={d.toISOString()}

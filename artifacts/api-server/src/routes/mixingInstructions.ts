@@ -19,7 +19,9 @@ function mapMI(row: any) {
   return {
     id: row.id,
     mixingInstructionNo: row.mixingInstructionNo,
-    productionInstructionNo: row.productionInstructionNo,
+    productionOrderId: row.productionOrderId ?? null,
+    productionOrderNo: row.productionOrderNo ?? null,
+    productionInstructionNo: row.productionInstructionNo ?? "",
     productionInstructionId: row.productionInstructionId ?? null,
     productId: row.productId ?? null,
     bomVersion: row.bomVersion ?? null,
@@ -52,6 +54,7 @@ router.get("/mixing-instructions", async (req, res): Promise<void> => {
 
   const conditions: SQL[] = [];
   if (q.data.status) conditions.push(eq(mixingInstructionsTable.status, q.data.status));
+  if (q.data.productionOrderId) conditions.push(eq(mixingInstructionsTable.productionOrderId, q.data.productionOrderId));
   if (q.data.productionInstructionNo) conditions.push(eq(mixingInstructionsTable.productionInstructionNo, q.data.productionInstructionNo));
 
   const rows = await db
@@ -70,7 +73,9 @@ router.post("/mixing-instructions", async (req, res): Promise<void> => {
   const d = body.data;
   const [row] = await db.insert(mixingInstructionsTable).values({
     mixingInstructionNo: d.mixingInstructionNo,
-    productionInstructionNo: d.productionInstructionNo,
+    productionOrderId: d.productionOrderId ?? null,
+    productionOrderNo: d.productionOrderNo ?? null,
+    productionInstructionNo: d.productionInstructionNo ?? "",
     productionInstructionId: d.productionInstructionId ?? null,
     productId: d.productId ?? null,
     bomVersion: d.bomVersion ?? null,

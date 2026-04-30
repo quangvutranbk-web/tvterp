@@ -8,5 +8,6 @@
 
 export type ListMixingInstructionsParams = {
   status?: string;
+  productionOrderId?: number;
   productionInstructionNo?: string;
 };

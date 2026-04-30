@@ -59,6 +59,7 @@ import ncpRouter from "./ncp";
 import qualityCapaRouter from "./qualityCapa";
 import traceabilityRouter from "./traceability";
 import qualityDashboardRouter from "./qualityDashboard";
+import materialFeedingsRouter from "./materialFeedings";
 
 const router: IRouter = Router();
 
@@ -122,5 +123,6 @@ router.use("/ncp", ncpRouter);
 router.use("/quality-capa", qualityCapaRouter);
 router.use("/traceability", traceabilityRouter);
 router.use("/quality-dashboard", qualityDashboardRouter);
+router.use(materialFeedingsRouter);
 
 export default router;

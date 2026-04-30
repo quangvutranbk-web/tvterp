@@ -39,7 +39,7 @@ router.get("/profit-loss", async (req, res): Promise<void> => {
   if (period) {
     const [yr, mo] = period.split("-").map(Number);
     filteredOrders = orders.filter((o) => {
-      const d = new Date(o.startDate);
+      const d = new Date(o.plannedStart);
       return d.getFullYear() === yr && d.getMonth() + 1 === mo;
     });
   }
@@ -107,7 +107,7 @@ router.get("/profit-loss", async (req, res): Promise<void> => {
     const profit = revenue - totalCost;
     const profitMargin = revenue > 0 ? (profit / revenue) * 100 : 0;
 
-    const month = new Date(o.startDate).toISOString().slice(0, 7);
+    const month = new Date(o.plannedStart).toISOString().slice(0, 7);
 
     return {
       productionOrderId: o.id,

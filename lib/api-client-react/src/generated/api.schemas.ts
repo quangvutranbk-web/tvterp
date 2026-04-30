@@ -517,14 +517,30 @@ export interface CustomerOrderImportInput {
   rows: CustomerOrderInput[];
 }
 
+export interface BomSnapshotItem {
+  materialId: number;
+  materialCode: string;
+  materialName: string;
+  quantity: number;
+  scrapRate: number;
+}
+
 export interface ProductionOrder {
   id: number;
   code: string;
   /** @nullable */
   customerOrderId?: number | null;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  customerPo?: string | null;
   productId: number;
   productSku: string;
   productName: string;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
   /** @nullable */
   machineId?: number | null;
   /** @nullable */
@@ -533,12 +549,21 @@ export interface ProductionOrder {
   moldId?: number | null;
   /** @nullable */
   workerId?: number | null;
-  targetQty: number;
+  plannedQty: number;
   okQty: number;
   ngQty: number;
+  /** @nullable */
+  shift?: string | null;
   status: string;
-  startDate: string;
-  endDate: string;
+  plannedStart: string;
+  plannedEnd: string;
+  bomSnapshot: BomSnapshotItem[];
+  /** @nullable */
+  cycleTimeSnapshot?: number | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
   /** @nullable */
   notes?: string | null;
   createdAt: string;
@@ -548,19 +573,29 @@ export interface ProductionOrderInput {
   code: string;
   /** @nullable */
   customerOrderId?: number | null;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  customerPo?: string | null;
   productId: number;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
   /** @nullable */
   machineId?: number | null;
   /** @nullable */
   moldId?: number | null;
   /** @nullable */
   workerId?: number | null;
-  targetQty: number;
+  plannedQty: number;
   okQty: number;
   ngQty: number;
+  /** @nullable */
+  shift?: string | null;
   status: string;
-  startDate: string;
-  endDate: string;
+  plannedStart: string;
+  plannedEnd: string;
   /** @nullable */
   notes?: string | null;
 }
@@ -1661,9 +1696,57 @@ export interface ApproveInstructionInput {
   approvedBy: string;
 }
 
+export interface MaterialFeeding {
+  id: number;
+  feedingNo: string;
+  /** @nullable */
+  productionOrderId?: number | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  materialLotNo?: string | null;
+  materialCode: string;
+  quantityIssued: number;
+  /** @nullable */
+  issuedBy?: string | null;
+  /** @nullable */
+  issuedAt?: string | null;
+  /** @nullable */
+  receivedBy?: string | null;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface MaterialFeedingInput {
+  feedingNo: string;
+  /** @nullable */
+  productionOrderId?: number | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  materialLotNo?: string | null;
+  materialCode: string;
+  quantityIssued: number;
+  /** @nullable */
+  issuedBy?: string | null;
+  /** @nullable */
+  issuedAt?: string | null;
+  /** @nullable */
+  receivedBy?: string | null;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
 export interface MixingInstruction {
   id: number;
   mixingInstructionNo: string;
+  /** @nullable */
+  productionOrderId?: number | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
   productionInstructionNo: string;
   /** @nullable */
   productionInstructionId?: number | null;
@@ -1705,6 +1788,10 @@ export interface MixingInstruction {
 
 export interface MixingInstructionInput {
   mixingInstructionNo: string;
+  /** @nullable */
+  productionOrderId?: number | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
   productionInstructionNo: string;
   /** @nullable */
   productionInstructionId?: number | null;
@@ -3012,6 +3099,11 @@ export type ListProductionOrdersParams = {
   to?: string;
 };
 
+export type ListMaterialFeedingsParams = {
+  productionOrderId?: number;
+  status?: string;
+};
+
 export type ListDeliveriesParams = {
   customerId?: number;
   status?: string;
@@ -3065,6 +3157,7 @@ export type ListProductionInstructionsParams = {
 
 export type ListMixingInstructionsParams = {
   status?: string;
+  productionOrderId?: number;
   productionInstructionNo?: string;
 };
 
