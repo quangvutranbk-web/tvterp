@@ -19,31 +19,21 @@ import {
 
 const router: IRouter = Router();
 
-// Drizzle returns `numeric` pg columns as strings — coerce them for Zod
+// Drizzle returns `numeric` pg columns as strings — coerce to JS numbers for Zod
 function coerceMachine(row: typeof machinesTable.$inferSelect) {
   return {
     ...row,
     purchasePrice: Number(row.purchasePrice ?? 0),
-    costPerHour: Number(row.costPerHour ?? 0),
-    downtimeHours: row.downtimeHours != null ? Number(row.downtimeHours) : null,
-    depreciationPerHour: row.depreciationPerHour != null ? Number(row.depreciationPerHour) : null,
     monthlyDepreciation: row.monthlyDepreciation != null ? Number(row.monthlyDepreciation) : null,
-    loanAmount: row.loanAmount != null ? Number(row.loanAmount) : null,
-    monthlyPayment: row.monthlyPayment != null ? Number(row.monthlyPayment) : null,
-    remainingLoan: row.remainingLoan != null ? Number(row.remainingLoan) : null,
-    oee: row.oee != null ? Number(row.oee) : null,
-    availability: row.availability != null ? Number(row.availability) : null,
-    performance: row.performance != null ? Number(row.performance) : null,
-    qualityRate: row.qualityRate != null ? Number(row.qualityRate) : null,
+    depreciationPerHour: row.depreciationPerHour != null ? Number(row.depreciationPerHour) : null,
+    nextInstallmentAmount: row.nextInstallmentAmount != null ? Number(row.nextInstallmentAmount) : null,
+    totalPaidAmount: row.totalPaidAmount != null ? Number(row.totalPaidAmount) : null,
+    remainingDebt: row.remainingDebt != null ? Number(row.remainingDebt) : null,
   };
 }
 
-router.get("/machines", async (_req, res): Promise<void> => {
-  const rows = await db.select().from(machinesTable).orderBy(machinesTable.id);
-  res.json(ListMachinesResponse.parse(rows.map(coerceMachine)));
-});
-
-function toNum(v: number | null | undefined): string | undefined | null {
+// Convert JS numbers to strings for Drizzle `numeric` columns
+function toNum(v: number | null | undefined): string | null | undefined {
   if (v === undefined) return undefined;
   if (v === null) return null;
   return String(v);
@@ -51,26 +41,25 @@ function toNum(v: number | null | undefined): string | undefined | null {
 
 function toMachineRow(data: Record<string, unknown>) {
   const {
-    purchasePrice, costPerHour, downtimeHours, depreciationPerHour, monthlyDepreciation,
-    loanAmount, monthlyPayment, remainingLoan, oee, availability, performance, qualityRate,
+    purchasePrice, monthlyDepreciation, depreciationPerHour,
+    nextInstallmentAmount, totalPaidAmount, remainingDebt,
     ...rest
   } = data;
   return {
     ...rest,
     purchasePrice: toNum(purchasePrice as number | null | undefined),
-    costPerHour: toNum(costPerHour as number | null | undefined),
-    downtimeHours: toNum(downtimeHours as number | null | undefined),
-    depreciationPerHour: toNum(depreciationPerHour as number | null | undefined),
     monthlyDepreciation: toNum(monthlyDepreciation as number | null | undefined),
-    loanAmount: toNum(loanAmount as number | null | undefined),
-    monthlyPayment: toNum(monthlyPayment as number | null | undefined),
-    remainingLoan: toNum(remainingLoan as number | null | undefined),
-    oee: toNum(oee as number | null | undefined),
-    availability: toNum(availability as number | null | undefined),
-    performance: toNum(performance as number | null | undefined),
-    qualityRate: toNum(qualityRate as number | null | undefined),
+    depreciationPerHour: toNum(depreciationPerHour as number | null | undefined),
+    nextInstallmentAmount: toNum(nextInstallmentAmount as number | null | undefined),
+    totalPaidAmount: toNum(totalPaidAmount as number | null | undefined),
+    remainingDebt: toNum(remainingDebt as number | null | undefined),
   };
 }
+
+router.get("/machines", async (_req, res): Promise<void> => {
+  const rows = await db.select().from(machinesTable).orderBy(machinesTable.id);
+  res.json(ListMachinesResponse.parse(rows.map(coerceMachine)));
+});
 
 router.post("/machines", async (req, res): Promise<void> => {
   const parsed = CreateMachineBody.safeParse(req.body);

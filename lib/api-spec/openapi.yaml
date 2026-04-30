@@ -3736,67 +3736,61 @@ components:
         id: { type: integer }
         code: { type: string }
         name: { type: string }
+        assetCode: { type: ["string", "null"] }
+        machineType: { type: string }
+        brand: { type: ["string", "null"] }
+        model: { type: ["string", "null"] }
         tonnage: { type: integer }
-        status: { type: string }
+        serialNumber: { type: ["string", "null"] }
         location: { type: ["string", "null"] }
-        purchasePrice: { type: number }
-        purchaseDate: { type: ["string", "null"], format: date-time }
-        usefulLifeYears: { type: integer }
-        depreciationMethod: { type: string }
-        costPerHour: { type: number }
-        createdAt: { type: string, format: date-time }
+        status: { type: string }
         machineStatus: { type: ["string", "null"] }
-        qrCode: { type: ["string", "null"] }
-        cycleTimeStandard: { type: ["integer", "null"] }
-        cycleTimeActual: { type: ["integer", "null"] }
-        cavity: { type: ["integer", "null"] }
+        conditionPercent: { type: ["integer", "null"] }
+        purchaseDate: { type: ["string", "null"], format: date-time }
+        purchasePrice: { type: number }
+        usefulLifeYears: { type: integer }
+        monthlyDepreciation: { type: ["number", "null"] }
+        depreciationPerHour: { type: ["number", "null"] }
+        nextInstallmentDueDate: { type: ["string", "null"] }
+        nextInstallmentAmount: { type: ["number", "null"] }
+        totalPaidAmount: { type: ["number", "null"] }
+        remainingDebt: { type: ["number", "null"] }
         lastMaintenanceDate: { type: ["string", "null"] }
         nextMaintenanceDate: { type: ["string", "null"] }
         maintenanceCycleDays: { type: ["integer", "null"] }
-        downtimeHours: { type: ["number", "null"] }
-        breakdownCount: { type: ["integer", "null"] }
-        depreciationPerHour: { type: ["number", "null"] }
-        monthlyDepreciation: { type: ["number", "null"] }
-        loanAmount: { type: ["number", "null"] }
-        monthlyPayment: { type: ["number", "null"] }
-        remainingLoan: { type: ["number", "null"] }
-        oee: { type: ["number", "null"] }
-        availability: { type: ["number", "null"] }
-        performance: { type: ["number", "null"] }
-        qualityRate: { type: ["number", "null"] }
-      required: [id, code, name, tonnage, status, purchasePrice, usefulLifeYears, depreciationMethod, costPerHour, createdAt]
+        machineHistoryNote: { type: ["string", "null"] }
+        qrCode: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, name, machineType, tonnage, status, purchasePrice, usefulLifeYears, createdAt]
     MachineInput:
       type: object
       properties:
         code: { type: string }
         name: { type: string }
+        assetCode: { type: ["string", "null"] }
+        machineType: { type: string }
+        brand: { type: ["string", "null"] }
+        model: { type: ["string", "null"] }
         tonnage: { type: integer }
-        status: { type: string }
+        serialNumber: { type: ["string", "null"] }
         location: { type: ["string", "null"] }
-        purchasePrice: { type: number }
-        purchaseDate: { type: ["string", "null"], format: date-time }
-        usefulLifeYears: { type: integer }
-        depreciationMethod: { type: string }
-        costPerHour: { type: number }
+        status: { type: string }
         machineStatus: { type: ["string", "null"] }
-        qrCode: { type: ["string", "null"] }
-        cycleTimeStandard: { type: ["integer", "null"] }
-        cycleTimeActual: { type: ["integer", "null"] }
-        cavity: { type: ["integer", "null"] }
+        conditionPercent: { type: ["integer", "null"] }
+        purchaseDate: { type: ["string", "null"], format: date-time }
+        purchasePrice: { type: number }
+        usefulLifeYears: { type: integer }
+        monthlyDepreciation: { type: ["number", "null"] }
+        depreciationPerHour: { type: ["number", "null"] }
+        nextInstallmentDueDate: { type: ["string", "null"] }
+        nextInstallmentAmount: { type: ["number", "null"] }
+        totalPaidAmount: { type: ["number", "null"] }
+        remainingDebt: { type: ["number", "null"] }
         lastMaintenanceDate: { type: ["string", "null"] }
         nextMaintenanceDate: { type: ["string", "null"] }
         maintenanceCycleDays: { type: ["integer", "null"] }
-        downtimeHours: { type: ["number", "null"] }
-        breakdownCount: { type: ["integer", "null"] }
-        depreciationPerHour: { type: ["number", "null"] }
-        monthlyDepreciation: { type: ["number", "null"] }
-        loanAmount: { type: ["number", "null"] }
-        monthlyPayment: { type: ["number", "null"] }
-        remainingLoan: { type: ["number", "null"] }
-        oee: { type: ["number", "null"] }
-        availability: { type: ["number", "null"] }
-        performance: { type: ["number", "null"] }
-        qualityRate: { type: ["number", "null"] }
+        machineHistoryNote: { type: ["string", "null"] }
+        qrCode: { type: ["string", "null"] }
       required: [code, name, tonnage, status]
     MachineRealtime:
       type: object

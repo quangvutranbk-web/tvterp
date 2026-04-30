@@ -67,17 +67,18 @@ router.get("/profit-loss", async (req, res): Promise<void> => {
 
     const laborCost = machineHours * laborCostPerHour;
 
-    const costPerHour = machine ? parseFloat(String(machine.costPerHour)) : 0;
-    const machineCost = machineHours * costPerHour;
-
     let depreciationCost = 0;
     if (machine) {
-      const purchasePrice = parseFloat(String(machine.purchasePrice));
-      const usefulLifeYears = machine.usefulLifeYears ?? 10;
-      const monthlyDepreciation = purchasePrice / Math.max(usefulLifeYears, 1) / 12;
-      const depreciationPerHour = workingHoursPerMonth > 0 ? monthlyDepreciation / workingHoursPerMonth : 0;
-      depreciationCost = machineHours * depreciationPerHour;
+      let dph = machine.depreciationPerHour != null ? parseFloat(String(machine.depreciationPerHour)) : null;
+      if (!dph || dph === 0) {
+        const purchasePrice = parseFloat(String(machine.purchasePrice));
+        const usefulLifeYears = machine.usefulLifeYears ?? 10;
+        const monthlyDep = purchasePrice / Math.max(usefulLifeYears, 1) / 12;
+        dph = workingHoursPerMonth > 0 ? monthlyDep / workingHoursPerMonth : 0;
+      }
+      depreciationCost = machineHours * dph;
     }
+    const machineCost = depreciationCost;
 
     let financingCost = 0;
     if (machine) {

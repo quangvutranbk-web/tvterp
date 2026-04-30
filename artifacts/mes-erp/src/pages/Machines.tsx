@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   useListMachines, useCreateMachine, useUpdateMachine, useDeleteMachine,
+  useListProductionOrders,
   getListMachinesQueryKey, type Machine,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,197 +10,300 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Plus, Edit2, Trash2, Wrench, AlertTriangle, CheckCircle2, Activity } from "lucide-react";
+import { Plus, Edit2, Trash2, AlertTriangle, QrCode, Factory } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function fmt(n: number) { return n.toLocaleString("vi-VN"); }
+function fmtCur(v: unknown) {
+  const n = Number(v);
+  return isNaN(n) || v == null ? "—" : fmt(Math.round(n)) + " đ";
+}
+function fmtDate(s: string | null | undefined) {
+  if (!s) return "—";
+  return new Date(s).toLocaleDateString("vi-VN");
+}
+
+// ─── Status maps ──────────────────────────────────────────────────────────────
 const PROD_STATUS: Record<string, { label: string; cls: string }> = {
-  running:     { label: "Đang chạy",  cls: "bg-green-100 text-green-700" },
+  running:     { label: "Đang chạy",  cls: "bg-green-100 text-green-800" },
   idle:        { label: "Chờ",        cls: "bg-gray-100 text-gray-600" },
   stopped:     { label: "Dừng",       cls: "bg-red-100 text-red-700" },
-  maintenance: { label: "Bảo trì",    cls: "bg-yellow-100 text-yellow-700" },
+  maintenance: { label: "Bảo trì",    cls: "bg-yellow-100 text-yellow-800" },
 };
 
 const MACHINE_STATUS_OPTS = [
-  { value: "good",                label: "Tốt" },
-  { value: "maintenance_needed",  label: "Cần bảo trì" },
-  { value: "breakdown",           label: "Hỏng hóc" },
-  { value: "new",                 label: "Máy mới" },
-  { value: "retired",             label: "Ngừng sử dụng" },
+  { value: "__none__",             label: "— Chưa xác định —" },
+  { value: "good",                 label: "Tốt" },
+  { value: "maintenance_needed",   label: "Cần bảo trì" },
+  { value: "breakdown",            label: "Hỏng hóc" },
+  { value: "new",                  label: "Máy mới" },
+  { value: "retired",              label: "Ngừng sử dụng" },
 ];
 
 const MACHINE_STATUS_CLS: Record<string, string> = {
-  good:                "bg-emerald-100 text-emerald-700",
-  maintenance_needed:  "bg-amber-100 text-amber-700",
-  breakdown:           "bg-red-100 text-red-700",
-  new:                 "bg-blue-100 text-blue-700",
-  retired:             "bg-gray-200 text-gray-500",
+  good:               "bg-emerald-100 text-emerald-700",
+  maintenance_needed: "bg-amber-100 text-amber-700",
+  breakdown:          "bg-red-100 text-red-700",
+  new:                "bg-blue-100 text-blue-700",
+  retired:            "bg-gray-200 text-gray-500",
 };
 
-function fmt(n: number) { return n.toLocaleString("vi-VN"); }
-function fmtNum(v: unknown): string {
-  const n = Number(v);
-  return isNaN(n) ? "—" : fmt(Math.round(n));
-}
-function fmtPct(v: unknown): string {
-  const n = Number(v);
-  return isNaN(n) || v === null || v === undefined ? "—" : `${Number(n).toFixed(1)}%`;
-}
+const MACHINE_STATUS_LABELS: Record<string, string> = {
+  good: "Tốt", maintenance_needed: "Cần bảo trì", breakdown: "Hỏng hóc",
+  new: "Máy mới", retired: "Ngừng sử dụng",
+};
 
-// ─── Form type ────────────────────────────────────────────────────────────────
+// ─── Form types ───────────────────────────────────────────────────────────────
 type MachineForm = {
-  code: string; name: string; tonnage: string; status: string; location: string;
-  // new basic
-  machineStatus: string; qrCode: string;
-  // finance
-  purchasePrice: string; purchaseDate: string; usefulLifeYears: string;
-  depreciationMethod: string; costPerHour: string;
-  depreciationPerHour: string; monthlyDepreciation: string;
-  loanAmount: string; monthlyPayment: string; remainingLoan: string;
-  // cycle & OEE
-  cycleTimeStandard: string; cycleTimeActual: string; cavity: string;
-  oee: string; availability: string; performance: string; qualityRate: string;
-  // maintenance
+  // Tab 1 — Thông tin máy
+  code: string; name: string; assetCode: string; machineType: string;
+  brand: string; model: string; tonnage: string; serialNumber: string;
+  location: string; status: string; machineStatus: string; conditionPercent: string;
+  // Tab 2 — Tài chính & khấu hao
+  purchaseDate: string; purchasePrice: string; usefulLifeYears: string;
+  monthlyDepreciation: string; depreciationPerHour: string;
+  nextInstallmentDueDate: string; nextInstallmentAmount: string;
+  totalPaidAmount: string; remainingDebt: string;
+  // Tab 3 — Bảo trì
   lastMaintenanceDate: string; nextMaintenanceDate: string;
-  maintenanceCycleDays: string; downtimeHours: string; breakdownCount: string;
+  maintenanceCycleDays: string; machineHistoryNote: string;
+  // Tab 5 — QR
+  qrCode: string;
 };
 
 const blank: MachineForm = {
-  code: "", name: "", tonnage: "160", status: "idle", location: "",
-  machineStatus: "good", qrCode: "",
-  purchasePrice: "0", purchaseDate: "", usefulLifeYears: "10",
-  depreciationMethod: "straight_line", costPerHour: "0",
-  depreciationPerHour: "", monthlyDepreciation: "", loanAmount: "",
-  monthlyPayment: "", remainingLoan: "",
-  cycleTimeStandard: "", cycleTimeActual: "", cavity: "1",
-  oee: "", availability: "", performance: "", qualityRate: "",
+  code: "", name: "", assetCode: "", machineType: "Máy ép nhựa",
+  brand: "", model: "", tonnage: "160", serialNumber: "",
+  location: "", status: "idle", machineStatus: "__none__", conditionPercent: "",
+  purchaseDate: "", purchasePrice: "0", usefulLifeYears: "10",
+  monthlyDepreciation: "", depreciationPerHour: "",
+  nextInstallmentDueDate: "", nextInstallmentAmount: "",
+  totalPaidAmount: "", remainingDebt: "",
   lastMaintenanceDate: "", nextMaintenanceDate: "",
-  maintenanceCycleDays: "90", downtimeHours: "0", breakdownCount: "0",
+  maintenanceCycleDays: "180", machineHistoryNote: "",
+  qrCode: "",
 };
 
 function machineToForm(m: Machine): MachineForm {
   return {
-    code: m.code, name: m.name, tonnage: String(m.tonnage),
-    status: m.status, location: m.location ?? "",
-    machineStatus: m.machineStatus ?? "good", qrCode: m.qrCode ?? "",
-    purchasePrice: String(m.purchasePrice ?? 0),
+    code: m.code,
+    name: m.name,
+    assetCode: m.assetCode ?? "",
+    machineType: m.machineType ?? "Máy ép nhựa",
+    brand: m.brand ?? "",
+    model: m.model ?? "",
+    tonnage: String(m.tonnage),
+    serialNumber: m.serialNumber ?? "",
+    location: m.location ?? "",
+    status: m.status,
+    machineStatus: m.machineStatus ?? "__none__",
+    conditionPercent: m.conditionPercent != null ? String(m.conditionPercent) : "",
     purchaseDate: m.purchaseDate ? String(m.purchaseDate).slice(0, 10) : "",
+    purchasePrice: String(m.purchasePrice ?? 0),
     usefulLifeYears: String(m.usefulLifeYears ?? 10),
-    depreciationMethod: m.depreciationMethod ?? "straight_line",
-    costPerHour: String(m.costPerHour ?? 0),
-    depreciationPerHour: m.depreciationPerHour != null ? String(m.depreciationPerHour) : "",
     monthlyDepreciation: m.monthlyDepreciation != null ? String(m.monthlyDepreciation) : "",
-    loanAmount: m.loanAmount != null ? String(m.loanAmount) : "",
-    monthlyPayment: m.monthlyPayment != null ? String(m.monthlyPayment) : "",
-    remainingLoan: m.remainingLoan != null ? String(m.remainingLoan) : "",
-    cycleTimeStandard: m.cycleTimeStandard != null ? String(m.cycleTimeStandard) : "",
-    cycleTimeActual: m.cycleTimeActual != null ? String(m.cycleTimeActual) : "",
-    cavity: m.cavity != null ? String(m.cavity) : "1",
-    oee: m.oee != null ? String(m.oee) : "",
-    availability: m.availability != null ? String(m.availability) : "",
-    performance: m.performance != null ? String(m.performance) : "",
-    qualityRate: m.qualityRate != null ? String(m.qualityRate) : "",
+    depreciationPerHour: m.depreciationPerHour != null ? String(m.depreciationPerHour) : "",
+    nextInstallmentDueDate: m.nextInstallmentDueDate ?? "",
+    nextInstallmentAmount: m.nextInstallmentAmount != null ? String(m.nextInstallmentAmount) : "",
+    totalPaidAmount: m.totalPaidAmount != null ? String(m.totalPaidAmount) : "",
+    remainingDebt: m.remainingDebt != null ? String(m.remainingDebt) : "",
     lastMaintenanceDate: m.lastMaintenanceDate ?? "",
     nextMaintenanceDate: m.nextMaintenanceDate ?? "",
-    maintenanceCycleDays: m.maintenanceCycleDays != null ? String(m.maintenanceCycleDays) : "90",
-    downtimeHours: m.downtimeHours != null ? String(m.downtimeHours) : "0",
-    breakdownCount: m.breakdownCount != null ? String(m.breakdownCount) : "0",
+    maintenanceCycleDays: m.maintenanceCycleDays != null ? String(m.maintenanceCycleDays) : "180",
+    machineHistoryNote: m.machineHistoryNote ?? "",
+    qrCode: m.qrCode ?? "",
   };
 }
 
 function formToPayload(f: MachineForm) {
   const num = (s: string) => s === "" ? null : Number(s);
+  const str = (s: string) => s === "" ? null : s;
   return {
-    code: f.code, name: f.name, tonnage: Number(f.tonnage),
-    status: f.status, location: f.location || null,
-    machineStatus: f.machineStatus || null, qrCode: f.qrCode || null,
-    purchasePrice: Number(f.purchasePrice),
+    code: f.code.trim(),
+    name: f.name.trim(),
+    assetCode: str(f.assetCode),
+    machineType: f.machineType || "Máy ép nhựa",
+    brand: str(f.brand),
+    model: str(f.model),
+    tonnage: Number(f.tonnage) || 160,
+    serialNumber: str(f.serialNumber),
+    location: str(f.location),
+    status: f.status,
+    machineStatus: f.machineStatus === "__none__" ? null : f.machineStatus || null,
+    conditionPercent: num(f.conditionPercent),
     purchaseDate: f.purchaseDate ? new Date(f.purchaseDate).toISOString() : null,
-    usefulLifeYears: Number(f.usefulLifeYears),
-    depreciationMethod: f.depreciationMethod,
-    costPerHour: Number(f.costPerHour),
-    depreciationPerHour: num(f.depreciationPerHour),
+    purchasePrice: Number(f.purchasePrice) || 0,
+    usefulLifeYears: Number(f.usefulLifeYears) || 10,
     monthlyDepreciation: num(f.monthlyDepreciation),
-    loanAmount: num(f.loanAmount),
-    monthlyPayment: num(f.monthlyPayment),
-    remainingLoan: num(f.remainingLoan),
-    cycleTimeStandard: num(f.cycleTimeStandard),
-    cycleTimeActual: num(f.cycleTimeActual),
-    cavity: num(f.cavity),
-    oee: num(f.oee),
-    availability: num(f.availability),
-    performance: num(f.performance),
-    qualityRate: num(f.qualityRate),
-    lastMaintenanceDate: f.lastMaintenanceDate || null,
-    nextMaintenanceDate: f.nextMaintenanceDate || null,
+    depreciationPerHour: num(f.depreciationPerHour),
+    nextInstallmentDueDate: str(f.nextInstallmentDueDate),
+    nextInstallmentAmount: num(f.nextInstallmentAmount),
+    totalPaidAmount: num(f.totalPaidAmount),
+    remainingDebt: num(f.remainingDebt),
+    lastMaintenanceDate: str(f.lastMaintenanceDate),
+    nextMaintenanceDate: str(f.nextMaintenanceDate),
     maintenanceCycleDays: num(f.maintenanceCycleDays),
-    downtimeHours: num(f.downtimeHours),
-    breakdownCount: f.breakdownCount === "" ? 0 : Number(f.breakdownCount),
+    machineHistoryNote: str(f.machineHistoryNote),
+    qrCode: str(f.qrCode),
   };
 }
 
-// ─── Maintenance alert ────────────────────────────────────────────────────────
+// Auto-calculate monthly depreciation
+function calcMonthlyDep(purchasePrice: string, usefulLifeYears: string): number | null {
+  const pp = Number(purchasePrice);
+  const uly = Number(usefulLifeYears);
+  if (!pp || !uly) return null;
+  return Math.round(pp / uly / 12);
+}
+
+// ─── Maintenance alert icon ───────────────────────────────────────────────────
 function MaintenanceAlert({ m }: { m: Machine }) {
   if (!m.nextMaintenanceDate) return null;
-  const today = new Date();
-  const next = new Date(m.nextMaintenanceDate);
-  const daysLeft = Math.ceil((next.getTime() - today.getTime()) / (1000 * 86400));
-  if (daysLeft <= 7) {
-    return (
-      <span title={`Bảo trì sau ${daysLeft} ngày`}>
-        <AlertTriangle className="h-3.5 w-3.5 text-amber-500 inline ml-1" />
-      </span>
-    );
+  const daysLeft = Math.ceil((new Date(m.nextMaintenanceDate).getTime() - Date.now()) / 86_400_000);
+  if (daysLeft > 14) return null;
+  return (
+    <span title={`Bảo trì ${daysLeft <= 0 ? "đã quá hạn!" : `sau ${daysLeft} ngày`}`}>
+      <AlertTriangle className={`h-3.5 w-3.5 inline ml-1 ${daysLeft <= 0 ? "text-red-500" : "text-amber-500"}`} />
+    </span>
+  );
+}
+
+// ─── Production history tab ───────────────────────────────────────────────────
+function ProductionHistoryTab({ machineId }: { machineId: number | null }) {
+  const { data: orders } = useListProductionOrders(
+    machineId ? { machineId } : undefined,
+    { query: { enabled: !!machineId } as any }
+  );
+  if (!machineId) {
+    return <p className="text-sm text-muted-foreground py-4">Lưu máy trước để xem lịch sử sản xuất.</p>;
   }
-  return null;
+  if (!orders || orders.length === 0) {
+    return <p className="text-sm text-muted-foreground py-4">Chưa có lệnh sản xuất nào trên máy này.</p>;
+  }
+  return (
+    <div className="overflow-auto max-h-72">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Số lệnh</TableHead>
+            <TableHead>Sản phẩm</TableHead>
+            <TableHead className="text-right">Kế hoạch</TableHead>
+            <TableHead className="text-right">Thực tế OK</TableHead>
+            <TableHead>Trạng thái</TableHead>
+            <TableHead>Ngày tạo</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {orders.map((o) => (
+            <TableRow key={o.id}>
+              <TableCell className="font-mono text-sm">{o.code}</TableCell>
+              <TableCell>{o.productName ?? "—"}</TableCell>
+              <TableCell className="text-right">{fmt(o.targetQty)}</TableCell>
+              <TableCell className="text-right">{fmt(o.okQty ?? 0)}</TableCell>
+              <TableCell><Badge variant="outline">{o.status}</Badge></TableCell>
+              <TableCell>{fmtDate(o.createdAt)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
 }
 
-// ─── OEE Ring badge ───────────────────────────────────────────────────────────
-function OeeBadge({ value }: { value: unknown }) {
-  const n = Number(value);
-  if (isNaN(n) || value === null || value === undefined) return <span className="text-gray-400">—</span>;
-  const cls = n >= 85 ? "text-green-700 bg-green-100" : n >= 65 ? "text-amber-700 bg-amber-100" : "text-red-700 bg-red-100";
-  return <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${cls}`}>{n.toFixed(1)}%</span>;
-}
-
-// ─── Field helper ─────────────────────────────────────────────────────────────
-function F({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div><Label className="text-xs">{label}</Label>{children}</div>;
+// ─── QR display tab ───────────────────────────────────────────────────────────
+function QrTab({ machine, form, onChange }: {
+  machine: Machine | null;
+  form: MachineForm;
+  onChange: (v: string) => void;
+}) {
+  const display = form.qrCode || machine?.code || "";
+  return (
+    <div className="space-y-4">
+      <div>
+        <Label>Nội dung QR / Mã tài sản</Label>
+        <Input
+          value={form.qrCode}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Nhập nội dung QR hoặc URL tài sản..."
+          className="mt-1"
+        />
+        <p className="text-xs text-muted-foreground mt-1">Để trống sẽ dùng mã máy làm QR code.</p>
+      </div>
+      {display && (
+        <div className="border rounded-lg p-4 flex flex-col items-center gap-3 bg-muted/30">
+          <QrCode className="h-8 w-8 text-muted-foreground" />
+          <div className="text-center">
+            <p className="font-mono text-sm font-semibold">{display}</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Mã: {machine?.assetCode || machine?.code || "—"} | {machine?.name || form.name || "—"}
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground text-center">
+            Sử dụng máy in QR để in nhãn tài sản. Dán lên thân máy tại vị trí dễ quét.
+          </p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export function Machines() {
-  const { toast } = useToast();
+  const { data: machines } = useListMachines();
   const qc = useQueryClient();
-  const { data: machines, isLoading } = useListMachines();
   const createMut = useCreateMachine();
   const updateMut = useUpdateMachine();
   const deleteMut = useDeleteMachine();
+  const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState<MachineForm>(blank);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [dialogTab, setDialogTab] = useState("info");
 
-  const setF = (k: keyof MachineForm) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const list = machines ?? [];
 
-  const openCreate = () => { setEditId(null); setForm(blank); setOpen(true); };
-  const openEdit = (m: Machine) => { setEditId(m.id); setForm(machineToForm(m)); setOpen(true); };
+  // KPI cards
+  const totalMachines = list.length;
+  const running = list.filter((m) => m.status === "running").length;
+  const needsMaintenance = list.filter(
+    (m) => m.machineStatus === "maintenance_needed" || m.machineStatus === "breakdown"
+  ).length;
+  const totalDebt = list.reduce((s, m) => s + Number(m.remainingDebt ?? 0), 0);
+
+  function setF<K extends keyof MachineForm>(k: K, v: MachineForm[K]) {
+    setForm((prev) => ({ ...prev, [k]: v }));
+  }
+
+  function openCreate() {
+    setEditId(null);
+    setForm(blank);
+    setDialogTab("info");
+    setOpen(true);
+  }
+
+  function openEdit(m: Machine) {
+    setEditId(m.id);
+    setForm(machineToForm(m));
+    setDialogTab("info");
+    setOpen(true);
+  }
 
   const handleSave = async () => {
-    if (!form.code || !form.name) return;
     try {
-      const payload = formToPayload(form) as any;
+      const payload = formToPayload(form);
       if (editId !== null) await updateMut.mutateAsync({ id: editId, data: payload });
       else await createMut.mutateAsync({ data: payload });
       await qc.invalidateQueries({ queryKey: getListMachinesQueryKey() });
       setOpen(false);
-      toast({ title: editId ? "Đã cập nhật máy" : "Đã thêm máy mới", duration: 5000 });
+      toast({ title: editId !== null ? "Đã cập nhật máy" : "Đã thêm máy mới", duration: 5000 });
     } catch {
       toast({ title: "Lỗi lưu dữ liệu", variant: "destructive" });
     }
@@ -213,147 +317,127 @@ export function Machines() {
     toast({ title: "Đã xóa máy", duration: 5000 });
   };
 
-  const calcMonthlyDep = () => {
-    const pp = Number(form.purchasePrice);
-    const uly = Number(form.usefulLifeYears);
-    return uly > 0 ? Math.round(pp / uly / 12) : 0;
-  };
-
-  if (isLoading) return <div className="p-4">Đang tải...</div>;
+  // Auto-fill monthly depreciation preview
+  const calcDep = calcMonthlyDep(form.purchasePrice, form.usefulLifeYears);
 
   return (
-    <div className="space-y-6">
+    <div className="p-4 md:p-6 space-y-5">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Máy Ép Nhựa</h2>
-          <p className="text-sm text-muted-foreground">Quản lý thông tin máy, bảo trì và hiệu suất OEE</p>
+          <h1 className="text-xl font-bold">Máy Ép Nhựa</h1>
+          <p className="text-sm text-muted-foreground">Quản lý hồ sơ tài sản máy ép</p>
         </div>
-        <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" /> Thêm máy</Button>
+        <Button onClick={openCreate} size="sm">
+          <Plus className="h-4 w-4 mr-1" /> Thêm máy
+        </Button>
       </div>
 
-      {/* KPI Summary cards */}
-      {machines && machines.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Card className="p-4">
-            <p className="text-xs text-muted-foreground">Tổng máy</p>
-            <p className="text-2xl font-bold">{machines.length}</p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-xs text-muted-foreground">Đang chạy</p>
-            <p className="text-2xl font-bold text-green-600">{machines.filter(m => m.status === "running").length}</p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-xs text-muted-foreground">Cần bảo trì</p>
-            <p className="text-2xl font-bold text-amber-600">
-              {machines.filter(m => m.machineStatus === "maintenance_needed" || m.machineStatus === "breakdown").length}
-            </p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-xs text-muted-foreground">OEE TB</p>
-            <p className="text-2xl font-bold text-blue-600">
-              {(() => {
-                const vals = machines.map(m => Number(m.oee)).filter(n => !isNaN(n) && n > 0);
-                return vals.length > 0 ? `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)}%` : "—";
-              })()}
-            </p>
-          </Card>
-        </div>
-      )}
+      {/* KPI cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-1 pt-3 px-4"><CardTitle className="text-xs font-medium text-muted-foreground">Tổng máy</CardTitle></CardHeader>
+          <CardContent className="px-4 pb-3"><p className="text-2xl font-bold">{totalMachines}</p></CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-1 pt-3 px-4"><CardTitle className="text-xs font-medium text-muted-foreground">Đang chạy</CardTitle></CardHeader>
+          <CardContent className="px-4 pb-3"><p className="text-2xl font-bold text-green-600">{running}</p></CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-1 pt-3 px-4"><CardTitle className="text-xs font-medium text-muted-foreground">Cần bảo trì / Hỏng</CardTitle></CardHeader>
+          <CardContent className="px-4 pb-3"><p className={`text-2xl font-bold ${needsMaintenance > 0 ? "text-amber-600" : "text-muted-foreground"}`}>{needsMaintenance}</p></CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-1 pt-3 px-4"><CardTitle className="text-xs font-medium text-muted-foreground">Tổng dư nợ vay</CardTitle></CardHeader>
+          <CardContent className="px-4 pb-3"><p className="text-2xl font-bold text-orange-600">{fmtCur(totalDebt)}</p></CardContent>
+        </Card>
+      </div>
 
-      {/* Table */}
-      <Card>
-        <CardHeader><CardTitle>Danh sách máy ép ({machines?.length ?? 0})</CardTitle></CardHeader>
+      {/* Machine table */}
+      <Card className="border-0 shadow-sm">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Mã máy</TableHead>
+                <TableRow className="bg-muted/30">
+                  <TableHead>Mã tài sản / Mã máy</TableHead>
                   <TableHead>Tên máy</TableHead>
-                  <TableHead>Lực ép</TableHead>
-                  <TableHead>TT sản xuất</TableHead>
-                  <TableHead>Tình trạng máy</TableHead>
+                  <TableHead>Hãng / Model</TableHead>
+                  <TableHead className="text-center">Tấn lực</TableHead>
                   <TableHead>Vị trí</TableHead>
-                  <TableHead className="text-center">Chu kỳ (s)</TableHead>
-                  <TableHead className="text-center">Cavity</TableHead>
-                  <TableHead className="text-center">OEE</TableHead>
-                  <TableHead className="text-center">Sẵn sàng</TableHead>
+                  <TableHead>Vận hành</TableHead>
+                  <TableHead>Tình trạng</TableHead>
+                  <TableHead className="text-center">Tình trạng %</TableHead>
                   <TableHead>Bảo trì tiếp</TableHead>
-                  <TableHead className="text-right">Giá mua</TableHead>
-                  <TableHead className="text-right">KH/tháng</TableHead>
-                  <TableHead className="text-right">Vay còn lại</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead className="text-right">Dư nợ</TableHead>
+                  <TableHead className="text-right w-20">Thao tác</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {machines?.map((m) => {
+                {list.map((m) => {
                   const ps = PROD_STATUS[m.status] ?? { label: m.status, cls: "bg-gray-100 text-gray-600" };
-                  const ms = MACHINE_STATUS_OPTS.find(o => o.value === m.machineStatus);
-                  const msCls = MACHINE_STATUS_CLS[m.machineStatus ?? ""] ?? "bg-gray-100 text-gray-500";
-                  const pp = Number(m.purchasePrice ?? 0);
-                  const uly = Number(m.usefulLifeYears ?? 10);
-                  const mdep = m.monthlyDepreciation != null ? Number(m.monthlyDepreciation) : (uly > 0 ? pp / uly / 12 : 0);
+                  const ms = m.machineStatus ? MACHINE_STATUS_LABELS[m.machineStatus] : null;
+                  const msCls = m.machineStatus ? MACHINE_STATUS_CLS[m.machineStatus] : "";
                   return (
-                    <TableRow key={m.id}>
+                    <TableRow key={m.id} className="hover:bg-muted/20">
                       <TableCell>
-                        <div className="font-mono font-medium text-sm">{m.code}</div>
-                        {m.qrCode && <div className="text-xs text-muted-foreground font-mono">{m.qrCode}</div>}
+                        <div className="font-mono text-xs text-muted-foreground">{m.assetCode || "—"}</div>
+                        <div className="font-semibold text-sm">{m.code}</div>
                       </TableCell>
-                      <TableCell className="font-medium">{m.name}</TableCell>
-                      <TableCell>{m.tonnage}T</TableCell>
-                      <TableCell><Badge className={ps.cls}>{ps.label}</Badge></TableCell>
                       <TableCell>
-                        {m.machineStatus ? (
-                          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${msCls}`}>
-                            {ms?.label ?? m.machineStatus}
-                            <MaintenanceAlert m={m} />
+                        <div className="font-medium">{m.name}</div>
+                        <div className="text-xs text-muted-foreground">{m.machineType}</div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">{m.brand || "—"}</div>
+                        <div className="text-xs text-muted-foreground">{m.model || ""}</div>
+                      </TableCell>
+                      <TableCell className="text-center font-medium">{m.tonnage}T</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{m.location || "—"}</TableCell>
+                      <TableCell>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${ps.cls}`}>{ps.label}</span>
+                      </TableCell>
+                      <TableCell>
+                        {ms ? (
+                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${msCls}`}>{ms}</span>
+                        ) : <span className="text-muted-foreground text-xs">—</span>}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {m.conditionPercent != null ? (
+                          <span className={`font-medium text-sm ${m.conditionPercent < 50 ? "text-red-600" : m.conditionPercent < 80 ? "text-amber-600" : "text-green-600"}`}>
+                            {m.conditionPercent}%
                           </span>
-                        ) : "—"}
+                        ) : <span className="text-muted-foreground text-xs">—</span>}
                       </TableCell>
-                      <TableCell>{m.location ?? "—"}</TableCell>
-                      <TableCell className="text-center text-sm">
-                        {m.cycleTimeStandard != null ? (
-                          <span>
-                            <span className="text-muted-foreground">{m.cycleTimeStandard}s</span>
-                            {m.cycleTimeActual != null && (
-                              <span className={`ml-1 text-xs ${Number(m.cycleTimeActual) > Number(m.cycleTimeStandard) ? "text-red-500" : "text-green-600"}`}>
-                                → {m.cycleTimeActual}s
-                              </span>
-                            )}
-                          </span>
-                        ) : "—"}
-                      </TableCell>
-                      <TableCell className="text-center">{m.cavity ?? "—"}</TableCell>
-                      <TableCell className="text-center"><OeeBadge value={m.oee} /></TableCell>
-                      <TableCell className="text-center"><OeeBadge value={m.availability} /></TableCell>
-                      <TableCell>
+                      <TableCell className="text-sm">
                         {m.nextMaintenanceDate ? (
-                          <div className="text-xs">
-                            {m.nextMaintenanceDate}
-                            <MaintenanceAlert m={m} />
-                          </div>
-                        ) : "—"}
+                          <span>{fmtDate(m.nextMaintenanceDate)}<MaintenanceAlert m={m} /></span>
+                        ) : <span className="text-muted-foreground">—</span>}
                       </TableCell>
-                      <TableCell className="text-right text-sm">{fmt(pp)} đ</TableCell>
-                      <TableCell className="text-right text-sm">{fmt(Math.round(mdep))} đ</TableCell>
-                      <TableCell className="text-right text-sm">
-                        {m.remainingLoan != null ? `${fmt(Number(m.remainingLoan))} đ` : "—"}
+                      <TableCell className="text-right text-sm font-medium">
+                        {m.remainingDebt != null && Number(m.remainingDebt) > 0
+                          ? <span className="text-orange-600">{fmtCur(m.remainingDebt)}</span>
+                          : <span className="text-muted-foreground">—</span>}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(m)}>
-                          <Edit2 className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(m.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                      <TableCell>
+                        <div className="flex gap-1 justify-end">
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(m)}>
+                            <Edit2 className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => setDeleteId(m.id)}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
                 })}
-                {(!machines || machines.length === 0) && (
+                {list.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={15} className="text-center py-8 text-muted-foreground">Không có dữ liệu</TableCell>
+                    <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
+                      <Factory className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                      Chưa có máy nào. Nhấn "Thêm máy" để bắt đầu.
+                    </TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -362,220 +446,225 @@ export function Machines() {
         </CardContent>
       </Card>
 
-      {/* Create / Edit Dialog */}
+      {/* Create / Edit dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editId ? "Cập nhật thông tin máy" : "Thêm máy mới"}</DialogTitle>
+            <DialogTitle>{editId !== null ? "Cập nhật máy" : "Thêm máy mới"}</DialogTitle>
           </DialogHeader>
 
-          <Tabs defaultValue="basic">
-            <TabsList className="grid grid-cols-4 w-full">
-              <TabsTrigger value="basic">Cơ bản</TabsTrigger>
-              <TabsTrigger value="cycle">Chu kỳ & OEE</TabsTrigger>
-              <TabsTrigger value="maintenance">Bảo trì</TabsTrigger>
+          <Tabs value={dialogTab} onValueChange={setDialogTab}>
+            <TabsList className="grid grid-cols-5 w-full text-xs">
+              <TabsTrigger value="info">Thông tin máy</TabsTrigger>
               <TabsTrigger value="finance">Tài chính</TabsTrigger>
+              <TabsTrigger value="maintenance">Bảo trì</TabsTrigger>
+              <TabsTrigger value="history">Lịch sử SX</TabsTrigger>
+              <TabsTrigger value="qr">QR tài sản</TabsTrigger>
             </TabsList>
 
-            {/* Tab 1: Basic */}
-            <TabsContent value="basic" className="space-y-3 mt-3">
+            {/* ── Tab 1: Thông tin máy ── */}
+            <TabsContent value="info" className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-3">
-                <F label="Mã máy *">
-                  <Input value={form.code} onChange={e => setF("code")(e.target.value)} placeholder="M160-01" />
-                </F>
-                <F label="Tên máy *">
-                  <Input value={form.name} onChange={e => setF("name")(e.target.value)} />
-                </F>
-                <F label="Lực ép (Tấn)">
-                  <Select value={form.tonnage} onValueChange={setF("tonnage")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                <div>
+                  <Label>Mã máy (ngắn) *</Label>
+                  <Input value={form.code} onChange={(e) => setF("code", e.target.value)} placeholder="M160-01" className="mt-1" />
+                </div>
+                <div>
+                  <Label>Mã tài sản</Label>
+                  <Input value={form.assetCode} onChange={(e) => setF("assetCode", e.target.value)} placeholder="TVT-MAY-001" className="mt-1" />
+                </div>
+              </div>
+              <div>
+                <Label>Tên máy *</Label>
+                <Input value={form.name} onChange={(e) => setF("name", e.target.value)} placeholder="Máy ép 160T - Số 1" className="mt-1" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Loại máy</Label>
+                  <Input value={form.machineType} onChange={(e) => setF("machineType", e.target.value)} className="mt-1" />
+                </div>
+                <div>
+                  <Label>Số serial</Label>
+                  <Input value={form.serialNumber} onChange={(e) => setF("serialNumber", e.target.value)} placeholder="SN-2024-001" className="mt-1" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Hãng sản xuất</Label>
+                  <Input value={form.brand} onChange={(e) => setF("brand", e.target.value)} placeholder="HAITIAN, CHEN HSONG..." className="mt-1" />
+                </div>
+                <div>
+                  <Label>Model</Label>
+                  <Input value={form.model} onChange={(e) => setF("model", e.target.value)} placeholder="MA1600/700" className="mt-1" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Tấn lực (T) *</Label>
+                  <Input type="number" value={form.tonnage} onChange={(e) => setF("tonnage", e.target.value)} className="mt-1" />
+                </div>
+                <div>
+                  <Label>Vị trí</Label>
+                  <Input value={form.location} onChange={(e) => setF("location", e.target.value)} placeholder="Xưởng A - Khu 1" className="mt-1" />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <Label>Tình trạng vận hành</Label>
+                  <Select value={form.status} onValueChange={(v) => setF("status", v)}>
+                    <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {[60,80,110,160,200,260,350,500,650,850].map(t => (
-                        <SelectItem key={t} value={String(t)}>{t} Tấn</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </F>
-                <F label="Vị trí (Xưởng / Hàng)">
-                  <Input value={form.location} onChange={e => setF("location")(e.target.value)} placeholder="Xưởng A - Hàng 1" />
-                </F>
-                <F label="Trạng thái sản xuất">
-                  <Select value={form.status} onValueChange={setF("status")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="idle">Chờ</SelectItem>
                       <SelectItem value="running">Đang chạy</SelectItem>
+                      <SelectItem value="idle">Chờ</SelectItem>
                       <SelectItem value="stopped">Dừng</SelectItem>
                       <SelectItem value="maintenance">Bảo trì</SelectItem>
                     </SelectContent>
                   </Select>
-                </F>
-                <F label="Tình trạng máy">
-                  <Select value={form.machineStatus || "good"} onValueChange={setF("machineStatus")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                </div>
+                <div>
+                  <Label>Tình trạng máy</Label>
+                  <Select value={form.machineStatus} onValueChange={(v) => setF("machineStatus", v)}>
+                    <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {MACHINE_STATUS_OPTS.map(o => (
+                      {MACHINE_STATUS_OPTS.map((o) => (
                         <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                </F>
-                <F label="Mã QR máy">
-                  <Input value={form.qrCode} onChange={e => setF("qrCode")(e.target.value)} placeholder="QR-M160-01" className="font-mono" />
-                </F>
+                </div>
+                <div>
+                  <Label>Tình trạng (%)</Label>
+                  <Input type="number" min={0} max={100} value={form.conditionPercent}
+                    onChange={(e) => setF("conditionPercent", e.target.value)} placeholder="85" className="mt-1" />
+                </div>
               </div>
             </TabsContent>
 
-            {/* Tab 2: Cycle Time & OEE */}
-            <TabsContent value="cycle" className="space-y-3 mt-3">
-              <p className="text-xs text-muted-foreground">Thông số kỹ thuật và chỉ số hiệu suất tổng thể (OEE)</p>
-              <div className="grid grid-cols-3 gap-3">
-                <F label="Chu kỳ tiêu chuẩn (giây)">
-                  <Input type="number" value={form.cycleTimeStandard} onChange={e => setF("cycleTimeStandard")(e.target.value)} placeholder="30" />
-                </F>
-                <F label="Chu kỳ thực tế (giây)">
-                  <Input type="number" value={form.cycleTimeActual} onChange={e => setF("cycleTimeActual")(e.target.value)} placeholder="32" />
-                </F>
-                <F label="Số cavity (khuôn)">
-                  <Input type="number" value={form.cavity} onChange={e => setF("cavity")(e.target.value)} placeholder="1" />
-                </F>
+            {/* ── Tab 2: Tài chính & khấu hao ── */}
+            <TabsContent value="finance" className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Ngày mua</Label>
+                  <Input type="date" value={form.purchaseDate} onChange={(e) => setF("purchaseDate", e.target.value)} className="mt-1" />
+                </div>
+                <div>
+                  <Label>Giá mua (đ)</Label>
+                  <Input type="number" value={form.purchasePrice} onChange={(e) => setF("purchasePrice", e.target.value)} className="mt-1" />
+                </div>
               </div>
-              {form.cycleTimeStandard && form.cycleTimeActual && (
-                <div className="p-2 bg-muted rounded text-sm">
-                  Hiệu suất chu kỳ: <strong>{(Number(form.cycleTimeStandard) / Number(form.cycleTimeActual) * 100).toFixed(1)}%</strong>
-                  {Number(form.cycleTimeActual) > Number(form.cycleTimeStandard) && (
-                    <span className="text-red-500 ml-2">⚠ Chu kỳ thực vượt tiêu chuẩn</span>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Số năm khấu hao</Label>
+                  <Input type="number" value={form.usefulLifeYears} onChange={(e) => setF("usefulLifeYears", e.target.value)} className="mt-1" />
+                </div>
+                <div>
+                  <Label>Khấu hao tháng (đ)</Label>
+                  <Input type="number" value={form.monthlyDepreciation}
+                    onChange={(e) => setF("monthlyDepreciation", e.target.value)}
+                    placeholder={calcDep ? String(calcDep) : "Tự động tính"} className="mt-1" />
+                  {calcDep && !form.monthlyDepreciation && (
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Tự động: {fmt(calcDep)} đ/tháng
+                    </p>
                   )}
                 </div>
-              )}
-              <Separator />
-              <p className="text-xs font-semibold text-muted-foreground">Chỉ số OEE lưu trữ (% — tháng gần nhất)</p>
-              <div className="grid grid-cols-2 gap-3">
-                <F label="OEE tổng (%)">
-                  <Input type="number" step="0.1" min="0" max="100" value={form.oee} onChange={e => setF("oee")(e.target.value)} placeholder="75.0" />
-                </F>
-                <F label="Khả dụng — Availability (%)">
-                  <Input type="number" step="0.1" min="0" max="100" value={form.availability} onChange={e => setF("availability")(e.target.value)} placeholder="90.0" />
-                </F>
-                <F label="Hiệu suất — Performance (%)">
-                  <Input type="number" step="0.1" min="0" max="100" value={form.performance} onChange={e => setF("performance")(e.target.value)} placeholder="85.0" />
-                </F>
-                <F label="Chất lượng — Quality Rate (%)">
-                  <Input type="number" step="0.1" min="0" max="100" value={form.qualityRate} onChange={e => setF("qualityRate")(e.target.value)} placeholder="98.0" />
-                </F>
               </div>
-              {form.availability && form.performance && form.qualityRate && (
-                <div className="p-2 bg-muted rounded text-sm">
-                  OEE tính toán: <strong className="text-blue-700">
-                    {(Number(form.availability)/100 * Number(form.performance)/100 * Number(form.qualityRate)/100 * 100).toFixed(1)}%
-                  </strong>
-                  <span className="text-muted-foreground ml-2">(= A × P × Q)</span>
+              <div>
+                <Label>Khấu hao/giờ (đ)</Label>
+                <Input type="number" value={form.depreciationPerHour}
+                  onChange={(e) => setF("depreciationPerHour", e.target.value)}
+                  placeholder="Nhập thủ công hoặc tính từ khấu hao tháng" className="mt-1" />
+              </div>
+              <div className="border-t pt-3 space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Vay / Trả góp</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label>Ngày trả kỳ tiếp</Label>
+                    <Input type="date" value={form.nextInstallmentDueDate}
+                      onChange={(e) => setF("nextInstallmentDueDate", e.target.value)} className="mt-1" />
+                  </div>
+                  <div>
+                    <Label>Số tiền kỳ tới (đ)</Label>
+                    <Input type="number" value={form.nextInstallmentAmount}
+                      onChange={(e) => setF("nextInstallmentAmount", e.target.value)} className="mt-1" />
+                  </div>
                 </div>
-              )}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label>Đã trả tổng (đ)</Label>
+                    <Input type="number" value={form.totalPaidAmount}
+                      onChange={(e) => setF("totalPaidAmount", e.target.value)} className="mt-1" />
+                  </div>
+                  <div>
+                    <Label>Còn dư nợ (đ)</Label>
+                    <Input type="number" value={form.remainingDebt}
+                      onChange={(e) => setF("remainingDebt", e.target.value)} className="mt-1" />
+                  </div>
+                </div>
+              </div>
             </TabsContent>
 
-            {/* Tab 3: Maintenance */}
-            <TabsContent value="maintenance" className="space-y-3 mt-3">
-              <p className="text-xs text-muted-foreground">Lịch bảo trì và lịch sử sự cố</p>
+            {/* ── Tab 3: Bảo trì / Sửa chữa ── */}
+            <TabsContent value="maintenance" className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-3">
-                <F label="Ngày bảo trì gần nhất">
-                  <Input type="date" value={form.lastMaintenanceDate} onChange={e => setF("lastMaintenanceDate")(e.target.value)} />
-                </F>
-                <F label="Ngày bảo trì tiếp theo">
-                  <Input type="date" value={form.nextMaintenanceDate} onChange={e => setF("nextMaintenanceDate")(e.target.value)} />
-                </F>
-                <F label="Chu kỳ bảo trì (ngày)">
-                  <Input type="number" value={form.maintenanceCycleDays} onChange={e => setF("maintenanceCycleDays")(e.target.value)} placeholder="90" />
-                </F>
-                <F label="Số lần hỏng hóc">
-                  <Input type="number" value={form.breakdownCount} onChange={e => setF("breakdownCount")(e.target.value)} placeholder="0" />
-                </F>
-                <F label="Tổng giờ ngừng máy (giờ)">
-                  <Input type="number" step="0.5" value={form.downtimeHours} onChange={e => setF("downtimeHours")(e.target.value)} placeholder="0" />
-                </F>
-              </div>
-              {form.lastMaintenanceDate && form.maintenanceCycleDays && (
-                <div className="p-2 bg-muted rounded text-sm">
-                  Bảo trì tiếp theo (tính từ lần cuối):{" "}
-                  <strong>{(() => {
-                    const d = new Date(form.lastMaintenanceDate);
-                    d.setDate(d.getDate() + Number(form.maintenanceCycleDays));
-                    return d.toLocaleDateString("vi-VN");
-                  })()}</strong>
+                <div>
+                  <Label>Ngày bảo trì gần nhất</Label>
+                  <Input type="date" value={form.lastMaintenanceDate}
+                    onChange={(e) => setF("lastMaintenanceDate", e.target.value)} className="mt-1" />
                 </div>
-              )}
+                <div>
+                  <Label>Ngày bảo trì tiếp theo</Label>
+                  <Input type="date" value={form.nextMaintenanceDate}
+                    onChange={(e) => setF("nextMaintenanceDate", e.target.value)} className="mt-1" />
+                </div>
+              </div>
+              <div>
+                <Label>Chu kỳ bảo trì (ngày)</Label>
+                <Input type="number" value={form.maintenanceCycleDays}
+                  onChange={(e) => setF("maintenanceCycleDays", e.target.value)} placeholder="180" className="mt-1" />
+              </div>
+              <div>
+                <Label>Ghi chú lịch sử máy</Label>
+                <Textarea value={form.machineHistoryNote}
+                  onChange={(e) => setF("machineHistoryNote", e.target.value)}
+                  placeholder="Các sự cố, sửa chữa, thay thế phụ tùng đã thực hiện..."
+                  rows={5} className="mt-1" />
+              </div>
             </TabsContent>
 
-            {/* Tab 4: Finance */}
-            <TabsContent value="finance" className="space-y-3 mt-3">
-              <p className="text-xs text-muted-foreground">Thông tin tài chính, vay vốn và khấu hao</p>
-              <div className="grid grid-cols-2 gap-3">
-                <F label="Giá mua (đ)">
-                  <Input type="number" value={form.purchasePrice} onChange={e => setF("purchasePrice")(e.target.value)} />
-                </F>
-                <F label="Ngày mua">
-                  <Input type="date" value={form.purchaseDate} onChange={e => setF("purchaseDate")(e.target.value)} />
-                </F>
-                <F label="Thời gian sử dụng (năm)">
-                  <Input type="number" min="1" value={form.usefulLifeYears} onChange={e => setF("usefulLifeYears")(e.target.value)} />
-                </F>
-                <F label="Phương pháp khấu hao">
-                  <Select value={form.depreciationMethod} onValueChange={setF("depreciationMethod")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="straight_line">Đường thẳng</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </F>
-              </div>
-              {Number(form.purchasePrice) > 0 && Number(form.usefulLifeYears) > 0 && (
-                <div className="p-2 bg-blue-50 rounded text-sm text-blue-800">
-                  KH hàng tháng (tính toán): <strong>{fmt(calcMonthlyDep())} đ</strong>
-                </div>
-              )}
-              <Separator />
-              <p className="text-xs font-semibold text-muted-foreground">Khấu hao lưu trữ</p>
-              <div className="grid grid-cols-2 gap-3">
-                <F label="Khấu hao/giờ máy (đ)">
-                  <Input type="number" value={form.depreciationPerHour} onChange={e => setF("depreciationPerHour")(e.target.value)} placeholder="Tự nhập" />
-                </F>
-                <F label="Khấu hao hàng tháng (đ)">
-                  <Input type="number" value={form.monthlyDepreciation} onChange={e => setF("monthlyDepreciation")(e.target.value)} placeholder="Tự nhập" />
-                </F>
-                <F label="Chi phí máy/giờ (đ)">
-                  <Input type="number" value={form.costPerHour} onChange={e => setF("costPerHour")(e.target.value)} />
-                </F>
-              </div>
-              <Separator />
-              <p className="text-xs font-semibold text-muted-foreground">Vay mua máy</p>
-              <div className="grid grid-cols-3 gap-3">
-                <F label="Số tiền vay (đ)">
-                  <Input type="number" value={form.loanAmount} onChange={e => setF("loanAmount")(e.target.value)} placeholder="0" />
-                </F>
-                <F label="Trả hàng tháng (đ)">
-                  <Input type="number" value={form.monthlyPayment} onChange={e => setF("monthlyPayment")(e.target.value)} placeholder="0" />
-                </F>
-                <F label="Còn lại phải trả (đ)">
-                  <Input type="number" value={form.remainingLoan} onChange={e => setF("remainingLoan")(e.target.value)} placeholder="0" />
-                </F>
-              </div>
+            {/* ── Tab 4: Lịch sử chạy sản xuất ── */}
+            <TabsContent value="history" className="mt-4">
+              <ProductionHistoryTab machineId={editId} />
+            </TabsContent>
+
+            {/* ── Tab 5: QR tài sản ── */}
+            <TabsContent value="qr" className="mt-4">
+              <QrTab
+                machine={editId !== null ? (list.find((m) => m.id === editId) ?? null) : null}
+                form={form}
+                onChange={(v) => setF("qrCode", v)}
+              />
             </TabsContent>
           </Tabs>
 
-          <DialogFooter>
+          <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setOpen(false)}>Hủy</Button>
-            <Button onClick={handleSave} disabled={createMut.isPending || updateMut.isPending}>
-              {editId ? "Lưu thay đổi" : "Thêm máy"}
-            </Button>
+            {dialogTab !== "history" && (
+              <Button onClick={handleSave} disabled={createMut.isPending || updateMut.isPending}>
+                {editId !== null ? "Lưu thay đổi" : "Thêm máy"}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Delete confirm */}
-      <Dialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
-        <DialogContent>
+      {/* Delete confirmation */}
+      <Dialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
+        <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>Xác nhận xóa máy</DialogTitle></DialogHeader>
-          <p className="text-sm">Bạn có chắc muốn xóa máy này? Thao tác không thể hoàn tác.</p>
+          <p className="text-sm text-muted-foreground">
+            Thao tác này sẽ xóa vĩnh viễn hồ sơ máy. Không thể hoàn tác.
+          </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteId(null)}>Hủy</Button>
             <Button variant="destructive" onClick={confirmDelete} disabled={deleteMut.isPending}>Xóa máy</Button>

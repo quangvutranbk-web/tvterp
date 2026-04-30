@@ -1,50 +1,48 @@
 import { pgTable, serial, text, integer, numeric, timestamp, date } from "drizzle-orm/pg-core";
 
 export const machinesTable = pgTable("machines", {
-  // ─── Core (existing, unchanged) ────────────────────────────────────────────
+  // ─── Identity ──────────────────────────────────────────────────────────────
   id: serial("id").primaryKey(),
-  code: text("code").notNull().unique(),
-  name: text("name").notNull(),
+  code: text("code").notNull().unique(),           // machineShortCode (M160-01)
+  name: text("name").notNull(),                    // machineName
+  assetCode: text("asset_code"),                   // Mã tài sản (TVT-001)
+  machineType: text("machine_type").notNull().default("Máy ép nhựa"),
+  brand: text("brand"),
+  model: text("model"),
   tonnage: integer("tonnage").notNull(),
-  status: text("status").notNull().default("idle"),
-  // Production status: running / idle / stopped / maintenance
+  serialNumber: text("serial_number"),
   location: text("location"),
-  purchasePrice: numeric("purchase_price").notNull().default("0"),
-  purchaseDate: timestamp("purchase_date", { withTimezone: true }),
-  usefulLifeYears: integer("useful_life_years").notNull().default(10),
-  depreciationMethod: text("depreciation_method").notNull().default("straight_line"),
-  costPerHour: numeric("cost_per_hour").notNull().default("0"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 
-  // ─── Machine physical condition (new) ──────────────────────────────────────
+  // ─── Operational status ────────────────────────────────────────────────────
+  status: text("status").notNull().default("idle"),
+  // running / idle / stopped / maintenance
   machineStatus: text("machine_status"),
   // good / maintenance_needed / breakdown / new / retired
-  qrCode: text("qr_code"),
+  conditionPercent: integer("condition_percent"),  // 0–100
 
-  // ─── Cycle time & mold (new) ───────────────────────────────────────────────
-  cycleTimeStandard: integer("cycle_time_standard"),
-  cycleTimeActual: integer("cycle_time_actual"),
-  cavity: integer("cavity"),
+  // ─── Purchase & depreciation ───────────────────────────────────────────────
+  purchaseDate: timestamp("purchase_date", { withTimezone: true }),
+  purchasePrice: numeric("purchase_price").notNull().default("0"),
+  usefulLifeYears: integer("useful_life_years").notNull().default(10), // depreciationYears
+  monthlyDepreciation: numeric("monthly_depreciation"),
+  depreciationPerHour: numeric("depreciation_per_hour"),
 
-  // ─── Maintenance tracking (new) ────────────────────────────────────────────
+  // ─── Loan / installment ────────────────────────────────────────────────────
+  nextInstallmentDueDate: date("next_installment_due_date"),
+  nextInstallmentAmount: numeric("next_installment_amount"),
+  totalPaidAmount: numeric("total_paid_amount"),
+  remainingDebt: numeric("remaining_debt"),
+
+  // ─── Maintenance ───────────────────────────────────────────────────────────
   lastMaintenanceDate: date("last_maintenance_date"),
   nextMaintenanceDate: date("next_maintenance_date"),
   maintenanceCycleDays: integer("maintenance_cycle_days"),
-  downtimeHours: numeric("downtime_hours").default("0"),
-  breakdownCount: integer("breakdown_count").default(0),
+  machineHistoryNote: text("machine_history_note"),
 
-  // ─── Finance extensions (new) ──────────────────────────────────────────────
-  depreciationPerHour: numeric("depreciation_per_hour"),
-  monthlyDepreciation: numeric("monthly_depreciation"),
-  loanAmount: numeric("loan_amount"),
-  monthlyPayment: numeric("monthly_payment"),
-  remainingLoan: numeric("remaining_loan"),
+  // ─── QR / asset tag ────────────────────────────────────────────────────────
+  qrCode: text("qr_code"),
 
-  // ─── Stored OEE aggregates (new) ───────────────────────────────────────────
-  oee: numeric("oee"),
-  availability: numeric("availability"),
-  performance: numeric("performance"),
-  qualityRate: numeric("quality_rate"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Machine = typeof machinesTable.$inferSelect;

@@ -1,0 +1,111 @@
+Update Machine Management real data.
+
+IMPORTANT:
+- Replace demo/sample injection molding machine data with the real machine list below.
+- Do not delete other modules.
+- Keep empty fields blank/null if data is not available.
+- Vietnamese UI.
+- Fix errors after update.
+
+Real machine data:
+
+1.
+assetCode: IM-251229-320-001
+model: UN320A6
+brand: Yizumi
+tonnage: 320
+machineShortCode: 01
+serialNumber: T0320E0094
+purchasePrice: 1035185185
+conditionPercent: 100
+depreciationYears: 5
+
+2.
+assetCode: IM-251229-260-001
+model: UN260A6
+brand: Yizumi
+tonnage: 260
+machineShortCode: 02
+serialNumber: T0260E0326
+purchasePrice: 845370370.5
+conditionPercent: 100
+depreciationYears: 5
+
+3.
+assetCode: IM-251229-260-002
+model: UN260A6
+brand: Yizumi
+tonnage: 260
+machineShortCode: 03
+serialNumber: T0260E0368
+purchasePrice: 845370370.5
+conditionPercent: 100
+depreciationYears: 5
+
+4.
+assetCode: IM-251229-160-001
+model: UN160A6
+brand: Yizumi
+tonnage: 160
+machineShortCode: 04
+serialNumber: T0160E0227
+purchasePrice: 618518518.5
+conditionPercent: 100
+depreciationYears: 5
+
+5.
+assetCode: IM-251229-160-002
+model: UN160A6
+brand: Yizumi
+tonnage: 160
+machineShortCode: 05
+serialNumber: T0160E0098
+purchasePrice: 618518518.5
+conditionPercent: 100
+depreciationYears: 5
+
+6.
+assetCode: IM-260313-120-001
+model:
+brand: Union
+tonnage: 120
+machineShortCode: 06
+serialNumber:
+purchasePrice:
+conditionPercent: 100
+depreciationYears: 5
+
+7.
+assetCode: IM-260313-120-002
+model:
+brand: Union
+tonnage: 120
+machineShortCode: 07
+serialNumber:
+purchasePrice:
+conditionPercent: 100
+depreciationYears: 5
+
+Required fields in machine table:
+- assetCode
+- model
+- brand
+- tonnage
+- machineShortCode
+- serialNumber
+- purchasePrice
+- conditionPercent
+- depreciationYears
+- nextInstallmentDueDate
+- nextInstallmentAmount
+- totalPaidAmount
+- remainingDebt
+- machineHistoryNote
+- qrCode
+
+Rules:
+- Generate QR code for each assetCode.
+- Empty unknown values must be blank/null.
+- Machine list page must show this real data.
+- Machine detail page must show finance, depreciation, maintenance history, and QR code.
+- Login admin/admin123 must still work.

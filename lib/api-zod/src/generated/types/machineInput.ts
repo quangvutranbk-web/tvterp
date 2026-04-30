@@ -9,26 +9,39 @@
 export interface MachineInput {
   code: string;
   name: string;
+  /** @nullable */
+  assetCode?: string | null;
+  machineType?: string;
+  /** @nullable */
+  brand?: string | null;
+  /** @nullable */
+  model?: string | null;
   tonnage: number;
-  status: string;
+  /** @nullable */
+  serialNumber?: string | null;
   /** @nullable */
   location?: string | null;
-  purchasePrice?: number;
-  /** @nullable */
-  purchaseDate?: Date | null;
-  usefulLifeYears?: number;
-  depreciationMethod?: string;
-  costPerHour?: number;
+  status: string;
   /** @nullable */
   machineStatus?: string | null;
   /** @nullable */
-  qrCode?: string | null;
+  conditionPercent?: number | null;
   /** @nullable */
-  cycleTimeStandard?: number | null;
+  purchaseDate?: Date | null;
+  purchasePrice?: number;
+  usefulLifeYears?: number;
   /** @nullable */
-  cycleTimeActual?: number | null;
+  monthlyDepreciation?: number | null;
   /** @nullable */
-  cavity?: number | null;
+  depreciationPerHour?: number | null;
+  /** @nullable */
+  nextInstallmentDueDate?: string | null;
+  /** @nullable */
+  nextInstallmentAmount?: number | null;
+  /** @nullable */
+  totalPaidAmount?: number | null;
+  /** @nullable */
+  remainingDebt?: number | null;
   /** @nullable */
   lastMaintenanceDate?: string | null;
   /** @nullable */
@@ -36,25 +49,7 @@ export interface MachineInput {
   /** @nullable */
   maintenanceCycleDays?: number | null;
   /** @nullable */
-  downtimeHours?: number | null;
+  machineHistoryNote?: string | null;
   /** @nullable */
-  breakdownCount?: number | null;
-  /** @nullable */
-  depreciationPerHour?: number | null;
-  /** @nullable */
-  monthlyDepreciation?: number | null;
-  /** @nullable */
-  loanAmount?: number | null;
-  /** @nullable */
-  monthlyPayment?: number | null;
-  /** @nullable */
-  remainingLoan?: number | null;
-  /** @nullable */
-  oee?: number | null;
-  /** @nullable */
-  availability?: number | null;
-  /** @nullable */
-  performance?: number | null;
-  /** @nullable */
-  qualityRate?: number | null;
+  qrCode?: string | null;
 }
