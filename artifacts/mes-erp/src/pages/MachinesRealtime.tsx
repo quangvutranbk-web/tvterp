@@ -1,8 +1,8 @@
-import React from "react";
 import { useGetMachinesRealtime } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Target, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Activity, Target, CheckCircle2, XCircle, Clock, Gauge } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function MachinesRealtime() {
@@ -63,17 +63,26 @@ export function MachinesRealtime() {
                     </div>
                   </div>
 
+                  {isRunning && (m.targetQty ?? 0) > 0 && (
+                    <div>
+                      <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                        <span>Tiến độ</span>
+                        <span className="font-mono">{m.okQty} / {m.targetQty} ({Math.round((m.okQty / (m.targetQty!)) * 100)}%)</span>
+                      </div>
+                      <Progress value={(m.okQty / (m.targetQty!)) * 100} className="h-2" />
+                    </div>
+                  )}
                   <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/50">
                     <div>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-chart-1" /> OK</p>
-                      <p className="font-mono text-xl font-bold text-chart-1">{m.okQty}</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> OK</p>
+                      <p className="font-mono text-xl font-bold text-emerald-600">{m.okQty}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground flex items-center gap-1"><XCircle className="h-3 w-3 text-destructive" /> NG</p>
                       <p className="font-mono text-xl font-bold text-destructive">{m.ngQty}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-muted-foreground">OEE</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end"><Gauge className="h-3 w-3" /> OEE</p>
                       <p className={cn("font-mono text-xl font-bold", oeeColor)}>{m.oeePercent}%</p>
                     </div>
                   </div>

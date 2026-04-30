@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   useListProducts,
   useListMaterials,
@@ -129,10 +129,23 @@ function BomDialog({ open, onOpenChange, productId, materials }: { open: boolean
   const { data: product } = useGetProduct(productId, { query: { enabled: open } as any });
   const setBomMut = useSetProductBom();
   const [items, setItems] = useState<{ materialId: string; quantity: string }[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
-  useState(() => {
-    if (product?.bom) setItems(product.bom.map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) })));
-  });
+  useEffect(() => {
+    if (open) { setLoaded(false); }
+  }, [open, productId]);
+
+  useEffect(() => {
+    if (product?.bom && !loaded) {
+      setItems(product.bom.map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) })));
+      setLoaded(true);
+    }
+  }, [product, loaded]);
+
+  const addItem = () => setItems((a) => [...a, { materialId: "", quantity: "" }]);
+  const removeItem = (i: number) => setItems((a) => a.filter((_, j) => j !== i));
+  const updateItem = (i: number, k: "materialId" | "quantity", v: string) =>
+    setItems((a) => a.map((x, j) => j === i ? { ...x, [k]: v } : x));
 
   const handleSave = async () => {
     await setBomMut.mutateAsync({
@@ -148,34 +161,22 @@ function BomDialog({ open, onOpenChange, productId, materials }: { open: boolean
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
-        <DialogHeader><DialogTitle>BOM — {product?.name}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Định mức BOM — {product?.name}</DialogTitle></DialogHeader>
         <div className="space-y-2 py-2">
-          {(product?.bom ?? []).length === 0 && items.length === 0 && (
-            <p className="text-sm text-muted-foreground">Chưa có BOM. Thêm nguyên liệu bên dưới.</p>
+          {items.length === 0 && (
+            <p className="text-sm text-muted-foreground py-2">Chưa có BOM. Nhấn "Thêm" để bắt đầu.</p>
           )}
-          {(items.length > 0 ? items : (product?.bom ?? []).map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) }))).map((it: any, i: number) => (
-            <div key={i} className="grid grid-cols-[2fr_1fr_auto] gap-2">
-              <Select value={it.materialId} onValueChange={(v) => setItems((arr) => {
-                const base = arr.length > 0 ? arr : (product?.bom ?? []).map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) }));
-                return base.map((x: any, j: number) => j === i ? { ...x, materialId: v } : x);
-              })}>
-                <SelectTrigger><SelectValue placeholder="Nguyên liệu" /></SelectTrigger>
+          {items.map((it, i) => (
+            <div key={i} className="grid grid-cols-[2fr_1fr_auto] gap-2 items-center">
+              <Select value={it.materialId} onValueChange={(v) => updateItem(i, "materialId", v)}>
+                <SelectTrigger><SelectValue placeholder="Chọn nguyên liệu" /></SelectTrigger>
                 <SelectContent>{materials.map((m) => <SelectItem key={m.id} value={String(m.id)}>{m.code} — {m.name}</SelectItem>)}</SelectContent>
               </Select>
-              <Input type="number" placeholder="SL/sản phẩm" value={it.quantity} onChange={(e) => setItems((arr) => {
-                const base = arr.length > 0 ? arr : (product?.bom ?? []).map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) }));
-                return base.map((x: any, j: number) => j === i ? { ...x, quantity: e.target.value } : x);
-              })} />
-              <Button type="button" variant="ghost" size="icon" onClick={() => setItems((arr) => {
-                const base = arr.length > 0 ? arr : (product?.bom ?? []).map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) }));
-                return base.filter((_: any, j: number) => j !== i);
-              })}><X className="h-4 w-4" /></Button>
+              <Input type="number" placeholder="SL/sản phẩm" value={it.quantity} onChange={(e) => updateItem(i, "quantity", e.target.value)} />
+              <Button type="button" variant="ghost" size="icon" onClick={() => removeItem(i)}><X className="h-4 w-4" /></Button>
             </div>
           ))}
-          <Button type="button" variant="outline" size="sm" onClick={() => setItems((arr) => {
-            const base = arr.length > 0 ? arr : (product?.bom ?? []).map((b: any) => ({ materialId: String(b.materialId), quantity: String(b.quantity) }));
-            return [...base, { materialId: "", quantity: "" }];
-          })}><Plus className="mr-2 h-4 w-4" /> Thêm</Button>
+          <Button type="button" variant="outline" size="sm" onClick={addItem}><Plus className="mr-2 h-4 w-4" /> Thêm nguyên liệu</Button>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Hủy</Button>

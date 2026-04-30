@@ -44,14 +44,14 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 1. Dashboard — KPIs + production by machine + recent activity
 2. Customer Orders — CRUD with line items + status filter
 3. Products + BOM — products CRUD; BOM editor per product
-4. Materials — list with low-stock highlight
-5. Machines — 160T / 260T list
-6. Realtime Machines — polled every 5s, live OK/NG/cycle/OEE
-7. Molds — list
+4. Materials — full CRUD dialog, low-stock alert banner
+5. Machines — full CRUD dialog (160T / 260T + custom tonnage)
+6. Realtime Machines — polled every 5s, live OK/NG/cycle/OEE, progress bar for running machines
+7. Molds — full CRUD dialog with shot-count progress bar
 8. Production Orders — CRUD, status workflow (planned → running → completed), updates machine status
 9. Planning (Kanban) — drag-style status columns with arrows
 10. Gantt — machine schedule, 3-week window
-11. Workers — list
+11. Workers — full CRUD dialog
 12. Inventory — raw + finished tabs, manual adjust
 13. Deliveries — CRUD with carrier/tracking, status workflow
 14. Receivables — invoice CRUD with payment recording, totals
