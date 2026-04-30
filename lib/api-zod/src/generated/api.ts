@@ -3032,3 +3032,474 @@ export const CalculateCapaResponseItem = zod.object({
   ),
 });
 export const CalculateCapaResponse = zod.array(CalculateCapaResponseItem);
+
+export const ListProductionInstructionsQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+  productId: zod.coerce.number().optional(),
+});
+
+export const ListProductionInstructionsResponseItem = zod.object({
+  id: zod.number(),
+  instructionNo: zod.string(),
+  productionOrderNo: zod.string().nullish(),
+  customerOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  bomSnapshot: zod.array(zod.object({}).passthrough()).optional(),
+  bomVersion: zod.string().nullish(),
+  standardCycleTime: zod.number().nullish(),
+  plannedQty: zod.number(),
+  plannedStartDate: zod.coerce.date().nullish(),
+  plannedEndDate: zod.coerce.date().nullish(),
+  shift: zod.string().nullish(),
+  operator: zod.string().nullish(),
+  materialType: zod.string(),
+  status: zod.string(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListProductionInstructionsResponse = zod.array(
+  ListProductionInstructionsResponseItem,
+);
+
+export const CreateProductionInstructionBody = zod.object({
+  instructionNo: zod.string(),
+  productionOrderNo: zod.string().nullish(),
+  customerOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  standardCycleTime: zod.number().nullish(),
+  plannedQty: zod.number(),
+  plannedStartDate: zod.coerce.date().nullish(),
+  plannedEndDate: zod.coerce.date().nullish(),
+  shift: zod.string().nullish(),
+  operator: zod.string().nullish(),
+  materialType: zod.string(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const GetProductionInstructionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProductionInstructionResponse = zod.object({
+  id: zod.number(),
+  instructionNo: zod.string(),
+  productionOrderNo: zod.string().nullish(),
+  customerOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  bomSnapshot: zod.array(zod.object({}).passthrough()).optional(),
+  bomVersion: zod.string().nullish(),
+  standardCycleTime: zod.number().nullish(),
+  plannedQty: zod.number(),
+  plannedStartDate: zod.coerce.date().nullish(),
+  plannedEndDate: zod.coerce.date().nullish(),
+  shift: zod.string().nullish(),
+  operator: zod.string().nullish(),
+  materialType: zod.string(),
+  status: zod.string(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UpdateProductionInstructionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProductionInstructionBody = zod.object({
+  instructionNo: zod.string(),
+  productionOrderNo: zod.string().nullish(),
+  customerOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  standardCycleTime: zod.number().nullish(),
+  plannedQty: zod.number(),
+  plannedStartDate: zod.coerce.date().nullish(),
+  plannedEndDate: zod.coerce.date().nullish(),
+  shift: zod.string().nullish(),
+  operator: zod.string().nullish(),
+  materialType: zod.string(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateProductionInstructionResponse = zod.object({
+  id: zod.number(),
+  instructionNo: zod.string(),
+  productionOrderNo: zod.string().nullish(),
+  customerOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  bomSnapshot: zod.array(zod.object({}).passthrough()).optional(),
+  bomVersion: zod.string().nullish(),
+  standardCycleTime: zod.number().nullish(),
+  plannedQty: zod.number(),
+  plannedStartDate: zod.coerce.date().nullish(),
+  plannedEndDate: zod.coerce.date().nullish(),
+  shift: zod.string().nullish(),
+  operator: zod.string().nullish(),
+  materialType: zod.string(),
+  status: zod.string(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteProductionInstructionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ReleaseProductionInstructionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ReleaseProductionInstructionBody = zod.object({
+  approvedBy: zod.string(),
+});
+
+export const ReleaseProductionInstructionResponse = zod.object({
+  id: zod.number(),
+  instructionNo: zod.string(),
+  productionOrderNo: zod.string().nullish(),
+  customerOrderNo: zod.string().nullish(),
+  productId: zod.number().nullish(),
+  internalProductCode: zod.string().nullish(),
+  customerProductCode: zod.string().nullish(),
+  productName: zod.string(),
+  machineId: zod.number().nullish(),
+  moldId: zod.number().nullish(),
+  bomSnapshot: zod.array(zod.object({}).passthrough()).optional(),
+  bomVersion: zod.string().nullish(),
+  standardCycleTime: zod.number().nullish(),
+  plannedQty: zod.number(),
+  plannedStartDate: zod.coerce.date().nullish(),
+  plannedEndDate: zod.coerce.date().nullish(),
+  shift: zod.string().nullish(),
+  operator: zod.string().nullish(),
+  materialType: zod.string(),
+  status: zod.string(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const ListMixingInstructionsQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+  productionInstructionNo: zod.coerce.string().optional(),
+});
+
+export const ListMixingInstructionsResponseItem = zod.object({
+  id: zod.number(),
+  mixingInstructionNo: zod.string(),
+  productionInstructionNo: zod.string(),
+  productionInstructionId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  bomVersion: zod.string().nullish(),
+  plannedQty: zod.number(),
+  virginMaterialCode: zod.string().nullish(),
+  recycledMaterialCode: zod.string().nullish(),
+  colorMasterbatchCode: zod.string().nullish(),
+  additiveCode: zod.string().nullish(),
+  requiredTotalMaterialKg: zod.number(),
+  virginMaterialKg: zod.number(),
+  recycledMaterialKg: zod.number(),
+  colorMasterbatchKg: zod.number(),
+  additiveKg: zod.number(),
+  allowedRecyclePercent: zod.number(),
+  actualRecyclePercent: zod.number(),
+  recycledLotNo: zod.string().nullish(),
+  mixedBy: zod.string().nullish(),
+  mixedAt: zod.coerce.date().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListMixingInstructionsResponse = zod.array(
+  ListMixingInstructionsResponseItem,
+);
+
+export const CreateMixingInstructionBody = zod.object({
+  mixingInstructionNo: zod.string(),
+  productionInstructionNo: zod.string(),
+  productionInstructionId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  bomVersion: zod.string().nullish(),
+  plannedQty: zod.number(),
+  virginMaterialCode: zod.string().nullish(),
+  recycledMaterialCode: zod.string().nullish(),
+  colorMasterbatchCode: zod.string().nullish(),
+  additiveCode: zod.string().nullish(),
+  requiredTotalMaterialKg: zod.number(),
+  virginMaterialKg: zod.number(),
+  recycledMaterialKg: zod.number(),
+  colorMasterbatchKg: zod.number(),
+  additiveKg: zod.number(),
+  allowedRecyclePercent: zod.number(),
+  actualRecyclePercent: zod.number(),
+  recycledLotNo: zod.string().nullish(),
+  mixedBy: zod.string().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateMixingInstructionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateMixingInstructionBody = zod.object({
+  mixingInstructionNo: zod.string(),
+  productionInstructionNo: zod.string(),
+  productionInstructionId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  bomVersion: zod.string().nullish(),
+  plannedQty: zod.number(),
+  virginMaterialCode: zod.string().nullish(),
+  recycledMaterialCode: zod.string().nullish(),
+  colorMasterbatchCode: zod.string().nullish(),
+  additiveCode: zod.string().nullish(),
+  requiredTotalMaterialKg: zod.number(),
+  virginMaterialKg: zod.number(),
+  recycledMaterialKg: zod.number(),
+  colorMasterbatchKg: zod.number(),
+  additiveKg: zod.number(),
+  allowedRecyclePercent: zod.number(),
+  actualRecyclePercent: zod.number(),
+  recycledLotNo: zod.string().nullish(),
+  mixedBy: zod.string().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateMixingInstructionResponse = zod.object({
+  id: zod.number(),
+  mixingInstructionNo: zod.string(),
+  productionInstructionNo: zod.string(),
+  productionInstructionId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  bomVersion: zod.string().nullish(),
+  plannedQty: zod.number(),
+  virginMaterialCode: zod.string().nullish(),
+  recycledMaterialCode: zod.string().nullish(),
+  colorMasterbatchCode: zod.string().nullish(),
+  additiveCode: zod.string().nullish(),
+  requiredTotalMaterialKg: zod.number(),
+  virginMaterialKg: zod.number(),
+  recycledMaterialKg: zod.number(),
+  colorMasterbatchKg: zod.number(),
+  additiveKg: zod.number(),
+  allowedRecyclePercent: zod.number(),
+  actualRecyclePercent: zod.number(),
+  recycledLotNo: zod.string().nullish(),
+  mixedBy: zod.string().nullish(),
+  mixedAt: zod.coerce.date().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteMixingInstructionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ReleaseMixingInstructionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ReleaseMixingInstructionBody = zod.object({
+  approvedBy: zod.string(),
+});
+
+export const ReleaseMixingInstructionResponse = zod.object({
+  id: zod.number(),
+  mixingInstructionNo: zod.string(),
+  productionInstructionNo: zod.string(),
+  productionInstructionId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  bomVersion: zod.string().nullish(),
+  plannedQty: zod.number(),
+  virginMaterialCode: zod.string().nullish(),
+  recycledMaterialCode: zod.string().nullish(),
+  colorMasterbatchCode: zod.string().nullish(),
+  additiveCode: zod.string().nullish(),
+  requiredTotalMaterialKg: zod.number(),
+  virginMaterialKg: zod.number(),
+  recycledMaterialKg: zod.number(),
+  colorMasterbatchKg: zod.number(),
+  additiveKg: zod.number(),
+  allowedRecyclePercent: zod.number(),
+  actualRecyclePercent: zod.number(),
+  recycledLotNo: zod.string().nullish(),
+  mixedBy: zod.string().nullish(),
+  mixedAt: zod.coerce.date().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const GenerateMixingInstructionBody = zod.object({
+  productionInstructionId: zod.number(),
+  availableRecycledKg: zod.number(),
+  recycledLotNo: zod.string().nullish(),
+});
+
+export const GenerateMixingInstructionResponse = zod.object({
+  id: zod.number(),
+  mixingInstructionNo: zod.string(),
+  productionInstructionNo: zod.string(),
+  productionInstructionId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  bomVersion: zod.string().nullish(),
+  plannedQty: zod.number(),
+  virginMaterialCode: zod.string().nullish(),
+  recycledMaterialCode: zod.string().nullish(),
+  colorMasterbatchCode: zod.string().nullish(),
+  additiveCode: zod.string().nullish(),
+  requiredTotalMaterialKg: zod.number(),
+  virginMaterialKg: zod.number(),
+  recycledMaterialKg: zod.number(),
+  colorMasterbatchKg: zod.number(),
+  additiveKg: zod.number(),
+  allowedRecyclePercent: zod.number(),
+  actualRecyclePercent: zod.number(),
+  recycledLotNo: zod.string().nullish(),
+  mixedBy: zod.string().nullish(),
+  mixedAt: zod.coerce.date().nullish(),
+  approvedBy: zod.string().nullish(),
+  approvedAt: zod.coerce.date().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const RecycleOptimizeBody = zod.object({
+  productId: zod.number(),
+  plannedQty: zod.number(),
+  availableRecycledKg: zod.number(),
+  productWeightKg: zod.number(),
+  maxRecyclePercent: zod.number(),
+  scrapRate: zod.number(),
+  colorMasterbatchPercent: zod.number().optional(),
+  additivePercent: zod.number().optional(),
+});
+
+export const RecycleOptimizeResponse = zod.object({
+  requiredTotalMaterialKg: zod.number(),
+  availableRecycledKg: zod.number(),
+  maxAllowedRecycledKg: zod.number(),
+  suggestedRecycledKg: zod.number(),
+  virginMaterialKg: zod.number(),
+  colorMasterbatchKg: zod.number(),
+  additiveKg: zod.number(),
+  actualRecyclePercent: zod.number(),
+  virginSavedKg: zod.number(),
+});
+
+export const ListScrapMaterialsQueryParams = zod.object({
+  recycleStatus: zod.coerce.string().optional(),
+  sourceType: zod.coerce.string().optional(),
+});
+
+export const ListScrapMaterialsResponseItem = zod.object({
+  id: zod.number(),
+  lotNo: zod.string(),
+  sourceType: zod.string(),
+  productId: zod.number().nullish(),
+  materialCode: zod.string().nullish(),
+  color: zod.string().nullish(),
+  weightKg: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  reusable: zod.boolean(),
+  recycleStatus: zod.string(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListScrapMaterialsResponse = zod.array(
+  ListScrapMaterialsResponseItem,
+);
+
+export const CreateScrapMaterialBody = zod.object({
+  lotNo: zod.string(),
+  sourceType: zod.string(),
+  productId: zod.number().nullish(),
+  materialCode: zod.string().nullish(),
+  color: zod.string().nullish(),
+  weightKg: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  reusable: zod.boolean(),
+  recycleStatus: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateScrapMaterialParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateScrapMaterialBody = zod.object({
+  lotNo: zod.string(),
+  sourceType: zod.string(),
+  productId: zod.number().nullish(),
+  materialCode: zod.string().nullish(),
+  color: zod.string().nullish(),
+  weightKg: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  reusable: zod.boolean(),
+  recycleStatus: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateScrapMaterialResponse = zod.object({
+  id: zod.number(),
+  lotNo: zod.string(),
+  sourceType: zod.string(),
+  productId: zod.number().nullish(),
+  materialCode: zod.string().nullish(),
+  color: zod.string().nullish(),
+  weightKg: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  reusable: zod.boolean(),
+  recycleStatus: zod.string(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteScrapMaterialParams = zod.object({
+  id: zod.coerce.number(),
+});

@@ -1512,6 +1512,237 @@ export interface CapaResult {
   lineDetails: CapaResultLineDetailsItem[];
 }
 
+export type ProductionInstructionBomSnapshotItem = { [key: string]: unknown };
+
+export interface ProductionInstruction {
+  id: number;
+  instructionNo: string;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  productName: string;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  bomSnapshot?: ProductionInstructionBomSnapshotItem[];
+  /** @nullable */
+  bomVersion?: string | null;
+  /** @nullable */
+  standardCycleTime?: number | null;
+  plannedQty: number;
+  /** @nullable */
+  plannedStartDate?: string | null;
+  /** @nullable */
+  plannedEndDate?: string | null;
+  /** @nullable */
+  shift?: string | null;
+  /** @nullable */
+  operator?: string | null;
+  materialType: string;
+  status: string;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface ProductionInstructionInput {
+  instructionNo: string;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  customerOrderNo?: string | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  internalProductCode?: string | null;
+  /** @nullable */
+  customerProductCode?: string | null;
+  productName: string;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  moldId?: number | null;
+  /** @nullable */
+  standardCycleTime?: number | null;
+  plannedQty: number;
+  /** @nullable */
+  plannedStartDate?: string | null;
+  /** @nullable */
+  plannedEndDate?: string | null;
+  /** @nullable */
+  shift?: string | null;
+  /** @nullable */
+  operator?: string | null;
+  materialType: string;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface ApproveInstructionInput {
+  approvedBy: string;
+}
+
+export interface MixingInstruction {
+  id: number;
+  mixingInstructionNo: string;
+  productionInstructionNo: string;
+  /** @nullable */
+  productionInstructionId?: number | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  bomVersion?: string | null;
+  plannedQty: number;
+  /** @nullable */
+  virginMaterialCode?: string | null;
+  /** @nullable */
+  recycledMaterialCode?: string | null;
+  /** @nullable */
+  colorMasterbatchCode?: string | null;
+  /** @nullable */
+  additiveCode?: string | null;
+  requiredTotalMaterialKg: number;
+  virginMaterialKg: number;
+  recycledMaterialKg: number;
+  colorMasterbatchKg: number;
+  additiveKg: number;
+  allowedRecyclePercent: number;
+  actualRecyclePercent: number;
+  /** @nullable */
+  recycledLotNo?: string | null;
+  /** @nullable */
+  mixedBy?: string | null;
+  /** @nullable */
+  mixedAt?: string | null;
+  /** @nullable */
+  approvedBy?: string | null;
+  /** @nullable */
+  approvedAt?: string | null;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface MixingInstructionInput {
+  mixingInstructionNo: string;
+  productionInstructionNo: string;
+  /** @nullable */
+  productionInstructionId?: number | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  bomVersion?: string | null;
+  plannedQty: number;
+  /** @nullable */
+  virginMaterialCode?: string | null;
+  /** @nullable */
+  recycledMaterialCode?: string | null;
+  /** @nullable */
+  colorMasterbatchCode?: string | null;
+  /** @nullable */
+  additiveCode?: string | null;
+  requiredTotalMaterialKg: number;
+  virginMaterialKg: number;
+  recycledMaterialKg: number;
+  colorMasterbatchKg: number;
+  additiveKg: number;
+  allowedRecyclePercent: number;
+  actualRecyclePercent: number;
+  /** @nullable */
+  recycledLotNo?: string | null;
+  /** @nullable */
+  mixedBy?: string | null;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface GenerateMixingInput {
+  productionInstructionId: number;
+  availableRecycledKg: number;
+  /** @nullable */
+  recycledLotNo?: string | null;
+}
+
+export interface RecycleOptimizeInput {
+  productId: number;
+  plannedQty: number;
+  availableRecycledKg: number;
+  productWeightKg: number;
+  maxRecyclePercent: number;
+  scrapRate: number;
+  colorMasterbatchPercent?: number;
+  additivePercent?: number;
+}
+
+export interface RecycleOptimizeResult {
+  requiredTotalMaterialKg: number;
+  availableRecycledKg: number;
+  maxAllowedRecycledKg: number;
+  suggestedRecycledKg: number;
+  virginMaterialKg: number;
+  colorMasterbatchKg: number;
+  additiveKg: number;
+  actualRecyclePercent: number;
+  virginSavedKg: number;
+}
+
+export interface ScrapMaterial {
+  id: number;
+  lotNo: string;
+  sourceType: string;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  materialCode?: string | null;
+  /** @nullable */
+  color?: string | null;
+  weightKg: number;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  machineId?: number | null;
+  reusable: boolean;
+  recycleStatus: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface ScrapMaterialInput {
+  lotNo: string;
+  sourceType: string;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  materialCode?: string | null;
+  /** @nullable */
+  color?: string | null;
+  weightKg: number;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  machineId?: number | null;
+  reusable: boolean;
+  recycleStatus: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -1580,4 +1811,19 @@ export type ListCycleTimeMastersParams = {
   productId?: number;
   status?: string;
   machineTon?: number;
+};
+
+export type ListProductionInstructionsParams = {
+  status?: string;
+  productId?: number;
+};
+
+export type ListMixingInstructionsParams = {
+  status?: string;
+  productionInstructionNo?: string;
+};
+
+export type ListScrapMaterialsParams = {
+  recycleStatus?: string;
+  sourceType?: string;
 };

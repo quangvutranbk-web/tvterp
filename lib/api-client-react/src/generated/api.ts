@@ -19,6 +19,7 @@ import type {
 import type {
   ActivityItem,
   ApproveCycleTimeMasterInput,
+  ApproveInstructionInput,
   AuditLogRow,
   AuthUser,
   BomInput,
@@ -44,6 +45,7 @@ import type {
   EmployeeRow,
   Error,
   FinishedInventoryItem,
+  GenerateMixingInput,
   GetProfitLossParams,
   HealthStatus,
   ISOForm,
@@ -65,8 +67,11 @@ import type {
   ListDeliveriesParams,
   ListLabelRecordsParams,
   ListMaterialReceivingsParams,
+  ListMixingInstructionsParams,
+  ListProductionInstructionsParams,
   ListProductionOrdersParams,
   ListReceivablesParams,
+  ListScrapMaterialsParams,
   ListTaskAssignmentsParams,
   LoginCredentials,
   Machine,
@@ -82,6 +87,8 @@ import type {
   MaterialInput,
   MaterialReceiving,
   MaterialReceivingInput,
+  MixingInstruction,
+  MixingInstructionInput,
   Mold,
   MoldInput,
   MrpRow,
@@ -92,6 +99,8 @@ import type {
   ProductDetail,
   ProductImportBody,
   ProductInput,
+  ProductionInstruction,
+  ProductionInstructionInput,
   ProductionOrder,
   ProductionOrderInput,
   ProfitLossReport,
@@ -102,12 +111,16 @@ import type {
   RawInventoryItem,
   Receivable,
   ReceivableInput,
+  RecycleOptimizeInput,
+  RecycleOptimizeResult,
   RecyclingRecord,
   RecyclingRecordInput,
   ResetPasswordInput,
   RoleInput,
   RolePermissionRow,
   RoleRow,
+  ScrapMaterial,
+  ScrapMaterialInput,
   Supplier,
   SupplierInput,
   TaskAssignmentInput,
@@ -11908,4 +11921,1429 @@ export const useCalculateCapa = <
   TContext
 > => {
   return useMutation(getCalculateCapaMutationOptions(options));
+};
+
+export const getListProductionInstructionsUrl = (
+  params?: ListProductionInstructionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/production-instructions?${stringifiedParams}`
+    : `/api/production-instructions`;
+};
+
+export const listProductionInstructions = async (
+  params?: ListProductionInstructionsParams,
+  options?: RequestInit,
+): Promise<ProductionInstruction[]> => {
+  return customFetch<ProductionInstruction[]>(
+    getListProductionInstructionsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListProductionInstructionsQueryKey = (
+  params?: ListProductionInstructionsParams,
+) => {
+  return [`/api/production-instructions`, ...(params ? [params] : [])] as const;
+};
+
+export const getListProductionInstructionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listProductionInstructions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListProductionInstructionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProductionInstructions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListProductionInstructionsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listProductionInstructions>>
+  > = ({ signal }) =>
+    listProductionInstructions(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listProductionInstructions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListProductionInstructionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listProductionInstructions>>
+>;
+export type ListProductionInstructionsQueryError = ErrorType<unknown>;
+
+export function useListProductionInstructions<
+  TData = Awaited<ReturnType<typeof listProductionInstructions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListProductionInstructionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProductionInstructions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListProductionInstructionsQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateProductionInstructionUrl = () => {
+  return `/api/production-instructions`;
+};
+
+export const createProductionInstruction = async (
+  productionInstructionInput: ProductionInstructionInput,
+  options?: RequestInit,
+): Promise<ProductionInstruction> => {
+  return customFetch<ProductionInstruction>(
+    getCreateProductionInstructionUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(productionInstructionInput),
+    },
+  );
+};
+
+export const getCreateProductionInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductionInstruction>>,
+    TError,
+    { data: BodyType<ProductionInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProductionInstruction>>,
+  TError,
+  { data: BodyType<ProductionInstructionInput> },
+  TContext
+> => {
+  const mutationKey = ["createProductionInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProductionInstruction>>,
+    { data: BodyType<ProductionInstructionInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createProductionInstruction(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProductionInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProductionInstruction>>
+>;
+export type CreateProductionInstructionMutationBody =
+  BodyType<ProductionInstructionInput>;
+export type CreateProductionInstructionMutationError = ErrorType<unknown>;
+
+export const useCreateProductionInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProductionInstruction>>,
+    TError,
+    { data: BodyType<ProductionInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProductionInstruction>>,
+  TError,
+  { data: BodyType<ProductionInstructionInput> },
+  TContext
+> => {
+  return useMutation(getCreateProductionInstructionMutationOptions(options));
+};
+
+export const getGetProductionInstructionUrl = (id: number) => {
+  return `/api/production-instructions/${id}`;
+};
+
+export const getProductionInstruction = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ProductionInstruction> => {
+  return customFetch<ProductionInstruction>(
+    getGetProductionInstructionUrl(id),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetProductionInstructionQueryKey = (id: number) => {
+  return [`/api/production-instructions/${id}`] as const;
+};
+
+export const getGetProductionInstructionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProductionInstruction>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductionInstruction>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetProductionInstructionQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProductionInstruction>>
+  > = ({ signal }) =>
+    getProductionInstruction(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProductionInstruction>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProductionInstructionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProductionInstruction>>
+>;
+export type GetProductionInstructionQueryError = ErrorType<unknown>;
+
+export function useGetProductionInstruction<
+  TData = Awaited<ReturnType<typeof getProductionInstruction>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProductionInstruction>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProductionInstructionQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateProductionInstructionUrl = (id: number) => {
+  return `/api/production-instructions/${id}`;
+};
+
+export const updateProductionInstruction = async (
+  id: number,
+  productionInstructionInput: ProductionInstructionInput,
+  options?: RequestInit,
+): Promise<ProductionInstruction> => {
+  return customFetch<ProductionInstruction>(
+    getUpdateProductionInstructionUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(productionInstructionInput),
+    },
+  );
+};
+
+export const getUpdateProductionInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductionInstruction>>,
+    TError,
+    { id: number; data: BodyType<ProductionInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProductionInstruction>>,
+  TError,
+  { id: number; data: BodyType<ProductionInstructionInput> },
+  TContext
+> => {
+  const mutationKey = ["updateProductionInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProductionInstruction>>,
+    { id: number; data: BodyType<ProductionInstructionInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateProductionInstruction(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateProductionInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProductionInstruction>>
+>;
+export type UpdateProductionInstructionMutationBody =
+  BodyType<ProductionInstructionInput>;
+export type UpdateProductionInstructionMutationError = ErrorType<unknown>;
+
+export const useUpdateProductionInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProductionInstruction>>,
+    TError,
+    { id: number; data: BodyType<ProductionInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProductionInstruction>>,
+  TError,
+  { id: number; data: BodyType<ProductionInstructionInput> },
+  TContext
+> => {
+  return useMutation(getUpdateProductionInstructionMutationOptions(options));
+};
+
+export const getDeleteProductionInstructionUrl = (id: number) => {
+  return `/api/production-instructions/${id}`;
+};
+
+export const deleteProductionInstruction = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteProductionInstructionUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteProductionInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductionInstruction>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProductionInstruction>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProductionInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProductionInstruction>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteProductionInstruction(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteProductionInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProductionInstruction>>
+>;
+
+export type DeleteProductionInstructionMutationError = ErrorType<unknown>;
+
+export const useDeleteProductionInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProductionInstruction>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProductionInstruction>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteProductionInstructionMutationOptions(options));
+};
+
+export const getReleaseProductionInstructionUrl = (id: number) => {
+  return `/api/production-instructions/${id}/release`;
+};
+
+export const releaseProductionInstruction = async (
+  id: number,
+  approveInstructionInput: ApproveInstructionInput,
+  options?: RequestInit,
+): Promise<ProductionInstruction> => {
+  return customFetch<ProductionInstruction>(
+    getReleaseProductionInstructionUrl(id),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(approveInstructionInput),
+    },
+  );
+};
+
+export const getReleaseProductionInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseProductionInstruction>>,
+    TError,
+    { id: number; data: BodyType<ApproveInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof releaseProductionInstruction>>,
+  TError,
+  { id: number; data: BodyType<ApproveInstructionInput> },
+  TContext
+> => {
+  const mutationKey = ["releaseProductionInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof releaseProductionInstruction>>,
+    { id: number; data: BodyType<ApproveInstructionInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return releaseProductionInstruction(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReleaseProductionInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof releaseProductionInstruction>>
+>;
+export type ReleaseProductionInstructionMutationBody =
+  BodyType<ApproveInstructionInput>;
+export type ReleaseProductionInstructionMutationError = ErrorType<unknown>;
+
+export const useReleaseProductionInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseProductionInstruction>>,
+    TError,
+    { id: number; data: BodyType<ApproveInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof releaseProductionInstruction>>,
+  TError,
+  { id: number; data: BodyType<ApproveInstructionInput> },
+  TContext
+> => {
+  return useMutation(getReleaseProductionInstructionMutationOptions(options));
+};
+
+export const getListMixingInstructionsUrl = (
+  params?: ListMixingInstructionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/mixing-instructions?${stringifiedParams}`
+    : `/api/mixing-instructions`;
+};
+
+export const listMixingInstructions = async (
+  params?: ListMixingInstructionsParams,
+  options?: RequestInit,
+): Promise<MixingInstruction[]> => {
+  return customFetch<MixingInstruction[]>(
+    getListMixingInstructionsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListMixingInstructionsQueryKey = (
+  params?: ListMixingInstructionsParams,
+) => {
+  return [`/api/mixing-instructions`, ...(params ? [params] : [])] as const;
+};
+
+export const getListMixingInstructionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMixingInstructions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListMixingInstructionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMixingInstructions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListMixingInstructionsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMixingInstructions>>
+  > = ({ signal }) =>
+    listMixingInstructions(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMixingInstructions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMixingInstructionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMixingInstructions>>
+>;
+export type ListMixingInstructionsQueryError = ErrorType<unknown>;
+
+export function useListMixingInstructions<
+  TData = Awaited<ReturnType<typeof listMixingInstructions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListMixingInstructionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMixingInstructions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMixingInstructionsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateMixingInstructionUrl = () => {
+  return `/api/mixing-instructions`;
+};
+
+export const createMixingInstruction = async (
+  mixingInstructionInput: MixingInstructionInput,
+  options?: RequestInit,
+): Promise<MixingInstruction> => {
+  return customFetch<MixingInstruction>(getCreateMixingInstructionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(mixingInstructionInput),
+  });
+};
+
+export const getCreateMixingInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMixingInstruction>>,
+    TError,
+    { data: BodyType<MixingInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createMixingInstruction>>,
+  TError,
+  { data: BodyType<MixingInstructionInput> },
+  TContext
+> => {
+  const mutationKey = ["createMixingInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createMixingInstruction>>,
+    { data: BodyType<MixingInstructionInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createMixingInstruction(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateMixingInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createMixingInstruction>>
+>;
+export type CreateMixingInstructionMutationBody =
+  BodyType<MixingInstructionInput>;
+export type CreateMixingInstructionMutationError = ErrorType<unknown>;
+
+export const useCreateMixingInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMixingInstruction>>,
+    TError,
+    { data: BodyType<MixingInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createMixingInstruction>>,
+  TError,
+  { data: BodyType<MixingInstructionInput> },
+  TContext
+> => {
+  return useMutation(getCreateMixingInstructionMutationOptions(options));
+};
+
+export const getUpdateMixingInstructionUrl = (id: number) => {
+  return `/api/mixing-instructions/${id}`;
+};
+
+export const updateMixingInstruction = async (
+  id: number,
+  mixingInstructionInput: MixingInstructionInput,
+  options?: RequestInit,
+): Promise<MixingInstruction> => {
+  return customFetch<MixingInstruction>(getUpdateMixingInstructionUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(mixingInstructionInput),
+  });
+};
+
+export const getUpdateMixingInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMixingInstruction>>,
+    TError,
+    { id: number; data: BodyType<MixingInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMixingInstruction>>,
+  TError,
+  { id: number; data: BodyType<MixingInstructionInput> },
+  TContext
+> => {
+  const mutationKey = ["updateMixingInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMixingInstruction>>,
+    { id: number; data: BodyType<MixingInstructionInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateMixingInstruction(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMixingInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMixingInstruction>>
+>;
+export type UpdateMixingInstructionMutationBody =
+  BodyType<MixingInstructionInput>;
+export type UpdateMixingInstructionMutationError = ErrorType<unknown>;
+
+export const useUpdateMixingInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMixingInstruction>>,
+    TError,
+    { id: number; data: BodyType<MixingInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateMixingInstruction>>,
+  TError,
+  { id: number; data: BodyType<MixingInstructionInput> },
+  TContext
+> => {
+  return useMutation(getUpdateMixingInstructionMutationOptions(options));
+};
+
+export const getDeleteMixingInstructionUrl = (id: number) => {
+  return `/api/mixing-instructions/${id}`;
+};
+
+export const deleteMixingInstruction = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteMixingInstructionUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteMixingInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMixingInstruction>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteMixingInstruction>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteMixingInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteMixingInstruction>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteMixingInstruction(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteMixingInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteMixingInstruction>>
+>;
+
+export type DeleteMixingInstructionMutationError = ErrorType<unknown>;
+
+export const useDeleteMixingInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMixingInstruction>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteMixingInstruction>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteMixingInstructionMutationOptions(options));
+};
+
+export const getReleaseMixingInstructionUrl = (id: number) => {
+  return `/api/mixing-instructions/${id}/release`;
+};
+
+export const releaseMixingInstruction = async (
+  id: number,
+  approveInstructionInput: ApproveInstructionInput,
+  options?: RequestInit,
+): Promise<MixingInstruction> => {
+  return customFetch<MixingInstruction>(getReleaseMixingInstructionUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(approveInstructionInput),
+  });
+};
+
+export const getReleaseMixingInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseMixingInstruction>>,
+    TError,
+    { id: number; data: BodyType<ApproveInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof releaseMixingInstruction>>,
+  TError,
+  { id: number; data: BodyType<ApproveInstructionInput> },
+  TContext
+> => {
+  const mutationKey = ["releaseMixingInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof releaseMixingInstruction>>,
+    { id: number; data: BodyType<ApproveInstructionInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return releaseMixingInstruction(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReleaseMixingInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof releaseMixingInstruction>>
+>;
+export type ReleaseMixingInstructionMutationBody =
+  BodyType<ApproveInstructionInput>;
+export type ReleaseMixingInstructionMutationError = ErrorType<unknown>;
+
+export const useReleaseMixingInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseMixingInstruction>>,
+    TError,
+    { id: number; data: BodyType<ApproveInstructionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof releaseMixingInstruction>>,
+  TError,
+  { id: number; data: BodyType<ApproveInstructionInput> },
+  TContext
+> => {
+  return useMutation(getReleaseMixingInstructionMutationOptions(options));
+};
+
+export const getGenerateMixingInstructionUrl = () => {
+  return `/api/mixing/generate`;
+};
+
+export const generateMixingInstruction = async (
+  generateMixingInput: GenerateMixingInput,
+  options?: RequestInit,
+): Promise<MixingInstruction> => {
+  return customFetch<MixingInstruction>(getGenerateMixingInstructionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(generateMixingInput),
+  });
+};
+
+export const getGenerateMixingInstructionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateMixingInstruction>>,
+    TError,
+    { data: BodyType<GenerateMixingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateMixingInstruction>>,
+  TError,
+  { data: BodyType<GenerateMixingInput> },
+  TContext
+> => {
+  const mutationKey = ["generateMixingInstruction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateMixingInstruction>>,
+    { data: BodyType<GenerateMixingInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateMixingInstruction(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateMixingInstructionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateMixingInstruction>>
+>;
+export type GenerateMixingInstructionMutationBody =
+  BodyType<GenerateMixingInput>;
+export type GenerateMixingInstructionMutationError = ErrorType<unknown>;
+
+export const useGenerateMixingInstruction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateMixingInstruction>>,
+    TError,
+    { data: BodyType<GenerateMixingInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateMixingInstruction>>,
+  TError,
+  { data: BodyType<GenerateMixingInput> },
+  TContext
+> => {
+  return useMutation(getGenerateMixingInstructionMutationOptions(options));
+};
+
+export const getRecycleOptimizeUrl = () => {
+  return `/api/mixing/recycle-optimize`;
+};
+
+export const recycleOptimize = async (
+  recycleOptimizeInput: RecycleOptimizeInput,
+  options?: RequestInit,
+): Promise<RecycleOptimizeResult> => {
+  return customFetch<RecycleOptimizeResult>(getRecycleOptimizeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(recycleOptimizeInput),
+  });
+};
+
+export const getRecycleOptimizeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recycleOptimize>>,
+    TError,
+    { data: BodyType<RecycleOptimizeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recycleOptimize>>,
+  TError,
+  { data: BodyType<RecycleOptimizeInput> },
+  TContext
+> => {
+  const mutationKey = ["recycleOptimize"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recycleOptimize>>,
+    { data: BodyType<RecycleOptimizeInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return recycleOptimize(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RecycleOptimizeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recycleOptimize>>
+>;
+export type RecycleOptimizeMutationBody = BodyType<RecycleOptimizeInput>;
+export type RecycleOptimizeMutationError = ErrorType<unknown>;
+
+export const useRecycleOptimize = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recycleOptimize>>,
+    TError,
+    { data: BodyType<RecycleOptimizeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof recycleOptimize>>,
+  TError,
+  { data: BodyType<RecycleOptimizeInput> },
+  TContext
+> => {
+  return useMutation(getRecycleOptimizeMutationOptions(options));
+};
+
+export const getListScrapMaterialsUrl = (params?: ListScrapMaterialsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/scrap-materials?${stringifiedParams}`
+    : `/api/scrap-materials`;
+};
+
+export const listScrapMaterials = async (
+  params?: ListScrapMaterialsParams,
+  options?: RequestInit,
+): Promise<ScrapMaterial[]> => {
+  return customFetch<ScrapMaterial[]>(getListScrapMaterialsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListScrapMaterialsQueryKey = (
+  params?: ListScrapMaterialsParams,
+) => {
+  return [`/api/scrap-materials`, ...(params ? [params] : [])] as const;
+};
+
+export const getListScrapMaterialsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listScrapMaterials>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListScrapMaterialsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listScrapMaterials>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListScrapMaterialsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listScrapMaterials>>
+  > = ({ signal }) => listScrapMaterials(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listScrapMaterials>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListScrapMaterialsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listScrapMaterials>>
+>;
+export type ListScrapMaterialsQueryError = ErrorType<unknown>;
+
+export function useListScrapMaterials<
+  TData = Awaited<ReturnType<typeof listScrapMaterials>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListScrapMaterialsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listScrapMaterials>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListScrapMaterialsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateScrapMaterialUrl = () => {
+  return `/api/scrap-materials`;
+};
+
+export const createScrapMaterial = async (
+  scrapMaterialInput: ScrapMaterialInput,
+  options?: RequestInit,
+): Promise<ScrapMaterial> => {
+  return customFetch<ScrapMaterial>(getCreateScrapMaterialUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(scrapMaterialInput),
+  });
+};
+
+export const getCreateScrapMaterialMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createScrapMaterial>>,
+    TError,
+    { data: BodyType<ScrapMaterialInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createScrapMaterial>>,
+  TError,
+  { data: BodyType<ScrapMaterialInput> },
+  TContext
+> => {
+  const mutationKey = ["createScrapMaterial"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createScrapMaterial>>,
+    { data: BodyType<ScrapMaterialInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createScrapMaterial(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateScrapMaterialMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createScrapMaterial>>
+>;
+export type CreateScrapMaterialMutationBody = BodyType<ScrapMaterialInput>;
+export type CreateScrapMaterialMutationError = ErrorType<unknown>;
+
+export const useCreateScrapMaterial = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createScrapMaterial>>,
+    TError,
+    { data: BodyType<ScrapMaterialInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createScrapMaterial>>,
+  TError,
+  { data: BodyType<ScrapMaterialInput> },
+  TContext
+> => {
+  return useMutation(getCreateScrapMaterialMutationOptions(options));
+};
+
+export const getUpdateScrapMaterialUrl = (id: number) => {
+  return `/api/scrap-materials/${id}`;
+};
+
+export const updateScrapMaterial = async (
+  id: number,
+  scrapMaterialInput: ScrapMaterialInput,
+  options?: RequestInit,
+): Promise<ScrapMaterial> => {
+  return customFetch<ScrapMaterial>(getUpdateScrapMaterialUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(scrapMaterialInput),
+  });
+};
+
+export const getUpdateScrapMaterialMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateScrapMaterial>>,
+    TError,
+    { id: number; data: BodyType<ScrapMaterialInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateScrapMaterial>>,
+  TError,
+  { id: number; data: BodyType<ScrapMaterialInput> },
+  TContext
+> => {
+  const mutationKey = ["updateScrapMaterial"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateScrapMaterial>>,
+    { id: number; data: BodyType<ScrapMaterialInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateScrapMaterial(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateScrapMaterialMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateScrapMaterial>>
+>;
+export type UpdateScrapMaterialMutationBody = BodyType<ScrapMaterialInput>;
+export type UpdateScrapMaterialMutationError = ErrorType<unknown>;
+
+export const useUpdateScrapMaterial = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateScrapMaterial>>,
+    TError,
+    { id: number; data: BodyType<ScrapMaterialInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateScrapMaterial>>,
+  TError,
+  { id: number; data: BodyType<ScrapMaterialInput> },
+  TContext
+> => {
+  return useMutation(getUpdateScrapMaterialMutationOptions(options));
+};
+
+export const getDeleteScrapMaterialUrl = (id: number) => {
+  return `/api/scrap-materials/${id}`;
+};
+
+export const deleteScrapMaterial = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteScrapMaterialUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteScrapMaterialMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteScrapMaterial>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteScrapMaterial>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteScrapMaterial"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteScrapMaterial>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteScrapMaterial(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteScrapMaterialMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteScrapMaterial>>
+>;
+
+export type DeleteScrapMaterialMutationError = ErrorType<unknown>;
+
+export const useDeleteScrapMaterial = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteScrapMaterial>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteScrapMaterial>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteScrapMaterialMutationOptions(options));
 };

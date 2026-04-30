@@ -43,6 +43,9 @@ tags:
   - name: employees
   - name: taskAssignments
   - name: auditLogs
+  - name: productionInstructions
+  - name: mixingInstructions
+  - name: scrapMaterials
 paths:
   /healthz:
     get:
@@ -2088,6 +2091,272 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/CapaResult" }
 
+  /production-instructions:
+    get:
+      operationId: listProductionInstructions
+      tags: [productionInstructions]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: productId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProductionInstruction" }
+    post:
+      operationId: createProductionInstruction
+      tags: [productionInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductionInstructionInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionInstruction" }
+
+  /production-instructions/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    get:
+      operationId: getProductionInstruction
+      tags: [productionInstructions]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionInstruction" }
+    patch:
+      operationId: updateProductionInstruction
+      tags: [productionInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductionInstructionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionInstruction" }
+    delete:
+      operationId: deleteProductionInstruction
+      tags: [productionInstructions]
+      responses:
+        "204":
+          description: No Content
+
+  /production-instructions/{id}/release:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    post:
+      operationId: releaseProductionInstruction
+      tags: [productionInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproveInstructionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductionInstruction" }
+
+  /mixing-instructions:
+    get:
+      operationId: listMixingInstructions
+      tags: [mixingInstructions]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: productionInstructionNo
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MixingInstruction" }
+    post:
+      operationId: createMixingInstruction
+      tags: [mixingInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MixingInstructionInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MixingInstruction" }
+
+  /mixing-instructions/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    patch:
+      operationId: updateMixingInstruction
+      tags: [mixingInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MixingInstructionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MixingInstruction" }
+    delete:
+      operationId: deleteMixingInstruction
+      tags: [mixingInstructions]
+      responses:
+        "204":
+          description: No Content
+
+  /mixing-instructions/{id}/release:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    post:
+      operationId: releaseMixingInstruction
+      tags: [mixingInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproveInstructionInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MixingInstruction" }
+
+  /mixing/generate:
+    post:
+      operationId: generateMixingInstruction
+      tags: [mixingInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenerateMixingInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MixingInstruction" }
+
+  /mixing/recycle-optimize:
+    post:
+      operationId: recycleOptimize
+      tags: [mixingInstructions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecycleOptimizeInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecycleOptimizeResult" }
+
+  /scrap-materials:
+    get:
+      operationId: listScrapMaterials
+      tags: [scrapMaterials]
+      parameters:
+        - in: query
+          name: recycleStatus
+          schema: { type: string }
+        - in: query
+          name: sourceType
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ScrapMaterial" }
+    post:
+      operationId: createScrapMaterial
+      tags: [scrapMaterials]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScrapMaterialInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScrapMaterial" }
+
+  /scrap-materials/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    patch:
+      operationId: updateScrapMaterial
+      tags: [scrapMaterials]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScrapMaterialInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScrapMaterial" }
+    delete:
+      operationId: deleteScrapMaterial
+      tags: [scrapMaterials]
+      responses:
+        "204":
+          description: No Content
+
 components:
   schemas:
     HealthStatus:
@@ -3570,3 +3839,187 @@ components:
               requiredHours: { type: number }
             required: [orderNo, productName, quantity, cavity, cycleTimeSeconds, requiredHours]
       required: [machineTon, availableHours, requiredHours, utilizationPct, overloadHours, status, suggestedAction, lineDetails]
+
+    ProductionInstruction:
+      type: object
+      properties:
+        id: { type: integer }
+        instructionNo: { type: string }
+        productionOrderNo: { type: ["string", "null"] }
+        customerOrderNo: { type: ["string", "null"] }
+        productId: { type: ["integer", "null"] }
+        internalProductCode: { type: ["string", "null"] }
+        customerProductCode: { type: ["string", "null"] }
+        productName: { type: string }
+        machineId: { type: ["integer", "null"] }
+        moldId: { type: ["integer", "null"] }
+        bomSnapshot: { type: array, items: { type: object } }
+        bomVersion: { type: ["string", "null"] }
+        standardCycleTime: { type: ["number", "null"] }
+        plannedQty: { type: integer }
+        plannedStartDate: { type: ["string", "null"], format: date-time }
+        plannedEndDate: { type: ["string", "null"], format: date-time }
+        shift: { type: ["string", "null"] }
+        operator: { type: ["string", "null"] }
+        materialType: { type: string }
+        status: { type: string }
+        approvedBy: { type: ["string", "null"] }
+        approvedAt: { type: ["string", "null"], format: date-time }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, instructionNo, productName, plannedQty, materialType, status, createdAt]
+
+    ProductionInstructionInput:
+      type: object
+      properties:
+        instructionNo: { type: string }
+        productionOrderNo: { type: ["string", "null"] }
+        customerOrderNo: { type: ["string", "null"] }
+        productId: { type: ["integer", "null"] }
+        internalProductCode: { type: ["string", "null"] }
+        customerProductCode: { type: ["string", "null"] }
+        productName: { type: string }
+        machineId: { type: ["integer", "null"] }
+        moldId: { type: ["integer", "null"] }
+        standardCycleTime: { type: ["number", "null"] }
+        plannedQty: { type: integer }
+        plannedStartDate: { type: ["string", "null"], format: date-time }
+        plannedEndDate: { type: ["string", "null"], format: date-time }
+        shift: { type: ["string", "null"] }
+        operator: { type: ["string", "null"] }
+        materialType: { type: string }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+      required: [instructionNo, productName, plannedQty, materialType, status]
+
+    ApproveInstructionInput:
+      type: object
+      properties:
+        approvedBy: { type: string }
+      required: [approvedBy]
+
+    MixingInstruction:
+      type: object
+      properties:
+        id: { type: integer }
+        mixingInstructionNo: { type: string }
+        productionInstructionNo: { type: string }
+        productionInstructionId: { type: ["integer", "null"] }
+        productId: { type: ["integer", "null"] }
+        bomVersion: { type: ["string", "null"] }
+        plannedQty: { type: integer }
+        virginMaterialCode: { type: ["string", "null"] }
+        recycledMaterialCode: { type: ["string", "null"] }
+        colorMasterbatchCode: { type: ["string", "null"] }
+        additiveCode: { type: ["string", "null"] }
+        requiredTotalMaterialKg: { type: number }
+        virginMaterialKg: { type: number }
+        recycledMaterialKg: { type: number }
+        colorMasterbatchKg: { type: number }
+        additiveKg: { type: number }
+        allowedRecyclePercent: { type: number }
+        actualRecyclePercent: { type: number }
+        recycledLotNo: { type: ["string", "null"] }
+        mixedBy: { type: ["string", "null"] }
+        mixedAt: { type: ["string", "null"], format: date-time }
+        approvedBy: { type: ["string", "null"] }
+        approvedAt: { type: ["string", "null"], format: date-time }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, mixingInstructionNo, productionInstructionNo, plannedQty, requiredTotalMaterialKg, virginMaterialKg, recycledMaterialKg, colorMasterbatchKg, additiveKg, allowedRecyclePercent, actualRecyclePercent, status, createdAt]
+
+    MixingInstructionInput:
+      type: object
+      properties:
+        mixingInstructionNo: { type: string }
+        productionInstructionNo: { type: string }
+        productionInstructionId: { type: ["integer", "null"] }
+        productId: { type: ["integer", "null"] }
+        bomVersion: { type: ["string", "null"] }
+        plannedQty: { type: integer }
+        virginMaterialCode: { type: ["string", "null"] }
+        recycledMaterialCode: { type: ["string", "null"] }
+        colorMasterbatchCode: { type: ["string", "null"] }
+        additiveCode: { type: ["string", "null"] }
+        requiredTotalMaterialKg: { type: number }
+        virginMaterialKg: { type: number }
+        recycledMaterialKg: { type: number }
+        colorMasterbatchKg: { type: number }
+        additiveKg: { type: number }
+        allowedRecyclePercent: { type: number }
+        actualRecyclePercent: { type: number }
+        recycledLotNo: { type: ["string", "null"] }
+        mixedBy: { type: ["string", "null"] }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+      required: [mixingInstructionNo, productionInstructionNo, plannedQty, requiredTotalMaterialKg, virginMaterialKg, recycledMaterialKg, colorMasterbatchKg, additiveKg, allowedRecyclePercent, actualRecyclePercent, status]
+
+    GenerateMixingInput:
+      type: object
+      properties:
+        productionInstructionId: { type: integer }
+        availableRecycledKg: { type: number }
+        recycledLotNo: { type: ["string", "null"] }
+      required: [productionInstructionId, availableRecycledKg]
+
+    RecycleOptimizeInput:
+      type: object
+      properties:
+        productId: { type: integer }
+        plannedQty: { type: integer }
+        availableRecycledKg: { type: number }
+        productWeightKg: { type: number }
+        maxRecyclePercent: { type: number }
+        scrapRate: { type: number }
+        colorMasterbatchPercent: { type: number }
+        additivePercent: { type: number }
+      required: [productId, plannedQty, availableRecycledKg, productWeightKg, maxRecyclePercent, scrapRate]
+
+    RecycleOptimizeResult:
+      type: object
+      properties:
+        requiredTotalMaterialKg: { type: number }
+        availableRecycledKg: { type: number }
+        maxAllowedRecycledKg: { type: number }
+        suggestedRecycledKg: { type: number }
+        virginMaterialKg: { type: number }
+        colorMasterbatchKg: { type: number }
+        additiveKg: { type: number }
+        actualRecyclePercent: { type: number }
+        virginSavedKg: { type: number }
+      required: [requiredTotalMaterialKg, availableRecycledKg, maxAllowedRecycledKg, suggestedRecycledKg, virginMaterialKg, colorMasterbatchKg, additiveKg, actualRecyclePercent, virginSavedKg]
+
+    ScrapMaterial:
+      type: object
+      properties:
+        id: { type: integer }
+        lotNo: { type: string }
+        sourceType: { type: string }
+        productId: { type: ["integer", "null"] }
+        materialCode: { type: ["string", "null"] }
+        color: { type: ["string", "null"] }
+        weightKg: { type: number }
+        productionOrderNo: { type: ["string", "null"] }
+        machineId: { type: ["integer", "null"] }
+        reusable: { type: boolean }
+        recycleStatus: { type: string }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, lotNo, sourceType, weightKg, reusable, recycleStatus, createdAt]
+
+    ScrapMaterialInput:
+      type: object
+      properties:
+        lotNo: { type: string }
+        sourceType: { type: string }
+        productId: { type: ["integer", "null"] }
+        materialCode: { type: ["string", "null"] }
+        color: { type: ["string", "null"] }
+        weightKg: { type: number }
+        productionOrderNo: { type: ["string", "null"] }
+        machineId: { type: ["integer", "null"] }
+        reusable: { type: boolean }
+        recycleStatus: { type: string }
+        notes: { type: ["string", "null"] }
+      required: [lotNo, sourceType, weightKg, reusable, recycleStatus]

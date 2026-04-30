@@ -37,6 +37,9 @@ import taskAssignmentsRouter from "./taskAssignments";
 import auditLogsRouter from "./auditLogs";
 import cycleTimeMastersRouter from "./cycleTimeMasters";
 import capaRouter from "./capa";
+import productionInstructionsRouter from "./productionInstructions";
+import mixingInstructionsRouter from "./mixingInstructions";
+import scrapMaterialsRouter from "./scrapMaterials";
 
 const router: IRouter = Router();
 
@@ -78,5 +81,8 @@ router.use(taskAssignmentsRouter);
 router.use(auditLogsRouter);
 router.use(cycleTimeMastersRouter);
 router.use(capaRouter);
+router.use(productionInstructionsRouter);
+router.use(mixingInstructionsRouter);
+router.use(scrapMaterialsRouter);
 
 export default router;

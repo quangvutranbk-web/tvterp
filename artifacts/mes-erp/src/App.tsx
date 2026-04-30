@@ -47,6 +47,9 @@ import { TaskAssignments } from "@/pages/TaskAssignments";
 import { AuditLog } from "@/pages/AuditLog";
 import { CycleTimeMaster } from "@/pages/CycleTimeMaster";
 import { CapaPlanning } from "@/pages/CapaPlanning";
+import { ProductionInstruction } from "@/pages/ProductionInstruction";
+import { MixingInstruction } from "@/pages/MixingInstruction";
+import { ScrapMaterials } from "@/pages/ScrapMaterials";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -108,6 +111,9 @@ function App() {
                   <Route path="/audit-log" component={AuditLog} />
                   <Route path="/cycle-time-master" component={CycleTimeMaster} />
                   <Route path="/capa-planning" component={CapaPlanning} />
+                  <Route path="/production-instructions" component={ProductionInstruction} />
+                  <Route path="/mixing-instructions" component={MixingInstruction} />
+                  <Route path="/scrap-materials" component={ScrapMaterials} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

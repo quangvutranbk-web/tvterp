@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, numeric, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, numeric, timestamp, jsonb, boolean } from "drizzle-orm/pg-core";
 
 export type BomItem = {
   materialId: number;
@@ -20,6 +20,13 @@ export const productsTable = pgTable("products", {
   stockQty: integer("stock_qty").notNull().default(0),
   materialType: text("material_type").default("self_material"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  // Mixing / BOM extension
+  virginMaterialCode: text("virgin_material_code"),
+  recycledMaterialAllowed: boolean("recycled_material_allowed").notNull().default(false),
+  maxRecyclePercent: numeric("max_recycle_percent").notNull().default("0"),
+  colorMasterbatchPercent: numeric("color_masterbatch_percent").notNull().default("0"),
+  additivePercent: numeric("additive_percent").notNull().default("0"),
+  scrapRate: numeric("scrap_rate").notNull().default("2"),
 });
 
 export type Product = typeof productsTable.$inferSelect;

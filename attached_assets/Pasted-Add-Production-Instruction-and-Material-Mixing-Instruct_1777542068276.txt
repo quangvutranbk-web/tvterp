@@ -1,0 +1,161 @@
+Add Production Instruction and Material Mixing Instruction module for plastic injection factory.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild the whole system.
+- Only add this module.
+- Vietnamese UI.
+- Fix all errors after implementation.
+
+1. PRODUCTION INSTRUCTION / CHỈ THỊ SẢN XUẤT
+Add module: “Chỉ thị sản xuất”.
+
+Fields:
+- instructionNo
+- productionOrderNo
+- customerOrderNo
+- productId
+- internalProductCode
+- customerProductCode
+- productName
+- machineId
+- moldId
+- bomId
+- standardCycleTime
+- plannedQty
+- plannedStartDate
+- plannedEndDate
+- shift
+- operator
+- materialType: Customer Material / Self Material
+- status: Draft / Released / Running / Completed / Cancelled
+- approvedBy
+- approvedAt
+
+Rules:
+- Only Released instruction can start production.
+- Production instruction must lock BOM version used.
+- If BOM changes later, old released instruction still uses old BOM snapshot.
+- Warn if no effective BOM or no effective CT.
+
+2. MIXING INSTRUCTION / CHỈ THỊ TRỘN LIỆU
+Add module: “Chỉ thị trộn liệu”.
+
+Generate mixing instruction from Production Instruction.
+
+Fields:
+- mixingInstructionNo
+- productionInstructionNo
+- productId
+- bomVersion
+- plannedQty
+- virginMaterialCode
+- recycledMaterialCode
+- colorMasterbatchCode
+- additiveCode
+- requiredTotalMaterialKg
+- virginMaterialKg
+- recycledMaterialKg
+- colorMasterbatchKg
+- additiveKg
+- allowedRecyclePercent
+- actualRecyclePercent
+- status: Draft / Released / Mixed / Used / Cancelled
+- approvedBy
+- approvedAt
+
+Rules:
+- Mixing instruction must be generated based on locked BOM snapshot.
+- Prevent manual wrong material selection.
+- Show warning if user selects material not in BOM.
+- Only Released mixing instruction can be used for production.
+
+3. SCRAP / RUNNER / NG MATERIAL MANAGEMENT
+Add tracking for:
+- Đuôi keo / runner
+- Sản phẩm NG
+- Phế liệu nghiền
+- Liệu tái chế còn dùng được
+
+Fields:
+- sourceType: Runner / NG Product / Scrap / Regrind
+- productId
+- materialCode
+- color
+- weightKg
+- lotNo
+- productionOrderNo
+- machineId
+- createdAt
+- reusable: Yes / No
+- recycleStatus: Waiting / Ground / Mixed / Used / Disposed
+
+4. RECYCLE OPTIMIZATION
+Goal:
+Use maximum allowed recycled material while still respecting product/BOM limit to save virgin material.
+
+Formula:
+maxRecycledKg = requiredTotalMaterialKg * allowedRecyclePercent / 100
+
+actualRecycledKg = min(availableRecycledKg, maxRecycledKg)
+
+virginMaterialKg = requiredTotalMaterialKg - actualRecycledKg
+
+Show:
+- Required total material
+- Available recycled material
+- Max allowed recycled material
+- Suggested recycled material
+- Required virgin material
+- Virgin material saved
+
+5. BOM EXTENSION FOR MIXING
+Extend BOM with:
+- virginMaterialCode
+- recycledMaterialAllowed: Yes / No
+- maxRecyclePercent
+- colorMasterbatchPercent
+- additivePercent
+- scrapRate
+- note
+
+6. MIXING SCREEN UI
+Screen “Tạo chỉ thị trộn liệu”:
+- Select production instruction
+- System auto loads BOM
+- Show suggested mixing formula
+- Show available recycled material
+- Allow adjust only within allowed limit
+- Block if exceed maxRecyclePercent
+- Print mixing instruction
+
+7. TRACEABILITY
+Every mixing instruction must record:
+- Which recycled lot was used
+- How many kg used
+- Which production order used it
+- Who approved
+- Who mixed
+- Time mixed
+
+8. DASHBOARD
+Add cards:
+- Tổng liệu zin cần dùng
+- Tổng phế tái chế đã dùng
+- Lượng liệu zin tiết kiệm
+- Tỷ lệ tái chế
+- Cảnh báo trộn sai BOM
+
+9. SAMPLE DATA
+Create:
+- 2 BOMs with recycle rules
+- Runner/NG scrap records
+- 2 production instructions
+- 2 mixing instructions
+- sample calculation showing saved virgin material
+
+FINAL:
+- Do not allow mixing wrong material against BOM.
+- Recycle calculation must be correct.
+- Existing modules must still work.
+- Login admin/admin123 still works.

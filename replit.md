@@ -63,6 +63,11 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 12. Planning (Kanban) — drag-style status columns with arrows
 13. Gantt — machine schedule, 3-week window
 14. Realtime Machines — polled every 5s, live OK/NG/cycle/OEE, progress bar for running machines
+14b. Cycle Time Master (`/cycle-time-master`) — CRUD for CT master records; version control (draft → effective); approval promotes draft and marks old effective as obsolete; filter by status/machineTon; 3 machine tonnages (160T/260T/450T); null-safe `isNull()` for obsolete logic
+14c. CAPA Planning (`/capa-planning`) — Machine capacity calculator; groups by machineTon; color-coded utilization (green≤85%, yellow 85-100%, red>100%); requires CT master records
+14d. Chỉ thị sản xuất (`/production-instructions`) — Production instruction CRUD with BOM snapshot locking on release; materialType (self/customer); shift/operator tracking; status: draft → released → running → completed; draft instructions editable, released are locked
+14e. Chỉ thị trộn liệu (`/mixing-instructions`) — Mixing instruction CRUD linked to production instructions; recycle optimization engine (POST /api/mixing/recycle-optimize); enforces maxRecyclePercent from BOM; warns if actual % exceeds allowed; lot traceability; status: draft → released → mixed → used
+14f. Phế liệu & Tái chế (`/scrap-materials`) — Scrap/runner/NG tracking with sourceType (runner/ng_product/scrap/regrind); recycleStatus workflow (waiting→ground→mixed→used→disposed); available scrap feeds mixing optimizer
 
 **Chất lượng (QC)**
 15. Quality Control — inspection CRUD with defect logging (type, severity, action taken), pass-rate KPIs
