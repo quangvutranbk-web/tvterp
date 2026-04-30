@@ -8,6 +8,7 @@ import {
   Printer, FileSpreadsheet, ScanSearch, Recycle, PackageCheck, BarChart2,
   TrendingUp, DollarSign, Settings, ShieldCheck, History, UserCheck, Briefcase,
   Timer, Gauge, FlaskConical, PackageX, ListChecks,
+  AlertTriangle, ClipboardMinus,
 } from "lucide-react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -58,6 +59,10 @@ const navStructure: NavEntry[] = [
         { href: "/production-instructions", label: "Chỉ thị sản xuất", icon: ListChecks },
         { href: "/mixing-instructions", label: "Chỉ thị trộn liệu", icon: FlaskConical },
         { href: "/scrap-materials", label: "Phế liệu & Tái chế", icon: PackageX },
+        { href: "/productivity", label: "Năng suất sản xuất", icon: BarChart3 },
+        { href: "/downtime", label: "Dừng máy & sự cố", icon: AlertTriangle },
+        { href: "/equipment-assets", label: "Quản lý thiết bị QR", icon: QrCode },
+        { href: "/material-lot-wms", label: "Tem QR vật liệu & WMS", icon: Boxes },
       ]
     }
   },

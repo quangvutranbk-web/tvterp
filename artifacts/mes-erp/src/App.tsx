@@ -50,6 +50,10 @@ import { CapaPlanning } from "@/pages/CapaPlanning";
 import { ProductionInstruction } from "@/pages/ProductionInstruction";
 import { MixingInstruction } from "@/pages/MixingInstruction";
 import { ScrapMaterials } from "@/pages/ScrapMaterials";
+import ProductivityManagement from "@/pages/ProductivityManagement";
+import DowntimeManagement from "@/pages/DowntimeManagement";
+import EquipmentAssets from "@/pages/EquipmentAssets";
+import MaterialLotWMS from "@/pages/MaterialLotWMS";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -114,6 +118,10 @@ function App() {
                   <Route path="/production-instructions" component={ProductionInstruction} />
                   <Route path="/mixing-instructions" component={MixingInstruction} />
                   <Route path="/scrap-materials" component={ScrapMaterials} />
+                  <Route path="/productivity" component={ProductivityManagement} />
+                  <Route path="/downtime" component={DowntimeManagement} />
+                  <Route path="/equipment-assets" component={EquipmentAssets} />
+                  <Route path="/material-lot-wms" component={MaterialLotWMS} />
                   <Route component={NotFound} />
                 </Switch>
               </AppLayout>

@@ -1,0 +1,244 @@
+Add Productivity, Downtime, Equipment QR Asset Management, and Material Lot WMS.
+
+IMPORTANT:
+- Keep all existing features.
+- Do not rebuild whole system.
+- Only add/extend these modules.
+- Vietnamese UI.
+- Fix all errors after implementation.
+
+1. PRODUCTIVITY MANAGEMENT / QUẢN LÝ NĂNG SUẤT
+
+Add module: “Năng suất sản xuất”.
+
+Calculate productivity by:
+- Theo giờ
+- Theo ca 12h
+- Theo ngày 24h
+
+Fields:
+- productionOrderNo
+- machineId
+- productId
+- workerId
+- shift
+- startTime
+- endTime
+- plannedQty
+- actualOKQty
+- actualNGQty
+- totalQty
+- standardCycleTime
+- actualCycleTime
+- productivityPerHour
+- productivityPerShift12h
+- productivityPerDay24h
+- efficiencyPercent
+
+Formula:
+- productivityPerHour = totalQty / runningHours
+- shift12hOutput = total output in 12h shift
+- day24hOutput = total output in 24h
+- theoreticalQty = runningSeconds / standardCycleTime * cavity
+- efficiencyPercent = actualQty / theoreticalQty * 100
+
+Show dashboard:
+- Sản lượng theo giờ
+- Sản lượng theo ca
+- Sản lượng theo ngày
+- OK / NG
+- Hiệu suất máy
+- So sánh kế hoạch vs thực tế
+
+2. DOWNTIME MANAGEMENT / QUẢN LÝ DỪNG MÁY
+
+Add module: “Dừng máy & sự cố”.
+
+Downtime types:
+- Sự cố máy
+- Thay khuôn
+- Chờ liệu
+- Chờ người
+- Chờ QC
+- Chờ kỹ thuật
+- Chỉnh máy
+- Bảo trì
+- Mất điện
+- Khác
+
+Fields:
+- machineId
+- productionOrderNo
+- downtimeType
+- startTime
+- endTime
+- durationMinutes
+- reason
+- responsibleDepartment
+- actionTaken
+- status: Open / In Progress / Resolved
+- createdBy
+
+Dashboard:
+- Tổng thời gian dừng máy
+- Dừng máy theo nguyên nhân
+- Dừng máy theo máy
+- Thời gian thay khuôn
+- Top 5 nguyên nhân dừng máy
+
+3. EQUIPMENT / ASSET MANAGEMENT WITH QR
+
+Add module: “Quản lý thiết bị QR”.
+
+Manage equipment categories:
+- Máy ép
+- Khuôn
+- Robot
+- Băng tải
+- Máy hút liệu
+- Máy sấy liệu
+- Máy nước nóng bằng nước
+- Máy nước nóng bằng dầu
+- Máy nén khí
+- Máy trộn
+- Máy băm
+- Tháp nước
+- Chiller
+- Hot runner
+- Thiết bị khác
+
+Equipment fields:
+- assetCode
+- assetName
+- category
+- model
+- serialNumber
+- manufacturer
+- location
+- status: Running / Stopped / Maintenance / Broken / Idle
+- purchaseDate
+- maintenanceCycleDays
+- lastMaintenanceDate
+- nextMaintenanceDate
+- qrCode
+- note
+
+QR logic:
+- Generate unique QR for every asset
+- Scan QR to show:
+  + Asset info
+  + Location
+  + Status
+  + Maintenance history
+  + Current production relation if any
+- Add scan log:
+  + assetCode
+  + scannedAt
+  + scannedBy
+  + action
+
+4. EQUIPMENT MAINTENANCE
+
+Extend maintenance module:
+- Preventive maintenance plan
+- Breakdown repair
+- Spare parts used
+- Maintenance cost
+- Downtime linked to asset
+- Photo upload placeholder
+- QR scan to open maintenance record
+
+5. MATERIAL LOT QR / TEM QR NHẬP KHO
+
+Add module: “Tem QR vật liệu”.
+
+When material is received into warehouse:
+- Generate material lot
+- Print QR label
+- Stick QR label on material bag/box/pallet
+
+MaterialLot fields:
+- lotNo
+- materialCode
+- materialName
+- supplier
+- source: Customer Material / Self Purchased
+- receivedDate
+- quantity
+- unit
+- remainingQty
+- locationId
+- expiryDate
+- status: Available / Reserved / Used / Expired / Blocked
+- qrCode
+
+QR scan shows:
+- Mã liệu
+- Tên liệu
+- Lot
+- Số lượng nhập
+- Số lượng còn
+- Ngày nhập
+- Nhà cung cấp
+- Vị trí lưu trữ
+- Trạng thái
+
+6. FIFO / WMS / XUẤT NHẬP TỒN
+
+Extend WMS:
+- Warehouse
+- Storage location
+- Rack / shelf / bin
+- Material lot tracking
+- FIFO picking
+- Stock in
+- Stock out
+- Transfer location
+- Stock adjustment
+
+FIFO rule:
+- When issuing material to production, system suggests oldest available lot first.
+- If user scans newer lot while older lot is still available, show warning:
+  “Không đúng FIFO. Vẫn còn lot cũ hơn chưa dùng.”
+- Allow override only with permission and reason.
+
+Inventory screen:
+- Current stock by material
+- Stock by lot
+- Stock by location
+- In / Out / Balance
+- Low stock alert
+- Expired / near expired alert
+
+7. PRODUCTION MATERIAL ISSUE
+
+When creating production instruction:
+- Reserve required material by FIFO
+- Show suggested material lots
+- Scan QR to issue material
+- Deduct stock from selected lot
+- Link material lot to production order for traceability
+
+8. SAMPLE DATA
+
+Create sample:
+- 3 machines
+- 4 molds
+- 1 robot
+- 1 dryer
+- 1 chiller
+- 5 equipment assets with QR
+- 5 material lots with QR
+- warehouse locations A01, A02, B01
+- production outputs by hour, shift, day
+- downtime records
+- FIFO example
+
+FINAL REQUIREMENTS:
+- Productivity calculation must be correct.
+- Downtime duration must be correct.
+- Asset QR scan page must work.
+- Material QR label must be generated.
+- FIFO suggestion and warning must work.
+- Existing system must not break.
+- Login admin/admin123 still works.

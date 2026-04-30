@@ -68,6 +68,10 @@ Vietnamese-language MES/ERP for a plastic injection molding factory.
 14d. Chỉ thị sản xuất (`/production-instructions`) — Production instruction CRUD with BOM snapshot locking on release; materialType (self/customer); shift/operator tracking; status: draft → released → running → completed; draft instructions editable, released are locked
 14e. Chỉ thị trộn liệu (`/mixing-instructions`) — Mixing instruction CRUD linked to production instructions; recycle optimization engine (POST /api/mixing/recycle-optimize); enforces maxRecyclePercent from BOM; warns if actual % exceeds allowed; lot traceability; status: draft → released → mixed → used
 14f. Phế liệu & Tái chế (`/scrap-materials`) — Scrap/runner/NG tracking with sourceType (runner/ng_product/scrap/regrind); recycleStatus workflow (waiting→ground→mixed→used→disposed); available scrap feeds mixing optimizer
+14g. Năng suất sản xuất (`/productivity`) — Shift productivity records (okQty, ngQty, plannedQty, cycleTimeSec); KPI cards (total OK, total NG, avg efficiency %, avg output/h); efficiency badge (Xuất sắc/Tốt/Trung bình/Kém); dashboard endpoint aggregates per machine; CRUD dialog
+14h. Dừng máy & sự cố (`/downtime`) — Downtime event records (machineId, downtimeType, startTime, endTime, durationMin, status open/resolved, rootCause); KPI cards; table with red-highlight for open events; top-5 root-cause breakdown; CRUD dialog
+14i. Quản lý thiết bị QR (`/equipment-assets`) — Equipment asset master with QR code generation per asset; fields: assetCode, name, assetType, location, status (active/maintenance/inactive/decommissioned), manufacturer, model, serialNo, purchaseDate, warrantyExpiry, maintenanceIntervalDays, lastMaintenanceDate, nextMaintenanceDate; scan log on QR view; CRUD dialog
+14j. Tem QR vật liệu & WMS (`/material-lot-wms`) — Material lot tracking with FIFO WMS; fields: lotNo, materialCode, materialName, supplier, receiveDate, expiryDate, receivedQty, remainingQty, unitCost, warehouseLocation, status (available/partial/used/expired); QR code per lot; FIFO suggestion engine (GET /api/material-lots/fifo-suggest?materialCode=&requiredQty=) allocates oldest lots first; warehouse locations table
 
 **Chất lượng (QC)**
 15. Quality Control — inspection CRUD with defect logging (type, severity, action taken), pass-rate KPIs
@@ -174,9 +178,18 @@ Radix UI `<SelectItem>` does not allow empty string values. Use sentinel values:
 ### Audit Logger
 `artifacts/api-server/src/lib/auditLogger.ts` — `writeAuditLog(db, entry)` helper used in all mutating routes; swallows errors silently.
 
+### New DB Tables (Productivity, Downtime, Equipment, WMS)
+- `productivity_records`: id, machineId, productionOrderNo, shiftType, startTime, endTime, okQty, ngQty, plannedQty, cycleTimeSec, operatorId, notes
+- `downtime_records`: id, machineId, productionOrderNo, downtimeType, startTime, endTime, durationMin, description, rootCause, actionTaken, status (open/resolved), reportedBy, resolvedBy
+- `equipment_assets`: id, assetCode, name, assetType, location, status (active/maintenance/inactive/decommissioned), manufacturer, model, serialNo, purchaseDate, warrantyExpiry, maintenanceIntervalDays, lastMaintenanceDate, nextMaintenanceDate, notes
+- `asset_scan_logs`: id, assetId, scannedBy, scannedAt, location, notes
+- `warehouse_locations`: id, code, name, zone, aisle, shelf, capacity, currentOccupancy, notes
+- `material_lots`: id, lotNo, materialCode, materialName, supplier, receiveDate, expiryDate, receivedQty, remainingQty, unit, unitCost, warehouseLocation, status (available/partial/used/expired), qcStatus, notes
+
 ### Sample data
 Seeded on first start by `artifacts/api-server/src/seed.ts` if no users present.
 HRM seed data: 5 departments, 10 positions, 10 employees (NV001-NV010; NV010 is inactive), 5 roles, 5 task assignments.
+Productivity/Downtime/Equipment/WMS seed data: 10 productivity records, 8 downtime records, 7 equipment assets (ASSET-M001 through ASSET-CT001), 5 material lots (LOT-PP-2026-001/002, LOT-ABS-2026-001, LOT-MB-2026-001, LOT-CUS-2026-001), 3 warehouse locations (A01, A02, B01).
 
 ### Demo credentials
 - Username: `admin`

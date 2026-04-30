@@ -40,6 +40,11 @@ import capaRouter from "./capa";
 import productionInstructionsRouter from "./productionInstructions";
 import mixingInstructionsRouter from "./mixingInstructions";
 import scrapMaterialsRouter from "./scrapMaterials";
+import productivityRouter from "./productivity";
+import downtimeRouter from "./downtime";
+import equipmentAssetsRouter from "./equipmentAssets";
+import warehouseLocationsRouter from "./warehouseLocations";
+import materialLotsRouter from "./materialLots";
 
 const router: IRouter = Router();
 
@@ -84,5 +89,10 @@ router.use(capaRouter);
 router.use(productionInstructionsRouter);
 router.use(mixingInstructionsRouter);
 router.use(scrapMaterialsRouter);
+router.use("/productivity-records", productivityRouter);
+router.use("/downtime-records", downtimeRouter);
+router.use("/equipment-assets", equipmentAssetsRouter);
+router.use("/warehouse-locations", warehouseLocationsRouter);
+router.use("/material-lots", materialLotsRouter);
 
 export default router;

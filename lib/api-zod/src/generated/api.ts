@@ -3503,3 +3503,548 @@ export const UpdateScrapMaterialResponse = zod.object({
 export const DeleteScrapMaterialParams = zod.object({
   id: zod.coerce.number(),
 });
+
+export const ListProductivityRecordsQueryParams = zod.object({
+  machineId: zod.coerce.number().optional(),
+  shift: zod.coerce.string().optional(),
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+});
+
+export const ListProductivityRecordsResponseItem = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  shift: zod.string().nullish(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date(),
+  plannedQty: zod.number(),
+  actualOkQty: zod.number(),
+  actualNgQty: zod.number(),
+  standardCycleTime: zod.number().nullish(),
+  cavity: zod.number(),
+  productivityPerHour: zod.number().nullish(),
+  productivityPerShift12h: zod.number().nullish(),
+  productivityPerDay24h: zod.number().nullish(),
+  efficiencyPercent: zod.number().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListProductivityRecordsResponse = zod.array(
+  ListProductivityRecordsResponseItem,
+);
+
+export const CreateProductivityRecordBody = zod.object({
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  shift: zod.string().nullish(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date(),
+  plannedQty: zod.number(),
+  actualOkQty: zod.number(),
+  actualNgQty: zod.number(),
+  standardCycleTime: zod.number().nullish(),
+  cavity: zod.number(),
+  notes: zod.string().nullish(),
+});
+
+export const GetProductivityRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProductivityRecordResponse = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  shift: zod.string().nullish(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date(),
+  plannedQty: zod.number(),
+  actualOkQty: zod.number(),
+  actualNgQty: zod.number(),
+  standardCycleTime: zod.number().nullish(),
+  cavity: zod.number(),
+  productivityPerHour: zod.number().nullish(),
+  productivityPerShift12h: zod.number().nullish(),
+  productivityPerDay24h: zod.number().nullish(),
+  efficiencyPercent: zod.number().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UpdateProductivityRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProductivityRecordBody = zod.object({
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  shift: zod.string().nullish(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date(),
+  plannedQty: zod.number(),
+  actualOkQty: zod.number(),
+  actualNgQty: zod.number(),
+  standardCycleTime: zod.number().nullish(),
+  cavity: zod.number(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateProductivityRecordResponse = zod.object({
+  id: zod.number(),
+  productionOrderNo: zod.string().nullish(),
+  machineId: zod.number().nullish(),
+  productId: zod.number().nullish(),
+  workerId: zod.number().nullish(),
+  shift: zod.string().nullish(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date(),
+  plannedQty: zod.number(),
+  actualOkQty: zod.number(),
+  actualNgQty: zod.number(),
+  standardCycleTime: zod.number().nullish(),
+  cavity: zod.number(),
+  productivityPerHour: zod.number().nullish(),
+  productivityPerShift12h: zod.number().nullish(),
+  productivityPerDay24h: zod.number().nullish(),
+  efficiencyPercent: zod.number().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteProductivityRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProductivityDashboardQueryParams = zod.object({
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+});
+
+export const GetProductivityDashboardResponse = zod.object({
+  totalOkQty: zod.number(),
+  totalNgQty: zod.number(),
+  avgEfficiencyPercent: zod.number(),
+  avgProductivityPerHour: zod.number(),
+  byShift: zod.array(zod.object({}).passthrough()),
+  byMachine: zod.array(zod.object({}).passthrough()),
+  byDay: zod.array(zod.object({}).passthrough()),
+});
+
+export const ListDowntimeRecordsQueryParams = zod.object({
+  machineId: zod.coerce.number().optional(),
+  status: zod.coerce.string().optional(),
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+});
+
+export const ListDowntimeRecordsResponseItem = zod.object({
+  id: zod.number(),
+  machineId: zod.number().nullish(),
+  productionOrderNo: zod.string().nullish(),
+  downtimeType: zod.string(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date().nullish(),
+  durationMinutes: zod.number().nullish(),
+  reason: zod.string().nullish(),
+  responsibleDepartment: zod.string().nullish(),
+  actionTaken: zod.string().nullish(),
+  status: zod.string(),
+  createdBy: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListDowntimeRecordsResponse = zod.array(
+  ListDowntimeRecordsResponseItem,
+);
+
+export const CreateDowntimeRecordBody = zod.object({
+  machineId: zod.number().nullish(),
+  productionOrderNo: zod.string().nullish(),
+  downtimeType: zod.string(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date().nullish(),
+  reason: zod.string().nullish(),
+  responsibleDepartment: zod.string().nullish(),
+  actionTaken: zod.string().nullish(),
+  status: zod.string(),
+  createdBy: zod.string().nullish(),
+});
+
+export const UpdateDowntimeRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateDowntimeRecordBody = zod.object({
+  machineId: zod.number().nullish(),
+  productionOrderNo: zod.string().nullish(),
+  downtimeType: zod.string(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date().nullish(),
+  reason: zod.string().nullish(),
+  responsibleDepartment: zod.string().nullish(),
+  actionTaken: zod.string().nullish(),
+  status: zod.string(),
+  createdBy: zod.string().nullish(),
+});
+
+export const UpdateDowntimeRecordResponse = zod.object({
+  id: zod.number(),
+  machineId: zod.number().nullish(),
+  productionOrderNo: zod.string().nullish(),
+  downtimeType: zod.string(),
+  startTime: zod.coerce.date(),
+  endTime: zod.coerce.date().nullish(),
+  durationMinutes: zod.number().nullish(),
+  reason: zod.string().nullish(),
+  responsibleDepartment: zod.string().nullish(),
+  actionTaken: zod.string().nullish(),
+  status: zod.string(),
+  createdBy: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteDowntimeRecordParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetDowntimeDashboardQueryParams = zod.object({
+  dateFrom: zod.coerce.string().optional(),
+  dateTo: zod.coerce.string().optional(),
+});
+
+export const GetDowntimeDashboardResponse = zod.object({
+  totalDowntimeMinutes: zod.number(),
+  byType: zod.array(zod.object({}).passthrough()),
+  byMachine: zod.array(zod.object({}).passthrough()),
+  openCount: zod.number(),
+  top5Reasons: zod.array(zod.object({}).passthrough()),
+});
+
+export const ListEquipmentAssetsQueryParams = zod.object({
+  category: zod.coerce.string().optional(),
+  status: zod.coerce.string().optional(),
+});
+
+export const ListEquipmentAssetsResponseItem = zod.object({
+  id: zod.number(),
+  assetCode: zod.string(),
+  assetName: zod.string(),
+  category: zod.string(),
+  model: zod.string().nullish(),
+  serialNumber: zod.string().nullish(),
+  manufacturer: zod.string().nullish(),
+  location: zod.string().nullish(),
+  status: zod.string(),
+  purchaseDate: zod.coerce.date().nullish(),
+  maintenanceCycleDays: zod.number().nullish(),
+  lastMaintenanceDate: zod.coerce.date().nullish(),
+  nextMaintenanceDate: zod.coerce.date().nullish(),
+  qrCode: zod.string().nullish(),
+  note: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListEquipmentAssetsResponse = zod.array(
+  ListEquipmentAssetsResponseItem,
+);
+
+export const CreateEquipmentAssetBody = zod.object({
+  assetCode: zod.string(),
+  assetName: zod.string(),
+  category: zod.string(),
+  model: zod.string().nullish(),
+  serialNumber: zod.string().nullish(),
+  manufacturer: zod.string().nullish(),
+  location: zod.string().nullish(),
+  status: zod.string(),
+  purchaseDate: zod.coerce.date().nullish(),
+  maintenanceCycleDays: zod.number().nullish(),
+  lastMaintenanceDate: zod.coerce.date().nullish(),
+  note: zod.string().nullish(),
+});
+
+export const GetEquipmentAssetParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetEquipmentAssetResponse = zod.object({
+  id: zod.number(),
+  assetCode: zod.string(),
+  assetName: zod.string(),
+  category: zod.string(),
+  model: zod.string().nullish(),
+  serialNumber: zod.string().nullish(),
+  manufacturer: zod.string().nullish(),
+  location: zod.string().nullish(),
+  status: zod.string(),
+  purchaseDate: zod.coerce.date().nullish(),
+  maintenanceCycleDays: zod.number().nullish(),
+  lastMaintenanceDate: zod.coerce.date().nullish(),
+  nextMaintenanceDate: zod.coerce.date().nullish(),
+  qrCode: zod.string().nullish(),
+  note: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UpdateEquipmentAssetParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateEquipmentAssetBody = zod.object({
+  assetCode: zod.string(),
+  assetName: zod.string(),
+  category: zod.string(),
+  model: zod.string().nullish(),
+  serialNumber: zod.string().nullish(),
+  manufacturer: zod.string().nullish(),
+  location: zod.string().nullish(),
+  status: zod.string(),
+  purchaseDate: zod.coerce.date().nullish(),
+  maintenanceCycleDays: zod.number().nullish(),
+  lastMaintenanceDate: zod.coerce.date().nullish(),
+  note: zod.string().nullish(),
+});
+
+export const UpdateEquipmentAssetResponse = zod.object({
+  id: zod.number(),
+  assetCode: zod.string(),
+  assetName: zod.string(),
+  category: zod.string(),
+  model: zod.string().nullish(),
+  serialNumber: zod.string().nullish(),
+  manufacturer: zod.string().nullish(),
+  location: zod.string().nullish(),
+  status: zod.string(),
+  purchaseDate: zod.coerce.date().nullish(),
+  maintenanceCycleDays: zod.number().nullish(),
+  lastMaintenanceDate: zod.coerce.date().nullish(),
+  nextMaintenanceDate: zod.coerce.date().nullish(),
+  qrCode: zod.string().nullish(),
+  note: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteEquipmentAssetParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const LogAssetScanParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const LogAssetScanBody = zod.object({
+  scannedBy: zod.string().nullish(),
+  action: zod.string(),
+  note: zod.string().nullish(),
+});
+
+export const LogAssetScanResponse = zod.object({
+  id: zod.number(),
+  assetCode: zod.string(),
+  assetName: zod.string(),
+  category: zod.string(),
+  model: zod.string().nullish(),
+  serialNumber: zod.string().nullish(),
+  manufacturer: zod.string().nullish(),
+  location: zod.string().nullish(),
+  status: zod.string(),
+  purchaseDate: zod.coerce.date().nullish(),
+  maintenanceCycleDays: zod.number().nullish(),
+  lastMaintenanceDate: zod.coerce.date().nullish(),
+  nextMaintenanceDate: zod.coerce.date().nullish(),
+  qrCode: zod.string().nullish(),
+  note: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const ListWarehouseLocationsResponseItem = zod.object({
+  id: zod.number(),
+  locationCode: zod.string(),
+  warehouse: zod.string(),
+  zone: zod.string().nullish(),
+  rack: zod.string().nullish(),
+  shelf: zod.string().nullish(),
+  bin: zod.string().nullish(),
+  description: zod.string().nullish(),
+  capacity: zod.number().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListWarehouseLocationsResponse = zod.array(
+  ListWarehouseLocationsResponseItem,
+);
+
+export const CreateWarehouseLocationBody = zod.object({
+  locationCode: zod.string(),
+  warehouse: zod.string(),
+  zone: zod.string().nullish(),
+  rack: zod.string().nullish(),
+  shelf: zod.string().nullish(),
+  bin: zod.string().nullish(),
+  description: zod.string().nullish(),
+  capacity: zod.number().nullish(),
+});
+
+export const UpdateWarehouseLocationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateWarehouseLocationBody = zod.object({
+  locationCode: zod.string(),
+  warehouse: zod.string(),
+  zone: zod.string().nullish(),
+  rack: zod.string().nullish(),
+  shelf: zod.string().nullish(),
+  bin: zod.string().nullish(),
+  description: zod.string().nullish(),
+  capacity: zod.number().nullish(),
+});
+
+export const UpdateWarehouseLocationResponse = zod.object({
+  id: zod.number(),
+  locationCode: zod.string(),
+  warehouse: zod.string(),
+  zone: zod.string().nullish(),
+  rack: zod.string().nullish(),
+  shelf: zod.string().nullish(),
+  bin: zod.string().nullish(),
+  description: zod.string().nullish(),
+  capacity: zod.number().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteWarehouseLocationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListMaterialLotsQueryParams = zod.object({
+  materialCode: zod.coerce.string().optional(),
+  status: zod.coerce.string().optional(),
+  locationCode: zod.coerce.string().optional(),
+});
+
+export const ListMaterialLotsResponseItem = zod.object({
+  id: zod.number(),
+  lotNo: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  supplier: zod.string().nullish(),
+  source: zod.string(),
+  receivedDate: zod.coerce.date(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  remainingQty: zod.number(),
+  locationId: zod.number().nullish(),
+  locationCode: zod.string().nullish(),
+  expiryDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListMaterialLotsResponse = zod.array(ListMaterialLotsResponseItem);
+
+export const CreateMaterialLotBody = zod.object({
+  lotNo: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  supplier: zod.string().nullish(),
+  source: zod.string(),
+  receivedDate: zod.coerce.date(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  remainingQty: zod.number(),
+  locationId: zod.number().nullish(),
+  locationCode: zod.string().nullish(),
+  expiryDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const GetMaterialLotParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetMaterialLotResponse = zod.object({
+  id: zod.number(),
+  lotNo: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  supplier: zod.string().nullish(),
+  source: zod.string(),
+  receivedDate: zod.coerce.date(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  remainingQty: zod.number(),
+  locationId: zod.number().nullish(),
+  locationCode: zod.string().nullish(),
+  expiryDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UpdateMaterialLotParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateMaterialLotBody = zod.object({
+  lotNo: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  supplier: zod.string().nullish(),
+  source: zod.string(),
+  receivedDate: zod.coerce.date(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  remainingQty: zod.number(),
+  locationId: zod.number().nullish(),
+  locationCode: zod.string().nullish(),
+  expiryDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateMaterialLotResponse = zod.object({
+  id: zod.number(),
+  lotNo: zod.string(),
+  materialCode: zod.string(),
+  materialName: zod.string(),
+  supplier: zod.string().nullish(),
+  source: zod.string(),
+  receivedDate: zod.coerce.date(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  remainingQty: zod.number(),
+  locationId: zod.number().nullish(),
+  locationCode: zod.string().nullish(),
+  expiryDate: zod.coerce.date().nullish(),
+  status: zod.string(),
+  qrCode: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const DeleteMaterialLotParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetFifoSuggestionQueryParams = zod.object({
+  materialCode: zod.coerce.string(),
+  requiredQty: zod.coerce.number(),
+});
+
+export const GetFifoSuggestionResponse = zod.object({
+  materialCode: zod.string(),
+  requiredQty: zod.number(),
+  lots: zod.array(zod.object({}).passthrough()),
+  fifoWarning: zod.boolean(),
+  message: zod.string().nullish(),
+});

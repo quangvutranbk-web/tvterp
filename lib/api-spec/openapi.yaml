@@ -2357,6 +2357,365 @@ paths:
         "204":
           description: No Content
 
+  /productivity-records:
+    get:
+      operationId: listProductivityRecords
+      tags: [productivity]
+      parameters:
+        - { name: machineId, in: query, schema: { type: integer } }
+        - { name: shift, in: query, schema: { type: string } }
+        - { name: dateFrom, in: query, schema: { type: string } }
+        - { name: dateTo, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProductivityRecord" }
+    post:
+      operationId: createProductivityRecord
+      tags: [productivity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductivityRecordInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductivityRecord" }
+
+  /productivity-records/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      operationId: getProductivityRecord
+      tags: [productivity]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductivityRecord" }
+    put:
+      operationId: updateProductivityRecord
+      tags: [productivity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductivityRecordInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductivityRecord" }
+    delete:
+      operationId: deleteProductivityRecord
+      tags: [productivity]
+      responses:
+        "204":
+          description: No Content
+
+  /productivity-records/dashboard:
+    get:
+      operationId: getProductivityDashboard
+      tags: [productivity]
+      parameters:
+        - { name: dateFrom, in: query, schema: { type: string } }
+        - { name: dateTo, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductivityDashboard" }
+
+  /downtime-records:
+    get:
+      operationId: listDowntimeRecords
+      tags: [downtime]
+      parameters:
+        - { name: machineId, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: dateFrom, in: query, schema: { type: string } }
+        - { name: dateTo, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DowntimeRecord" }
+    post:
+      operationId: createDowntimeRecord
+      tags: [downtime]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DowntimeRecordInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DowntimeRecord" }
+
+  /downtime-records/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      operationId: updateDowntimeRecord
+      tags: [downtime]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DowntimeRecordInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DowntimeRecord" }
+    delete:
+      operationId: deleteDowntimeRecord
+      tags: [downtime]
+      responses:
+        "204":
+          description: No Content
+
+  /downtime-records/dashboard:
+    get:
+      operationId: getDowntimeDashboard
+      tags: [downtime]
+      parameters:
+        - { name: dateFrom, in: query, schema: { type: string } }
+        - { name: dateTo, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DowntimeDashboard" }
+
+  /equipment-assets:
+    get:
+      operationId: listEquipmentAssets
+      tags: [equipmentAssets]
+      parameters:
+        - { name: category, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/EquipmentAsset" }
+    post:
+      operationId: createEquipmentAsset
+      tags: [equipmentAssets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EquipmentAssetInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EquipmentAsset" }
+
+  /equipment-assets/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      operationId: getEquipmentAsset
+      tags: [equipmentAssets]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EquipmentAsset" }
+    put:
+      operationId: updateEquipmentAsset
+      tags: [equipmentAssets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EquipmentAssetInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EquipmentAsset" }
+    delete:
+      operationId: deleteEquipmentAsset
+      tags: [equipmentAssets]
+      responses:
+        "204":
+          description: No Content
+
+  /equipment-assets/{id}/scan:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      operationId: logAssetScan
+      tags: [equipmentAssets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssetScanInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EquipmentAsset" }
+
+  /warehouse-locations:
+    get:
+      operationId: listWarehouseLocations
+      tags: [warehouseLocations]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WarehouseLocation" }
+    post:
+      operationId: createWarehouseLocation
+      tags: [warehouseLocations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WarehouseLocationInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WarehouseLocation" }
+
+  /warehouse-locations/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      operationId: updateWarehouseLocation
+      tags: [warehouseLocations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WarehouseLocationInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WarehouseLocation" }
+    delete:
+      operationId: deleteWarehouseLocation
+      tags: [warehouseLocations]
+      responses:
+        "204":
+          description: No Content
+
+  /material-lots:
+    get:
+      operationId: listMaterialLots
+      tags: [materialLots]
+      parameters:
+        - { name: materialCode, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: locationCode, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MaterialLot" }
+    post:
+      operationId: createMaterialLot
+      tags: [materialLots]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialLotInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialLot" }
+
+  /material-lots/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      operationId: getMaterialLot
+      tags: [materialLots]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialLot" }
+    put:
+      operationId: updateMaterialLot
+      tags: [materialLots]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialLotInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialLot" }
+    delete:
+      operationId: deleteMaterialLot
+      tags: [materialLots]
+      responses:
+        "204":
+          description: No Content
+
+  /material-lots/fifo-suggest:
+    get:
+      operationId: getFifoSuggestion
+      tags: [materialLots]
+      parameters:
+        - { name: materialCode, in: query, required: true, schema: { type: string } }
+        - { name: requiredQty, in: query, required: true, schema: { type: number } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FifoSuggestion" }
+
 components:
   schemas:
     HealthStatus:
@@ -4023,3 +4382,225 @@ components:
         recycleStatus: { type: string }
         notes: { type: ["string", "null"] }
       required: [lotNo, sourceType, weightKg, reusable, recycleStatus]
+
+    AssetScanInput:
+      type: object
+      properties:
+        scannedBy: { type: ["string", "null"] }
+        action: { type: string }
+        note: { type: ["string", "null"] }
+      required: [action]
+
+    ProductivityRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        productionOrderNo: { type: ["string", "null"] }
+        machineId: { type: ["integer", "null"] }
+        productId: { type: ["integer", "null"] }
+        workerId: { type: ["integer", "null"] }
+        shift: { type: ["string", "null"] }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        plannedQty: { type: integer }
+        actualOkQty: { type: integer }
+        actualNgQty: { type: integer }
+        standardCycleTime: { type: ["number", "null"] }
+        cavity: { type: integer }
+        productivityPerHour: { type: ["number", "null"] }
+        productivityPerShift12h: { type: ["number", "null"] }
+        productivityPerDay24h: { type: ["number", "null"] }
+        efficiencyPercent: { type: ["number", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, startTime, endTime, plannedQty, actualOkQty, actualNgQty, cavity, createdAt]
+
+    ProductivityRecordInput:
+      type: object
+      properties:
+        productionOrderNo: { type: ["string", "null"] }
+        machineId: { type: ["integer", "null"] }
+        productId: { type: ["integer", "null"] }
+        workerId: { type: ["integer", "null"] }
+        shift: { type: ["string", "null"] }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        plannedQty: { type: integer }
+        actualOkQty: { type: integer }
+        actualNgQty: { type: integer }
+        standardCycleTime: { type: ["number", "null"] }
+        cavity: { type: integer }
+        notes: { type: ["string", "null"] }
+      required: [startTime, endTime, plannedQty, actualOkQty, actualNgQty, cavity]
+
+    ProductivityDashboard:
+      type: object
+      properties:
+        totalOkQty: { type: integer }
+        totalNgQty: { type: integer }
+        avgEfficiencyPercent: { type: number }
+        avgProductivityPerHour: { type: number }
+        byShift: { type: array, items: { type: object } }
+        byMachine: { type: array, items: { type: object } }
+        byDay: { type: array, items: { type: object } }
+      required: [totalOkQty, totalNgQty, avgEfficiencyPercent, avgProductivityPerHour, byShift, byMachine, byDay]
+
+    DowntimeRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        machineId: { type: ["integer", "null"] }
+        productionOrderNo: { type: ["string", "null"] }
+        downtimeType: { type: string }
+        startTime: { type: string, format: date-time }
+        endTime: { type: ["string", "null"], format: date-time }
+        durationMinutes: { type: ["number", "null"] }
+        reason: { type: ["string", "null"] }
+        responsibleDepartment: { type: ["string", "null"] }
+        actionTaken: { type: ["string", "null"] }
+        status: { type: string }
+        createdBy: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, downtimeType, startTime, status, createdAt]
+
+    DowntimeRecordInput:
+      type: object
+      properties:
+        machineId: { type: ["integer", "null"] }
+        productionOrderNo: { type: ["string", "null"] }
+        downtimeType: { type: string }
+        startTime: { type: string, format: date-time }
+        endTime: { type: ["string", "null"], format: date-time }
+        reason: { type: ["string", "null"] }
+        responsibleDepartment: { type: ["string", "null"] }
+        actionTaken: { type: ["string", "null"] }
+        status: { type: string }
+        createdBy: { type: ["string", "null"] }
+      required: [downtimeType, startTime, status]
+
+    DowntimeDashboard:
+      type: object
+      properties:
+        totalDowntimeMinutes: { type: number }
+        byType: { type: array, items: { type: object } }
+        byMachine: { type: array, items: { type: object } }
+        openCount: { type: integer }
+        top5Reasons: { type: array, items: { type: object } }
+      required: [totalDowntimeMinutes, byType, byMachine, openCount, top5Reasons]
+
+    EquipmentAsset:
+      type: object
+      properties:
+        id: { type: integer }
+        assetCode: { type: string }
+        assetName: { type: string }
+        category: { type: string }
+        model: { type: ["string", "null"] }
+        serialNumber: { type: ["string", "null"] }
+        manufacturer: { type: ["string", "null"] }
+        location: { type: ["string", "null"] }
+        status: { type: string }
+        purchaseDate: { type: ["string", "null"], format: date-time }
+        maintenanceCycleDays: { type: ["integer", "null"] }
+        lastMaintenanceDate: { type: ["string", "null"], format: date-time }
+        nextMaintenanceDate: { type: ["string", "null"], format: date-time }
+        qrCode: { type: ["string", "null"] }
+        note: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, assetCode, assetName, category, status, createdAt]
+
+    EquipmentAssetInput:
+      type: object
+      properties:
+        assetCode: { type: string }
+        assetName: { type: string }
+        category: { type: string }
+        model: { type: ["string", "null"] }
+        serialNumber: { type: ["string", "null"] }
+        manufacturer: { type: ["string", "null"] }
+        location: { type: ["string", "null"] }
+        status: { type: string }
+        purchaseDate: { type: ["string", "null"], format: date-time }
+        maintenanceCycleDays: { type: ["integer", "null"] }
+        lastMaintenanceDate: { type: ["string", "null"], format: date-time }
+        note: { type: ["string", "null"] }
+      required: [assetCode, assetName, category, status]
+
+    WarehouseLocation:
+      type: object
+      properties:
+        id: { type: integer }
+        locationCode: { type: string }
+        warehouse: { type: string }
+        zone: { type: ["string", "null"] }
+        rack: { type: ["string", "null"] }
+        shelf: { type: ["string", "null"] }
+        bin: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        capacity: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, locationCode, warehouse, createdAt]
+
+    WarehouseLocationInput:
+      type: object
+      properties:
+        locationCode: { type: string }
+        warehouse: { type: string }
+        zone: { type: ["string", "null"] }
+        rack: { type: ["string", "null"] }
+        shelf: { type: ["string", "null"] }
+        bin: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        capacity: { type: ["integer", "null"] }
+      required: [locationCode, warehouse]
+
+    MaterialLot:
+      type: object
+      properties:
+        id: { type: integer }
+        lotNo: { type: string }
+        materialCode: { type: string }
+        materialName: { type: string }
+        supplier: { type: ["string", "null"] }
+        source: { type: string }
+        receivedDate: { type: string, format: date-time }
+        quantity: { type: number }
+        unit: { type: string }
+        remainingQty: { type: number }
+        locationId: { type: ["integer", "null"] }
+        locationCode: { type: ["string", "null"] }
+        expiryDate: { type: ["string", "null"], format: date-time }
+        status: { type: string }
+        qrCode: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, lotNo, materialCode, materialName, source, receivedDate, quantity, unit, remainingQty, status, createdAt]
+
+    MaterialLotInput:
+      type: object
+      properties:
+        lotNo: { type: string }
+        materialCode: { type: string }
+        materialName: { type: string }
+        supplier: { type: ["string", "null"] }
+        source: { type: string }
+        receivedDate: { type: string, format: date-time }
+        quantity: { type: number }
+        unit: { type: string }
+        remainingQty: { type: number }
+        locationId: { type: ["integer", "null"] }
+        locationCode: { type: ["string", "null"] }
+        expiryDate: { type: ["string", "null"], format: date-time }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+      required: [lotNo, materialCode, materialName, source, receivedDate, quantity, unit, remainingQty, status]
+
+    FifoSuggestion:
+      type: object
+      properties:
+        materialCode: { type: string }
+        requiredQty: { type: number }
+        lots: { type: array, items: { type: object } }
+        fifoWarning: { type: boolean }
+        message: { type: ["string", "null"] }
+      required: [materialCode, requiredQty, lots, fifoWarning]

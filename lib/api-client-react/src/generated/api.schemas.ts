@@ -1743,6 +1743,291 @@ export interface ScrapMaterialInput {
   notes?: string | null;
 }
 
+export interface AssetScanInput {
+  /** @nullable */
+  scannedBy?: string | null;
+  action: string;
+  /** @nullable */
+  note?: string | null;
+}
+
+export interface ProductivityRecord {
+  id: number;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  workerId?: number | null;
+  /** @nullable */
+  shift?: string | null;
+  startTime: string;
+  endTime: string;
+  plannedQty: number;
+  actualOkQty: number;
+  actualNgQty: number;
+  /** @nullable */
+  standardCycleTime?: number | null;
+  cavity: number;
+  /** @nullable */
+  productivityPerHour?: number | null;
+  /** @nullable */
+  productivityPerShift12h?: number | null;
+  /** @nullable */
+  productivityPerDay24h?: number | null;
+  /** @nullable */
+  efficiencyPercent?: number | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface ProductivityRecordInput {
+  /** @nullable */
+  productionOrderNo?: string | null;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  productId?: number | null;
+  /** @nullable */
+  workerId?: number | null;
+  /** @nullable */
+  shift?: string | null;
+  startTime: string;
+  endTime: string;
+  plannedQty: number;
+  actualOkQty: number;
+  actualNgQty: number;
+  /** @nullable */
+  standardCycleTime?: number | null;
+  cavity: number;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export type ProductivityDashboardByShiftItem = { [key: string]: unknown };
+
+export type ProductivityDashboardByMachineItem = { [key: string]: unknown };
+
+export type ProductivityDashboardByDayItem = { [key: string]: unknown };
+
+export interface ProductivityDashboard {
+  totalOkQty: number;
+  totalNgQty: number;
+  avgEfficiencyPercent: number;
+  avgProductivityPerHour: number;
+  byShift: ProductivityDashboardByShiftItem[];
+  byMachine: ProductivityDashboardByMachineItem[];
+  byDay: ProductivityDashboardByDayItem[];
+}
+
+export interface DowntimeRecord {
+  id: number;
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  downtimeType: string;
+  startTime: string;
+  /** @nullable */
+  endTime?: string | null;
+  /** @nullable */
+  durationMinutes?: number | null;
+  /** @nullable */
+  reason?: string | null;
+  /** @nullable */
+  responsibleDepartment?: string | null;
+  /** @nullable */
+  actionTaken?: string | null;
+  status: string;
+  /** @nullable */
+  createdBy?: string | null;
+  createdAt: string;
+}
+
+export interface DowntimeRecordInput {
+  /** @nullable */
+  machineId?: number | null;
+  /** @nullable */
+  productionOrderNo?: string | null;
+  downtimeType: string;
+  startTime: string;
+  /** @nullable */
+  endTime?: string | null;
+  /** @nullable */
+  reason?: string | null;
+  /** @nullable */
+  responsibleDepartment?: string | null;
+  /** @nullable */
+  actionTaken?: string | null;
+  status: string;
+  /** @nullable */
+  createdBy?: string | null;
+}
+
+export type DowntimeDashboardByTypeItem = { [key: string]: unknown };
+
+export type DowntimeDashboardByMachineItem = { [key: string]: unknown };
+
+export type DowntimeDashboardTop5ReasonsItem = { [key: string]: unknown };
+
+export interface DowntimeDashboard {
+  totalDowntimeMinutes: number;
+  byType: DowntimeDashboardByTypeItem[];
+  byMachine: DowntimeDashboardByMachineItem[];
+  openCount: number;
+  top5Reasons: DowntimeDashboardTop5ReasonsItem[];
+}
+
+export interface EquipmentAsset {
+  id: number;
+  assetCode: string;
+  assetName: string;
+  category: string;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  serialNumber?: string | null;
+  /** @nullable */
+  manufacturer?: string | null;
+  /** @nullable */
+  location?: string | null;
+  status: string;
+  /** @nullable */
+  purchaseDate?: string | null;
+  /** @nullable */
+  maintenanceCycleDays?: number | null;
+  /** @nullable */
+  lastMaintenanceDate?: string | null;
+  /** @nullable */
+  nextMaintenanceDate?: string | null;
+  /** @nullable */
+  qrCode?: string | null;
+  /** @nullable */
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface EquipmentAssetInput {
+  assetCode: string;
+  assetName: string;
+  category: string;
+  /** @nullable */
+  model?: string | null;
+  /** @nullable */
+  serialNumber?: string | null;
+  /** @nullable */
+  manufacturer?: string | null;
+  /** @nullable */
+  location?: string | null;
+  status: string;
+  /** @nullable */
+  purchaseDate?: string | null;
+  /** @nullable */
+  maintenanceCycleDays?: number | null;
+  /** @nullable */
+  lastMaintenanceDate?: string | null;
+  /** @nullable */
+  note?: string | null;
+}
+
+export interface WarehouseLocation {
+  id: number;
+  locationCode: string;
+  warehouse: string;
+  /** @nullable */
+  zone?: string | null;
+  /** @nullable */
+  rack?: string | null;
+  /** @nullable */
+  shelf?: string | null;
+  /** @nullable */
+  bin?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  capacity?: number | null;
+  createdAt: string;
+}
+
+export interface WarehouseLocationInput {
+  locationCode: string;
+  warehouse: string;
+  /** @nullable */
+  zone?: string | null;
+  /** @nullable */
+  rack?: string | null;
+  /** @nullable */
+  shelf?: string | null;
+  /** @nullable */
+  bin?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  capacity?: number | null;
+}
+
+export interface MaterialLot {
+  id: number;
+  lotNo: string;
+  materialCode: string;
+  materialName: string;
+  /** @nullable */
+  supplier?: string | null;
+  source: string;
+  receivedDate: string;
+  quantity: number;
+  unit: string;
+  remainingQty: number;
+  /** @nullable */
+  locationId?: number | null;
+  /** @nullable */
+  locationCode?: string | null;
+  /** @nullable */
+  expiryDate?: string | null;
+  status: string;
+  /** @nullable */
+  qrCode?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface MaterialLotInput {
+  lotNo: string;
+  materialCode: string;
+  materialName: string;
+  /** @nullable */
+  supplier?: string | null;
+  source: string;
+  receivedDate: string;
+  quantity: number;
+  unit: string;
+  remainingQty: number;
+  /** @nullable */
+  locationId?: number | null;
+  /** @nullable */
+  locationCode?: string | null;
+  /** @nullable */
+  expiryDate?: string | null;
+  status: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export type FifoSuggestionLotsItem = { [key: string]: unknown };
+
+export interface FifoSuggestion {
+  materialCode: string;
+  requiredQty: number;
+  lots: FifoSuggestionLotsItem[];
+  fifoWarning: boolean;
+  /** @nullable */
+  message?: string | null;
+}
+
 export type ListCustomerItemMappingsParams = {
   customerId?: number;
 };
@@ -1826,4 +2111,44 @@ export type ListMixingInstructionsParams = {
 export type ListScrapMaterialsParams = {
   recycleStatus?: string;
   sourceType?: string;
+};
+
+export type ListProductivityRecordsParams = {
+  machineId?: number;
+  shift?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export type GetProductivityDashboardParams = {
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export type ListDowntimeRecordsParams = {
+  machineId?: number;
+  status?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export type GetDowntimeDashboardParams = {
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export type ListEquipmentAssetsParams = {
+  category?: string;
+  status?: string;
+};
+
+export type ListMaterialLotsParams = {
+  materialCode?: string;
+  status?: string;
+  locationCode?: string;
+};
+
+export type GetFifoSuggestionParams = {
+  materialCode: string;
+  requiredQty: number;
 };
